@@ -62,6 +62,7 @@ class RAGEngineQdrant:
 
         self.rerank_prompt_template = DEFAULT_RERANK_PROMPT_TEMPLATE
         self.answer_prompt_template = DEFAULT_ANSWER_PROMPT_TEMPLATE
+        self.needs_history = "{history}" in self.answer_prompt_template
 
     def set_provider(
         self,
@@ -93,6 +94,7 @@ class RAGEngineQdrant:
     def set_prompts(self, rerank_template: str, answer_template: str):
         self.rerank_prompt_template = (rerank_template or "").strip() or DEFAULT_RERANK_PROMPT_TEMPLATE
         self.answer_prompt_template = (answer_template or "").strip() or DEFAULT_ANSWER_PROMPT_TEMPLATE
+        self.needs_history = "{history}" in self.answer_prompt_template
 
     @staticmethod
     def _slug(s: str) -> str:
@@ -155,18 +157,54 @@ class RAGEngineQdrant:
             )
             vec = np.array(resp.data[0].embedding, dtype=np.float32)
             return vec
-        print("OLLAMA embedding model:", self.embedding_provider)                   
+        # print("OLLAMA embedding model:", self.embedding_provider)                   
         # Ollama embeddings 
         resp = ollama.embeddings(model=self.embedding_model, prompt=text)
         vec = np.array(resp["embedding"], dtype=np.float32)
         return vec
 
+    # # @staticmethod  dim = int(self._embed("dimension probe").shape[0])
+    # def get_collection_name() -> str:
+    #     dim = int(_embed("dimension probe").shape[0])
+    #     return f"{self.collection_prefix}__{self._slug(self.embedding_model)}__dim{dim}"
+
+    # def get_or_preview_collection_name(self) -> str:
+    #     """
+    #     Returns the collection name for the current embedding model.
+    #     If collection_name not set yet, it probes embedding dim and builds the name.
+    #     Does NOT create the collection in Qdrant.
+    #     """
+    #     if self.collection_name:
+    #         return self.collection_name
+
+    #     dim = int(self._embed("dimension probe").shape[0])
+    #     # return f"{self.collection_prefix}__{self._slug(self.embedding_model)}__dim{dim}"
+    #     dim = int(self._embed("dimension probe").shape[0])
+    #     return self.get_collection_name(dim)
+
+    def get_or_preview_collection_name(self) -> str:
+        """
+        Returns the collection name for the current embedding model.
+        If collection_name not set yet, it probes embedding dim and builds the name.
+        Does NOT create the collection in Qdrant.
+        """
+        if self.collection_name:
+            return self.collection_name
+
+        dim = int(self._embed("dimension probe").shape[0])
+        # return f"{self.collection_prefix}__{self._slug(self.embedding_model)}__dim{dim}"
+        return self.get_collection_name(dim)
+        
+    def get_collection_name(self, dim) -> str:
+        return f"{self.collection_prefix}__{self._slug(self.embedding_model)}__dim{dim}"
+    
     def _ensure_collection(self, dim: int) -> str:
         """
         Create collection if missing. Uses COSINE distance.
         Collection name includes embedding model + dim to avoid mismatches.
         """
-        collection = f"{self.collection_prefix}__{self._slug(self.embedding_model)}__dim{dim}"
+        # collection = f"{self.collection_prefix}__{self._slug(self.embedding_model)}__dim{dim}"
+        collection = self.get_collection_name(dim)
         if not self.client.collection_exists(collection_name=collection):
             self.client.create_collection(
                 collection_name=collection,
@@ -196,7 +234,7 @@ class RAGEngineQdrant:
         return " | ".join(pairs).strip()
 
     @staticmethod
-    def _split_text_to_chunks(
+    def _split_text_to_chunks1(
         text: str,
         chunk_chars: int = 900,
         overlap: int = 120,
@@ -255,6 +293,251 @@ class RAGEngineQdrant:
                 if end >= n:
                     break
                 start = max(0, end - overlap)
+
+        for b in blocks:
+            if len(b) <= chunk_chars:
+                chunks.append(b)
+            else:
+                split_long_block(b)
+
+        return chunks
+
+    @staticmethod
+    def _split_text_to_chunks2(
+        text: str,
+        chunk_chars: int = 900,
+        overlap: int = 120,
+        group_lines: int = 1,
+        is_paragraph_enable: bool = False,
+        paragraph_end_str: str = "",
+        include_marker: bool = False,   # ✅ NEW
+    ) -> list[str]:
+        text = (text or "")
+        if not text.strip():
+            return []
+
+        if chunk_chars <= 0:
+            raise ValueError("chunk_chars must be > 0")
+        if overlap < 0:
+            raise ValueError("overlap must be >= 0")
+        if overlap >= chunk_chars:
+            overlap = max(0, chunk_chars // 4)
+
+        chunks: list[str] = []
+
+        def split_long_block(block: str):
+            block = (block or "").strip()
+            if not block:
+                return
+            n = len(block)
+            start = 0
+            while start < n:
+                end = min(n, start + chunk_chars)
+                part = block[start:end].strip()
+                if part:
+                    chunks.append(part)
+                if end >= n:
+                    break
+                start = max(0, end - overlap)
+
+        # ----------------------------
+        # Paragraph mode
+        # ----------------------------
+        if is_paragraph_enable:
+            lines_raw = text.splitlines()  # keep blanks
+            blocks: list[str] = []
+            buf: list[str] = []
+
+            end_marker = (paragraph_end_str or "").strip()
+            use_blank_line = (end_marker == "")
+
+            def flush_buf():
+                nonlocal buf
+                block = "\n".join([ln.rstrip() for ln in buf]).strip()
+                if block:
+                    blocks.append(block)
+                buf = []
+
+            for ln in lines_raw:
+                raw = ln.rstrip("\n")
+                stripped = raw.strip()
+
+                # blank line ends paragraph
+                if use_blank_line and stripped == "":
+                    flush_buf()
+                    continue
+
+                # marker ends paragraph
+                if (not use_blank_line) and (stripped == end_marker):
+                    if include_marker:          # ✅ NEW
+                        buf.append(raw)         # include marker line in paragraph
+                    flush_buf()
+                    continue
+
+                # normal line
+                if stripped != "":
+                    buf.append(raw)
+
+            flush_buf()
+
+            # Optional grouping inside paragraph mode
+            if group_lines > 1:
+                grouped_blocks: list[str] = []
+                for b in blocks:
+                    ls = [x for x in b.splitlines() if x.strip()]
+                    for i in range(0, len(ls), group_lines):
+                        grouped_blocks.append("\n".join(ls[i:i + group_lines]))
+                blocks = grouped_blocks
+
+            for b in blocks:
+                if len(b) <= chunk_chars:
+                    chunks.append(b)
+                else:
+                    split_long_block(b)
+
+            return chunks
+
+        # ----------------------------
+        # Line-aware chunking (existing)
+        # ----------------------------
+        lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+        if not lines:
+            return []
+
+        if group_lines <= 1:
+            blocks = lines
+        else:
+            blocks = []
+            for i in range(0, len(lines), group_lines):
+                blocks.append("\n".join(lines[i:i + group_lines]))
+
+        for b in blocks:
+            if len(b) <= chunk_chars:
+                chunks.append(b)
+            else:
+                split_long_block(b)
+
+        return chunks
+
+
+    @staticmethod
+    def _split_text_to_chunks(
+        text: str,
+        chunk_chars: int = 900,
+        overlap: int = 120,
+        group_lines: int = 1,
+        is_paragraph_enable: bool = False,
+        paragraph_end_str: str = "",
+        include_marker: bool = False,
+        match_contains: bool = False,   # ✅ NEW
+    ) -> list[str]:
+        text = (text or "")
+        if not text.strip():
+            return []
+
+        if chunk_chars <= 0:
+            raise ValueError("chunk_chars must be > 0")
+        if overlap < 0:
+            raise ValueError("overlap must be >= 0")
+        if overlap >= chunk_chars:
+            overlap = max(0, chunk_chars // 4)
+
+        chunks: list[str] = []
+
+        def split_long_block(block: str):
+            block = (block or "").strip()
+            if not block:
+                return
+            n = len(block)
+            start = 0
+            while start < n:
+                end = min(n, start + chunk_chars)
+                part = block[start:end].strip()
+                if part:
+                    chunks.append(part)
+                if end >= n:
+                    break
+                start = max(0, end - overlap)
+
+        # ----------------------------
+        # Paragraph mode
+        # ----------------------------
+        if is_paragraph_enable:
+            lines_raw = text.splitlines()  # keep blanks
+            blocks: list[str] = []
+            buf: list[str] = []
+
+            end_marker = (paragraph_end_str or "").strip()
+            use_blank_line = (end_marker == "")
+
+            def flush_buf():
+                nonlocal buf
+                block = "\n".join([ln.rstrip() for ln in buf]).strip()
+                if block:
+                    blocks.append(block)
+                buf = []
+
+            def is_end_marker_line(stripped_line: str) -> bool:
+                if use_blank_line:
+                    return False
+                if not end_marker:
+                    return False
+                if match_contains:
+                    return end_marker in stripped_line
+                return stripped_line == end_marker
+
+            for ln in lines_raw:
+                raw = ln.rstrip("\n")
+                stripped = raw.strip()
+
+                # blank line ends paragraph
+                if use_blank_line and stripped == "":
+                    flush_buf()
+                    continue
+
+                # marker ends paragraph (exact or contains)
+                if is_end_marker_line(stripped):
+                    if include_marker:
+                        buf.append(raw)
+                    flush_buf()
+                    continue
+
+                # normal line
+                if stripped != "":
+                    buf.append(raw)
+
+            flush_buf()
+
+            # Optional grouping inside paragraph mode
+            if group_lines > 1:
+                grouped_blocks: list[str] = []
+                for b in blocks:
+                    ls = [x for x in b.splitlines() if x.strip()]
+                    for i in range(0, len(ls), group_lines):
+                        grouped_blocks.append("\n".join(ls[i:i + group_lines]))
+                blocks = grouped_blocks
+
+            for b in blocks:
+                if len(b) <= chunk_chars:
+                    chunks.append(b)
+                else:
+                    split_long_block(b)
+
+            return chunks
+
+        # ----------------------------
+        # Line-aware chunking (existing)
+        # ----------------------------
+        lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+        if not lines:
+            return []
+
+        if group_lines <= 1:
+            blocks = lines
+        else:
+            blocks = []
+            for i in range(0, len(lines), group_lines):
+                blocks.append("\n".join(lines[i:i + group_lines]))
 
         for b in blocks:
             if len(b) <= chunk_chars:
@@ -393,7 +676,7 @@ class RAGEngineQdrant:
                 raise RuntimeError(f"Failed reading {txt_path.name}: {e}") from e
 
             chunks = self._split_text_to_chunks(content, chunk_chars=txt_chunk_chars, overlap=txt_overlap,
-                                                group_lines=group_lines)
+                                                group_lines=group_lines, is_paragraph_enable=True, paragraph_end_str="#")
             for idx, ch in enumerate(chunks):
                 if not ch:
                     continue

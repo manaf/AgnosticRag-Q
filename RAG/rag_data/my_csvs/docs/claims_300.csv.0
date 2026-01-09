@@ -1,0 +1,305 @@
+ClaimType,InitialEncounterStartType,Initial_EncounterEndType,Initial_EncounterType,Initial_PayerId,Initial_PlanName,Initial_Claimstatus,Initial_PrincipalDiagnosisCode,Initial_SecondaryDiagnosisCode,Initial_ActivityDenailCode
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS090,Plan 366,Under Review,A00.00,"H54.10, H66.93, F01.21, C28.25",CODE-256
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS773,Plan 441,Under Review,A00.01,No Data,ELIG-648
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS654,Plan 283,Under Review,A00.02,No Data,MNEC-430
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS439,Plan 203,Under Review,A00.03,No Data,MNEC-200
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS433,Gold Plan,Under Review,A00.04,"H86.04, A21.20, H09.45",AUTH-240
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS857,Plan 304,Approved,A00.05,"D09.56, D51.52, C80.11, E25.81",ELIG-653
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS086,Plan 454,Pending,A00.06,"J82.90, D87.36",MISS-167
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS696,Plan 65,Partially Rejected,A00.07,E37.27C,CLAI-278
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS202,Plan 117,Pending,A00.08,"D18.75, A30.53",PRCE-994
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS094,Plan 261,Pending,A00.09,"C82.91, G43.51, B80.73",AUTH-971
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS526,Plan 264,Approved,A00.10,No Data,CODE-876
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS974,Plan 208,Pending,A00.11,"C33.04, B05.80, J46.46, E68.26",COVR-108
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS735,Plan 68,Approved,A00.12,G53.02,PRCE-335
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS760,Plan 239,Under Review,A00.13,No Data,ELIG-047
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS717,Plan 249,Rejected,A00.14,"G93.61, B50.01",AUTH-461
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS785,Plan 87,Under Review,A00.15,No Data,DUPL-262
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS513,Plan 302,Pending,A00.16,"E12.51, C55.23, C57.36, H45.24",CODE-355
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS128,Plan 433,Partially Rejected,A00.17,"J76.73, I00.65, A70.08, A77.38",ELIG-893
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS839,Plan 38,Rejected,A00.18,"H36.41, F77.28, B29.22, C05.51",DUPL-881
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS450,Plan 34,Approved,A00.19,"I01.35, B15.90, D30.92, D21.26",PRCE-063
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS500,Plan 281,Under Review,A00.20,No Data,CODE-573
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS371,Plan 390,Approved,A00.21,"A64.48C, H13.49",MNEC-382
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS183,Plan 45,Partially Rejected,A00.22,"B93.47, D22.93, D40.87, J24.00",MISS-104
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS925,Plan 472,Under Review,A00.23,"F92.05, I14.97",INVL-201
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS781,Plan 235,Pending,A00.24,"A08.61, A39.06, D52.76, H49.69",CODE-551
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS643,Plan 47,Approved,A00.25,D46.54,PRCE-340
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS402,Plan 220,Approved,A00.26,"D59.46, H29.71",INVL-367
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS822,Plan 213,Rejected,A00.27,No Data,MISS-623
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS545,Plan 191,Under Review,A00.28,"H03.19, I26.45, G45.45",AUTH-746
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS443,Plan 290,Approved,A00.29,"H12.85, E18.06, D24.48",ELIG-688
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS450,Plan 119,Under Review,A00.30,"E76.25, F02.41, F13.46",CODE-170
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS227,Plan 496,Partially Rejected,A00.31,"B35.03, J02.37",AUTH-472
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS092,Plan 138,Rejected,A00.32,"H39.69, D83.83, F21.91",PRCE-161
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS554,Plan 432,Rejected,A00.33,"F89.12C, B97.27, D44.04",PRCE-169
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS887,Plan 409,Pending,A00.34,"F44.73, J25.83, A50.15",AUTH-690
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS064,Plan 204,Under Review,A00.35,"E83.47, H70.66",INVL-872
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS857,Plan 91,Pending,A00.36,No Data,MNEC-279
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS826,Plan 484,Pending,A00.37,No Data,CLAI-905
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS277,Plan 284,Approved,A00.38,"A05.09, C99.65",CLAI-729
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS631,Plan 161,Rejected,A00.39,E38.89,DUPL-557
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS165,Plan 70,Approved,A00.40,J84.08,CODE-960
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS757,Plan 166,Partially Rejected,A00.41,"B94.98, C89.14, C74.74",ELIG-034
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS700,Plan 324,Rejected,A00.42,"H21.87, I64.19",MISS-398
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS354,Plan 250,Partially Rejected,A00.43,No Data,AUTH-444
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS068,Plan 27,Pending,A00.44,"F00.18, C16.67, D24.46, G31.74",CLAI-576
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS969,Plan 389,Under Review,A00.45,"E31.98, E98.21, D99.00, B68.97",CLAI-893
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS445,Plan 156,Partially Rejected,A00.46,No Data,MISS-838
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS892,Plan 91,Pending,A00.47,I88.46A,ELIG-360
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS677,Plan 348,Under Review,A00.48,"I21.27, D71.53",CODE-378
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS777,Plan 370,Rejected,A00.49,No Data,AUTH-311
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS759,Plan 410,Partially Rejected,A00.50,E88.16,PRCE-975
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS195,Migration Plan,Rejected,A00.51,No Data,ELIG-239
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS364,Plan 190,Rejected,A00.52,"D90.57, G69.31, G77.02, G72.66",INVL-829
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS466,Plan 127,Under Review,A00.53,No Data,MISS-408
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS497,Plan 288,Under Review,A00.54,E72.53,DUPL-075
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS044,Plan 488,Under Review,A00.55,"A43.32, D78.50, G01.25",PRCE-047
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS546,Plan 54,Pending,A00.56,"H80.83, C89.74, A11.44, F26.56",AUTH-695
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS154,Plan 326,Under Review,A00.57,"A87.19, B19.38, I61.44",PRCE-466
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS742,Plan 219,Pending,A00.58,No Data,ELIG-049
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS682,Plan 228,Rejected,A00.59,"H22.42, I89.76",PRCE-038
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS921,Plan 471,Approved,A00.60,No Data,PRCE-018
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS744,Plan 365,Partially Rejected,A00.61,"B82.49, G98.49, B61.52",CLAI-027
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS366,Plan 41,Rejected,A00.62,No Data,CLAI-464
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS966,Plan 214,Rejected,A00.63,No Data,MNEC-324
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS411,Plan 370,Under Review,A00.64,No Data,PRCE-552
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS326,Plan 48,Under Review,A00.65,"J60.88A, F15.22, D12.72, C73.07",INVL-676
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS904,Plan 250,Under Review,A00.66,"I56.90B, I54.66, D20.27, E80.22",MNEC-402
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS370,Plan 246,Approved,A00.67,No Data,CLAI-195
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS077,Plan 31,Partially Rejected,A00.68,"E03.81, D33.26, E01.72",COVR-496
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS469,Plan 478,Under Review,A00.69,No Data,CODE-313
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS795,Plan 181,Rejected,A00.70,"E39.62, D15.75, J93.13, D17.40",CLAI-489
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS190,Plan 132,Approved,A00.71,No Data,COVR-381
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS463,Plan 39,Pending,A00.72,"I33.14, D78.25, H65.43",CLAI-891
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS130,Plan 20,Rejected,A00.73,"A46.25, E87.83, B03.26, E67.15",MNEC-461
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS686,Plan 93,Partially Rejected,A00.74,"I42.84, G59.62, J10.33, C50.59",MISS-567
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS475,Plan 369,Partially Rejected,A00.75,"J03.77, I81.92",COVR-523
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS330,Plan 129,Under Review,A00.76,"B85.11, D75.44, E90.57, I26.05",PRCE-576
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS227,Plan 224,Under Review,A00.77,"J66.46, F13.16, E54.87",CODE-291
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS564,Plan 329,Partially Rejected,A00.78,"J65.59, A44.93, I78.19",MNEC-420
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS669,Plan 163,Under Review,A00.79,"G14.26, I27.38, F14.02",DUPL-372
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS939,Plan 200,Pending,A00.80,No Data,INVL-163
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS437,Plan 241,Approved,A00.81,No Data,COVR-493
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS161,Plan 452,Partially Rejected,A00.82,No Data,PRCE-861
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS832,Plan 465,Partially Rejected,A00.83,No Data,PRCE-741
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS629,Plan 140,Approved,A00.84,"B70.74, F32.34",PRCE-980
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS699,Plan 120,Rejected,A00.85,No Data,INVL-415
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS098,Plan 198,Approved,A00.86,C09.58,ELIG-282
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS312,Plan 95,Rejected,A00.87,"A02.44, A00.75, I03.51",CLAI-803
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS767,Plan 282,Rejected,A00.88,H39.59,ELIG-540
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS831,Plan 264,Rejected,A00.89,No Data,PRCE-617
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS435,Plan 230,Pending,A00.90,F39.79B,MISS-527
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS804,Plan 228,Approved,A00.91,"F89.01, J18.13",ELIG-379
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS841,Plan 429,Under Review,A00.92,No Data,AUTH-003
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS387,Plan 69,Pending,A00.93,C13.58,AUTH-455
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS897,Plan 382,Rejected,A00.94,"I94.07, E44.63, I67.09, A53.72",COVR-392
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS288,Plan 288,Partially Rejected,A00.95,"A75.39, E23.24",ELIG-398
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS240,Plan 396,Partially Rejected,A00.96,"J17.87, J80.69, J54.90, D24.07",PRCE-399
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS682,Plan 285,Under Review,A00.97,No Data,CODE-145
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS636,Plan 384,Approved,A00.98,"H01.93C, I88.90, I09.00, G79.34",CODE-191
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS140,Plan 300,Approved,A00.99,"D84.96, C81.09, I65.20, C12.32",AUTH-592
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS832,Plan 354,Under Review,A01.00,No Data,ELIG-261
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS200,Plan 203,Approved,A01.01,"A86.36, I36.02, G91.04, C96.77",COVR-984
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS804,Plan 447,Pending,A01.02,"H51.74, C60.84",INVL-574
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS008,Plan 141,Approved,A01.03,No Data,COVR-473
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS796,Plan 357,Approved,A01.04,"E60.49, J60.89",COVR-019
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS786,Plan 160,Pending,A01.05,"G17.18, F61.63, H45.44, A76.42",CODE-042
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS779,Plan 395,Partially Rejected,A01.06,"E98.79, H57.15, I94.98",PRCE-426
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS664,Plan 417,Under Review,A01.07,"I62.86, B17.35",INVL-049
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS471,Plan 87,Partially Rejected,A01.08,H47.41,CODE-406
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS704,Plan 310,Under Review,A01.09,No Data,CODE-063
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS277,Plan 261,Rejected,A01.10,"A13.98, G89.67, C09.17",AUTH-087
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS780,Plan 195,Approved,A01.11,G84.31,MISS-325
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS555,Plan 135,Approved,A01.12,"D49.45, E74.80, A74.27",MISS-616
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS458,Plan 304,Under Review,A01.13,"F29.40, J64.49, B21.26",CLAI-730
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS505,Plan 411,Partially Rejected,A01.14,"E73.83, J22.06, I54.62, B24.61",COVR-407
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS568,Plan 171,Approved,A01.15,"A56.68, B57.62, C63.61, H14.00",DUPL-698
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS038,Plan 163,Rejected,A01.16,"D54.08, G87.47, H15.90, G68.83",COVR-747
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS140,Plan 431,Rejected,A01.17,No Data,ELIG-118
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS245,Plan 377,Approved,A01.18,E95.80C,MISS-933
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS115,Plan 362,Rejected,A01.19,"D95.87, H60.68, J24.36, E51.99",CLAI-102
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS439,Plan 294,Partially Rejected,A01.20,"A91.79, C06.77, A42.93, B38.84",MISS-053
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS668,Plan 45,Under Review,A01.21,"C00.25, F83.91, H16.20",DUPL-413
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS654,Plan 70,Partially Rejected,A01.22,"B80.62, I56.34, E21.55",CLAI-673
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS471,Plan 22,Under Review,A01.23,No Data,ELIG-304
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS854,Plan 153,Approved,A01.24,No Data,MNEC-608
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS565,Plan 10,Under Review,A01.25,No Data,MISS-937
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS080,Plan 232,Partially Rejected,A01.26,C07.05,ELIG-942
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS764,Plan 7,Pending,A01.27,J61.37,MNEC-093
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS574,Plan 498,Rejected,A01.28,No Data,PRCE-878
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS634,Plan 245,Pending,A01.29,No Data,AUTH-664
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS565,Basic Plan,Partially Rejected,A01.30,No Data,COVR-874
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS553,Plan 85,Under Review,A01.31,C27.30,PRCE-794
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS091,Plan 89,Approved,A01.32,No Data,MNEC-621
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS559,Plan 335,Approved,A01.33,"B07.94, J20.62",DUPL-920
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS794,Plan 384,Pending,A01.34,J65.81,MISS-429
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS304,Plan 238,Approved,A01.35,"A61.67, A29.33, E97.78, J27.24",MNEC-604
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS602,Plan 362,Approved,A01.36,No Data,MISS-351
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS031,Plan 41,Under Review,A01.37,No Data,COVR-616
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS347,Plan 153,Pending,A01.38,No Data,COVR-699
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS436,Gold Plan,Rejected,A01.39,"B57.00, E62.68",CODE-313
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS981,Plan 200,Under Review,A01.40,No Data,MISS-236
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS215,Plan 12,Approved,A01.41,No Data,COVR-354
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS276,Plan 395,Rejected,A01.42,"I27.24, E20.01",PRCE-364
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS408,Plan 264,Partially Rejected,A01.43,"C41.55, D59.10",COVR-786
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS991,Plan 375,Rejected,A01.44,"C01.94, G80.95, F31.30",MISS-453
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS852,Plan 291,Approved,A01.45,C88.29,AUTH-823
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS035,Plan 12,Pending,A01.46,No Data,INVL-333
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS234,Plan 172,Under Review,A01.47,"G70.98, F28.98, I85.24, F19.60",ELIG-368
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS821,Basic Plan,Pending,A01.48,No Data,PRCE-855
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS059,Plan 34,Pending,A01.49,No Data,MNEC-261
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS854,Plan 470,Under Review,A01.50,"C52.12, G44.04",PRCE-698
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS281,Plan 467,Approved,A01.51,J28.31,DUPL-299
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS916,Plan 54,Partially Rejected,A01.52,"B66.87, F36.48",INVL-883
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS294,Plan 199,Pending,A01.53,No Data,ELIG-731
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS434,Plan 140,Rejected,A01.54,No Data,PRCE-816
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS661,Plan 211,Approved,A01.55,No Data,COVR-173
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS127,Plan 303,Rejected,A01.56,No Data,DUPL-181
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS556,Plan 187,Rejected,A01.57,I58.99,MNEC-517
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS505,Plan 405,Under Review,A01.58,"C96.97A, C26.27, A96.93",PRCE-395
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS783,Plan 24,Approved,A01.59,"I18.85, D08.49, H32.89",COVR-468
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS995,Plan 289,Approved,A01.60,"I16.86, J29.56",MNEC-541
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS663,Plan 354,Rejected,A01.61,No Data,MISS-291
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS409,Plan 275,Partially Rejected,A01.62,A39.40,AUTH-270
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS406,Plan 331,Approved,A01.63,"J00.53, E70.11",DUPL-212
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS418,Plan 307,Under Review,A01.64,No Data,COVR-206
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS813,Plan 77,Approved,A01.65,No Data,PRCE-264
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS321,Plan 394,Pending,A01.66,No Data,AUTH-825
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS167,Plan 130,Pending,A01.67,"I14.76A, C74.46, G69.96, D20.54",COVR-872
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS334,Plan 84,Rejected,A01.68,No Data,MNEC-541
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS023,Plan 271,Partially Rejected,A01.69,H20.95,INVL-398
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS106,Plan 316,Approved,A01.70,"B47.77, D86.51",AUTH-175
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS090,Plan 185,Partially Rejected,A01.71,H87.41,MISS-701
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS771,Plan 24,Under Review,A01.72,G46.29,AUTH-062
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS721,Plan 499,Approved,A01.73,"D68.75, A62.79, H04.62",CODE-200
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS696,Plan 406,Approved,A01.74,No Data,PRCE-962
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS461,Plan 245,Rejected,A01.75,No Data,ELIG-069
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS716,Plan 171,Pending,A01.76,No Data,ELIG-681
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS161,Plan 441,Pending,A01.77,"C27.16A, B74.08",ELIG-955
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS899,Plan 173,Approved,A01.78,E95.29,PRCE-095
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS501,Plan 97,Pending,A01.79,No Data,MISS-906
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS937,Plan 121,Under Review,A01.80,"A40.76, D40.62, E97.78",CODE-994
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS153,Plan 276,Approved,A01.81,"J69.27, G02.36, H17.35",COVR-925
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS497,Plan 372,Rejected,A01.82,No Data,INVL-832
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS695,Plan 157,Rejected,A01.83,"F23.28B, B53.65",COVR-090
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS495,Plan 91,Pending,A01.84,No Data,MNEC-813
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS446,Plan 467,Pending,A01.85,"G76.00, E82.47, H57.60",PRCE-799
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS166,Plan 43,Approved,A01.86,"I70.83, G90.42",COVR-652
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS381,Plan 273,Pending,A01.87,"F50.02, B05.09",INVL-313
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS239,Plan 84,Rejected,A01.88,J51.85,AUTH-068
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS301,Plan 325,Pending,A01.89,"J84.00B, I29.16, A33.03, A80.89",ELIG-117
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS683,Plan 184,Pending,A01.90,No Data,INVL-750
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS630,Plan 32,Under Review,A01.91,No Data,MISS-407
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS606,Plan 78,Partially Rejected,A01.92,"H06.86, C93.93, C44.16, E79.63",INVL-101
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS362,Plan 241,Under Review,A01.93,F12.69C,COVR-945
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS958,Plan 67,Partially Rejected,A01.94,I19.61,AUTH-062
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS088,Plan 287,Under Review,A01.95,No Data,MISS-509
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS342,Plan 399,Approved,A01.96,No Data,DUPL-983
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS118,Plan 141,Pending,A01.97,No Data,CLAI-766
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS339,Plan 469,Approved,A01.98,No Data,COVR-528
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS960,Plan 367,Pending,A01.99,No Data,MISS-045
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS366,Plan 37,Under Review,A02.00,"A56.45, E95.29",CODE-679
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS907,Plan 230,Pending,A02.01,"C84.71, F59.52, H11.66",PRCE-648
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS495,Plan 274,Under Review,A02.02,"A13.82A, D96.08, B03.20, C92.62",MISS-164
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS699,Plan 278,Under Review,A02.03,"H02.56, D30.54, A62.07",CLAI-517
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS457,Plan 227,Pending,A02.04,"I67.85A, E58.88, F15.01, E30.96",CODE-660
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS266,Plan 176,Approved,A02.05,"G54.86, I98.81, B36.28, J64.28",DUPL-939
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS763,Plan 282,Rejected,A02.06,J87.55,CLAI-450
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS968,Plan 336,Approved,A02.07,G49.20,AUTH-636
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS263,Plan 423,Pending,A02.08,C46.08,CLAI-283
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS778,Plan 46,Under Review,A02.09,"J56.36, D96.57",MNEC-738
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS261,Plan 64,Partially Rejected,A02.10,No Data,DUPL-615
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS716,Plan 250,Under Review,A02.11,B81.75,MISS-939
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS788,Plan 209,Approved,A02.12,No Data,CLAI-929
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS449,Plan 448,Under Review,A02.13,"G14.02C, C02.64, J37.73",AUTH-022
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS736,Plan 284,Pending,A02.14,"C82.75, G90.22, C80.55",MISS-031
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS272,Plan 113,Approved,A02.15,"G07.10, A24.85, G49.76, B77.42",CLAI-978
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS080,Plan 425,Under Review,A02.16,D83.20,CLAI-095
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS097,Plan 434,Pending,A02.17,"A33.24, J70.63",MISS-782
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS447,Plan 14,Under Review,A02.18,"H79.31, H76.00",INVL-159
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS901,Plan 442,Approved,A02.19,No Data,CODE-029
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS128,Plan 178,Rejected,A02.20,"D83.79, I59.14, E27.60, J53.91",PRCE-684
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS455,Plan 110,Partially Rejected,A02.21,H67.14C,CODE-171
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS703,Plan 52,Approved,A02.22,No Data,COVR-418
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS202,Plan 34,Rejected,A02.23,"J92.09, I98.54",AUTH-422
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS721,Plan 24,Approved,A02.24,"F19.54, G78.34, E16.14, H15.38",MISS-540
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS306,Plan 381,Rejected,A02.25,D11.69,MNEC-892
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS808,Plan 452,Approved,A02.26,"B06.68, C94.80, H44.80",COVR-732
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS579,Plan 480,Partially Rejected,A02.27,"I18.93, A96.16, F49.60",PRCE-003
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS546,Plan 252,Pending,A02.28,"D43.12, B99.56, A19.93",COVR-226
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS177,Plan 123,Approved,A02.29,"E92.13, D72.16, J05.84, I92.48",ELIG-624
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS463,Plan 444,Under Review,A02.30,No Data,MISS-585
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS855,Plan 456,Under Review,A02.31,No Data,PRCE-791
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS020,Plan 197,Partially Rejected,A02.32,"H46.50, D47.63, I62.80",COVR-168
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS758,Plan 99,Approved,A02.33,"B19.43, J78.20",CODE-042
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS492,Plan 419,Approved,A02.34,No Data,CODE-015
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS719,Plan 176,Pending,A02.35,F71.28B,ELIG-842
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS662,Plan 266,Pending,A02.36,"F07.88, A50.35",PRCE-210
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS432,Plan 443,Approved,A02.37,"I97.71, D67.03",AUTH-158
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS309,Plan 78,Approved,A02.38,"E14.88, B72.67",CODE-435
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS627,Plan 148,Rejected,A02.39,"E06.73, B19.33, G64.73, B87.28",PRCE-147
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS140,Plan 101,Rejected,A02.40,"D13.63, B56.31",CLAI-496
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS583,Plan 377,Approved,A02.41,"B22.97, I18.18",COVR-176
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS095,Plan 53,Under Review,A02.42,"A42.18, J82.30, E49.74, H98.17",AUTH-696
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS649,Plan 68,Partially Rejected,A02.43,"H04.82, H91.61, G57.39",AUTH-334
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS628,Plan 161,Under Review,A02.44,No Data,ELIG-104
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS085,Plan 186,Partially Rejected,A02.45,"B62.98, J96.02, D15.08, J52.79",AUTH-171
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS756,Plan 371,Rejected,A02.46,No Data,CLAI-726
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS415,Plan 470,Partially Rejected,A02.47,"G60.74, H79.46",DUPL-036
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS786,Plan 295,Partially Rejected,A02.48,No Data,MNEC-375
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS042,Plan 108,Rejected,A02.49,"B23.97, B75.02",MNEC-424
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS180,Plan 329,Partially Rejected,A02.50,"H18.54A, H07.31",CODE-121
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS494,Plan 349,Approved,A02.51,No Data,MISS-949
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS188,Plan 36,Rejected,A02.52,"I12.17B, F57.83, H83.58",ELIG-233
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS330,Plan 460,Under Review,A02.53,G43.23,ELIG-481
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS660,Plan 253,Rejected,A02.54,No Data,ELIG-601
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS145,Plan 391,Under Review,A02.55,"G84.31, G45.88",ELIG-823
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS677,Plan 20,Rejected,A02.56,No Data,PRCE-202
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS104,Plan 474,Partially Rejected,A02.57,D82.23A,COVR-911
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS175,Plan 486,Partially Rejected,A02.58,D12.85,CODE-414
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS587,Plan 472,Partially Rejected,A02.59,I54.03,AUTH-922
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS792,Plan 262,Pending,A02.60,"B97.54, H41.55",COVR-220
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS171,Plan 51,Partially Rejected,A02.61,"J07.52, D47.34, A66.40, B47.83",AUTH-814
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS300,Plan 222,Rejected,A02.62,No Data,CLAI-932
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS924,Plan 299,Rejected,A02.63,H33.06,MISS-702
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS988,Plan 221,Under Review,A02.64,A36.75,AUTH-144
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS580,Plan 210,Pending,A02.65,"I27.15, E71.73, H21.93",AUTH-305
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS447,Plan 171,Under Review,A02.66,"H40.20, I71.71, B95.24",DUPL-461
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS347,Plan 340,Rejected,A02.67,"F93.85B, I11.06",ELIG-508
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS612,Plan 284,Pending,A02.68,"E50.67, D51.22, G19.47",CLAI-885
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS590,Plan 370,Partially Rejected,A02.69,"B96.01, E76.15, J19.14, B22.18",INVL-170
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS295,Plan 34,Under Review,A02.70,"G71.39, B82.78, C41.42",MNEC-895
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS023,Plan 118,Approved,A02.71,"B54.93, F55.89, E38.42",DUPL-794
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS152,Plan 439,Rejected,A02.72,"G36.40, B45.54",MNEC-175
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS957,Plan 399,Pending,A02.73,No Data,COVR-606
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS418,Plan 335,Approved,A02.74,No Data,COVR-256
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS482,Plan 201,Under Review,A02.75,No Data,CLAI-523
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS467,Plan 210,Under Review,A02.76,No Data,INVL-781
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS782,Plan 326,Under Review,A02.77,B64.87B,CODE-932
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS065,Plan 385,Partially Rejected,A02.78,No Data,ELIG-863
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS083,Plan 210,Partially Rejected,A02.79,"A38.61, B82.48, C95.26, E86.04",DUPL-612
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS276,Plan 449,Pending,A02.80,No Data,INVL-411
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS486,Plan 169,Under Review,A02.81,B17.77,PRCE-969
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS670,Plan 156,Partially Rejected,A02.82,"C58.55, C38.37",ELIG-419
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS490,Plan 345,Partially Rejected,A02.83,"D36.34, H74.88, D74.42",MNEC-016
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS441,Plan 394,Under Review,A02.84,No Data,CODE-330
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS936,Plan 268,Pending,A02.85,No Data,ELIG-071
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS161,Plan 476,Approved,A02.86,"H27.97, B85.86, A30.20",ELIG-330
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS571,Plan 426,Partially Rejected,A02.87,No Data,PRCE-749
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS542,Plan 99,Partially Rejected,A02.88,No Data,DUPL-832
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS473,Plan 392,Approved,A02.89,"E23.66, I26.51, H79.59, G85.81",DUPL-323
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS806,Plan 404,Under Review,A02.90,No Data,CODE-357
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS267,Plan 434,Pending,A02.91,E53.80,CODE-282
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS952,Plan 260,Partially Rejected,A02.92,"F25.24, C23.04, G63.82",MNEC-762
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS331,Plan 382,Under Review,A02.93,"F61.83, J05.53, J39.39",COVR-231
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS544,Plan 361,Pending,A02.94,A32.44,DUPL-719
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS520,Plan 458,Under Review,A02.95,No Data,CODE-483
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS849,Plan 144,Approved,A02.96,"H30.69, B45.67, A47.74, I23.61",COVR-282
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS439,Plan 73,Under Review,A02.97,"E50.67, H00.51, H70.60",INVL-442
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS284,Plan 382,Pending,A02.98,A09.98,PRCE-473
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS022,Plan 318,Under Review,A02.99,"B43.44, I48.65",AUTH-978
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS363,Plan 489,Approved,A03.00,"A63.49, F71.84",COVR-889
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS825,Plan 35,Rejected,A03.01,"G99.92, H76.14, D20.57, D73.41",CLAI-600
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS010,Plan 11,Approved,A03.02,"D62.95, J58.87, B72.42, I12.34",MISS-391
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS895,Plan 247,Under Review,A03.03,"I32.78, D73.90, B45.56",AUTH-427

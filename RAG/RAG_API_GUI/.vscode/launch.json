@@ -1,0 +1,49 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Backend Debug",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "uvicorn",
+            "cwd": "${workspaceFolder}/backend",
+            "args": [
+                "app.main:app",
+                "--reload"
+            ],
+            "jinja": true,
+            "justMyCode": false,
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}/backend"
+            }
+        },
+        {
+            "name": "GUI Debug",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/gui/main.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": false
+        },
+        {
+            "name": "Backend Run",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "uvicorn",
+            "cwd": "${workspaceFolder}/backend",
+            "args": [
+                "app.main:app",
+                "--reload"
+            ],
+            "noDebug": true
+        },
+        {
+            "name": "GUI Run",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/gui/main.py",
+            "noDebug": true
+        }                      
+    ]
+}

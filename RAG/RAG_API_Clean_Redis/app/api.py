@@ -136,7 +136,7 @@ def ping_qdrant():
         eng = make_engine(PROJECT_ROOT, s)
         cols = eng.client.get_collections()
         log(f"Qdrant OK. collections={len(cols.collections)}")
-        return {"ok": True, "collections_count": len(cols.collections)}
+        return {"ok": True, "collections_count": len(cols.collections)} #
     except Exception as e:
         log(f"Qdrant ping failed: {e}", "ERROR")
         raise HTTPException(status_code=503, detail=f"Qdrant not reachable: {e}")

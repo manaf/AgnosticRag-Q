@@ -333,42 +333,89 @@ class RAGAppGUI:
         self.tab_results = tk.Frame(self.nb)
         self.tab_logs = tk.Frame(self.nb)
         self.tab_history = tk.Frame(self.nb)
+        # self.tab_settings = tk.Frame(self.nb)
         self.tab_settings = tk.Frame(self.nb)
 
         self.nb.add(self.tab_query, text="Query")
         self.nb.add(self.tab_results, text="Results")
         self.nb.add(self.tab_logs, text="Logs")
         self.nb.add(self.tab_history, text="History")
+        # self.nb.add(self.tab_settings, text="Settings")
         self.nb.add(self.tab_settings, text="Settings")
 
         self._build_tab_query()
         self._build_tab_results()
         self._build_tab_logs()  # Build the logs tab
         self._build_tab_history()
+        # self._build_tab_settings()
         self._build_tab_settings()
 
-    def _enable_text_copy_paste(self, text_widget: tk.Text):
-        # ----- Keyboard shortcuts -----
-        text_widget.bind("<Control-c>", lambda e: text_widget.event_generate("<<Copy>>"))
-        text_widget.bind("<Control-x>", lambda e: text_widget.event_generate("<<Cut>>"))
-        text_widget.bind("<Control-v>", lambda e: text_widget.event_generate("<<Paste>>"))
-        text_widget.bind("<Control-a>", self._select_all_text)
+    # def _enable_text_copy_paste(self, text_widget: tk.Text):
+    #     # ----- Keyboard shortcuts -----
+    #     text_widget.bind("<Control-c>", lambda e: text_widget.event_generate("<<Copy>>"))
+    #     text_widget.bind("<Control-x>", lambda e: text_widget.event_generate("<<Cut>>"))
+    #     text_widget.bind("<Control-v>", lambda e: text_widget.event_generate("<<Paste>>"))
+    #     text_widget.bind("<Control-a>", self._select_all_text)
 
-        # ----- Right-click context menu -----
+    #     # ----- Right-click context menu -----
+    #     menu = tk.Menu(text_widget, tearoff=0)
+    #     menu.add_command(label="Cut", command=lambda: text_widget.event_generate("<<Cut>>"))
+    #     menu.add_command(label="Copy", command=lambda: text_widget.event_generate("<<Copy>>"))
+    #     menu.add_command(label="Paste", command=lambda: text_widget.event_generate("<<Paste>>"))
+    #     menu.add_separator()
+    #     menu.add_command(label="Select All", command=lambda: self._select_all_text())
+
+    #     def show_menu(event):
+    #         menu.tk_popup(event.x_root, event.y_root)
+
+    #     # Windows / Linux
+    #     text_widget.bind("<Button-3>", show_menu)
+    #     # macOS
+    #     text_widget.bind("<Button-2>", show_menu)
+
+    def _enable_text_copy_paste(self, text_widget: tk.Text):
+        # --- Keyboard shortcuts (return "break" to prevent double handling) ---
+        def _copy(_e=None):
+            text_widget.event_generate("<<Copy>>")
+            return "break"
+
+        def _cut(_e=None):
+            text_widget.event_generate("<<Cut>>")
+            return "break"
+
+        def _paste(_e=None):
+            text_widget.event_generate("<<Paste>>")
+            return "break"
+
+        def _select_all(_e=None):
+            text_widget.tag_add("sel", "1.0", "end-1c")
+            return "break"
+
+        text_widget.bind("<Control-c>", _copy)
+        text_widget.bind("<Control-x>", _cut)
+        text_widget.bind("<Control-v>", _paste)
+        text_widget.bind("<Control-a>", _select_all)
+
+        # macOS support (optional but safe)
+        text_widget.bind("<Command-c>", _copy)
+        text_widget.bind("<Command-x>", _cut)
+        text_widget.bind("<Command-v>", _paste)
+        text_widget.bind("<Command-a>", _select_all)
+
+        # --- Right-click context menu ---
         menu = tk.Menu(text_widget, tearoff=0)
         menu.add_command(label="Cut", command=lambda: text_widget.event_generate("<<Cut>>"))
         menu.add_command(label="Copy", command=lambda: text_widget.event_generate("<<Copy>>"))
         menu.add_command(label="Paste", command=lambda: text_widget.event_generate("<<Paste>>"))
         menu.add_separator()
-        menu.add_command(label="Select All", command=lambda: self._select_all_text())
+        menu.add_command(label="Select All", command=lambda: text_widget.tag_add("sel", "1.0", "end-1c"))
 
         def show_menu(event):
             menu.tk_popup(event.x_root, event.y_root)
 
-        # Windows / Linux
-        text_widget.bind("<Button-3>", show_menu)
-        # macOS
-        text_widget.bind("<Button-2>", show_menu)
+        text_widget.bind("<Button-3>", show_menu)  # Windows/Linux
+        text_widget.bind("<Button-2>", show_menu)  # macOS
+
 
     def _select_all_text(self, event=None):
         widget = self.root.focus_get()
@@ -397,10 +444,20 @@ class RAGAppGUI:
         tk.Label(frm, text="Enter your query (Ctrl+Enter to run):", font=("Arial", 12))\
             .grid(row=1, column=0, sticky="w", padx=6)
 
-        self.query_text = tk.Text(frm, height=6, font=("Arial", 12))
+        self.query_text = tk.Text(frm, height=6, font=("Arial", 16))
         self.query_text.grid(row=2, column=0, sticky="nsew", padx=6, pady=6)
         self._enable_text_copy_paste(self.query_text)        
         self.query_text.bind("<Control-Return>", lambda _e: self._run_query_threaded())
+
+        # # Enable standard clipboard shortcuts
+        # self.query_text.bind("<Control-c>", lambda e: self.query_text.event_generate("<<Copy>>"))
+        # self.query_text.bind("<Control-v>", lambda e: self.query_text.event_generate("<<Paste>>"))
+        # self.query_text.bind("<Control-x>", lambda e: self.query_text.event_generate("<<Cut>>"))
+
+        # # Also support Cmd on macOS (safe on Windows)
+        # self.query_text.bind("<Command-c>", lambda e: self.query_text.event_generate("<<Copy>>"))
+        # self.query_text.bind("<Command-v>", lambda e: self.query_text.event_generate("<<Paste>>"))
+        # self.query_text.bind("<Command-x>", lambda e: self.query_text.event_generate("<<Cut>>"))
 
     def _build_tab_results(self):
         frm = self.tab_results
@@ -637,6 +694,19 @@ class RAGAppGUI:
 
             row = 0
 
+            # root = self.tab_settings1
+            # root.grid_rowconfigure(0, weight=1)   # scroll area
+            # root.grid_rowconfigure(1, weight=0)   # prompt area fixed
+            # root.grid_columnconfigure(0, weight=1)
+
+            # # --- Scrollable upper area for most settings ---
+            # scroll_parent = tk.Frame(root)
+            # scroll_parent.grid(row=0, column=0, sticky="nsew")
+            # frm = self._make_scrollable_frame(scroll_parent)
+            # frm.columnconfigure(1, weight=1)
+
+            # row = 0            
+
             tk.Label(frm, text="Qdrant URL:").grid(row=row, column=0, sticky="w", padx=6, pady=6)
             tk.Entry(frm, textvariable=self.qdrant_url).grid(row=row, column=1, sticky="ew", padx=6, pady=6)
             row += 1
@@ -685,19 +755,153 @@ class RAGAppGUI:
             tk.Button(docs_row, text="Open Folder", command=self._open_docs_dir).grid(row=0, column=2, padx=(8, 0))
             row += 1
 
-            # Rerank prompt template
-            tk.Label(frm, text="Rerank Prompt Template:").grid(row=row, column=0, sticky="nw", padx=6, pady=6)
-            self.rerank_prompt_text = scrolledtext.ScrolledText(frm, height=8, font=("Consolas", 10))
-            self.rerank_prompt_text.grid(row=row, column=1, sticky="ew", padx=6, pady=6)
+            # # Rerank prompt template
+            # tk.Label(frm, text="Rerank Prompt Template:").grid(row=row, column=0, sticky="nw", padx=6, pady=6)
+            # self.rerank_prompt_text = scrolledtext.ScrolledText(frm, height=8, font=("Consolas", 10))
+            # self.rerank_prompt_text.grid(row=row, column=1, sticky="ew", padx=6, pady=6)
+            # self.rerank_prompt_text.insert("1.0", self.rerank_prompt_var.get())
+            # row += 1
+
+            # # Answer prompt template
+            # tk.Label(frm, text="Answer Prompt Template:").grid(row=row, column=0, sticky="nw", padx=6, pady=6)
+            # self.answer_prompt_text = scrolledtext.ScrolledText(frm, height=8, font=("Consolas", 10))
+            # self.answer_prompt_text.grid(row=row, column=1, sticky="ew", padx=6, pady=6)
+            # self.answer_prompt_text.insert("1.0", self.answer_prompt_var.get())
+            # row += 1
+
+            # # Rerank + Answer prompt templates (resizable by mouse)
+            # tk.Label(frm, text="Rerank / Answer Prompt Templates:").grid(
+            #     row=row, column=0, sticky="nw", padx=6, pady=6
+            # )
+
+            # # container in column=1
+            # prompts_container = tk.Frame(frm)
+            # prompts_container.grid(row=row, column=1, sticky="nsew", padx=6, pady=6)
+
+            # # IMPORTANT: allow this row/column to expand
+            # frm.grid_columnconfigure(1, weight=1)
+            # frm.grid_rowconfigure(row, weight=1)
+            # prompts_container.grid_rowconfigure(0, weight=1)
+            # prompts_container.grid_columnconfigure(0, weight=1)
+
+            # # PanedWindow (vertical splitter)
+            # paned = tk.PanedWindow(prompts_container, orient=tk.VERTICAL, sashwidth=6, sashrelief="raised")
+            # paned.grid(row=0, column=0, sticky="nsew")
+
+            # # --- Rerank pane ---
+            # rerank_pane = tk.Frame(paned)
+            # rerank_pane.grid_columnconfigure(0, weight=1)
+
+            # tk.Label(rerank_pane, text="Rerank Prompt Template:").grid(row=0, column=0, sticky="w", padx=4, pady=(4, 2))
+            # self.rerank_prompt_text = scrolledtext.ScrolledText(rerank_pane, height=5, font=("Consolas", 10), wrap="word")
+            # self.rerank_prompt_text.grid(row=1, column=0, sticky="nsew", padx=4, pady=(0, 4))
+            # rerank_pane.grid_rowconfigure(1, weight=1)
+            # self.rerank_prompt_text.insert("1.0", self.rerank_prompt_var.get())
+
+            # # --- Answer pane ---
+            # answer_pane = tk.Frame(paned)
+            # answer_pane.grid_columnconfigure(0, weight=1)
+
+            # tk.Label(answer_pane, text="Answer Prompt Template:").grid(row=0, column=0, sticky="w", padx=4, pady=(4, 2))
+            # self.answer_prompt_text = scrolledtext.ScrolledText(answer_pane, height=5, font=("Consolas", 10), wrap="word")
+            # self.answer_prompt_text.grid(row=1, column=0, sticky="nsew", padx=4, pady=(0, 4))
+            # answer_pane.grid_rowconfigure(1, weight=1)
+            # self.answer_prompt_text.insert("1.0", self.answer_prompt_var.get())
+
+            # # Add both panes (minsize keeps them usable)
+            # paned.add(rerank_pane, minsize=120)
+            # paned.add(answer_pane, minsize=120)
+
+            # # # ---- Set default split sizes (Rerank smaller, Answer bigger) ----
+            # # prompts_container.update_idletasks()
+
+            # # total_h = prompts_container.winfo_height()
+            # # if total_h <= 1:
+            # #     total_h = 400  # fallback
+
+            # # default_rerank_h = max(140, int(total_h * 0.25))  # 25% height
+            # # paned.sash_place(0, 0, default_rerank_h)
+
+            # # # --- SET DEFAULT SPLIT (IMPORTANT) ---
+            # # prompts_container.update_idletasks()  # ensure geometry is calculated
+
+            # # total_height = prompts_container.winfo_height()
+            # # default_rerank_height = max(140, int(total_height * 0.25))
+
+            # # paned.sash_place(0, 0, default_rerank_height)
+
+            # Rerank + Answer prompt templates (resizable by mouse)
+            tk.Label(frm, text="Rerank / Answer Prompt Templates:").grid(
+                row=row, column=0, sticky="nw", padx=6, pady=6
+            )
+
+            # container in column=1
+            # prompts_container = tk.Frame(frm)
+            # prompts_container.grid(row=row, column=1, sticky="nsew", padx=6, pady=6)
+
+            # # ✅ FIXED HEIGHT for the whole prompts area
+            # PROMPTS_HEIGHT = 200   # <-- change this value (ex: 180, 200, 240)
+            # prompts_container.configure(height=PROMPTS_HEIGHT)
+            # prompts_container.grid_propagate(False)   # IMPORTANT: keep the fixed height
+
+            # container in column=1
+            prompts_container = tk.Frame(frm, height=10)
+            prompts_container.grid(row=row, column=1, sticky="nsew", padx=6, pady=6)
+
+            # IMPORTANT: allow this row/column to expand
+            frm.grid_columnconfigure(1, weight=1)
+            frm.grid_rowconfigure(row, weight=1)
+            prompts_container.grid_rowconfigure(0, weight=1)
+            prompts_container.grid_columnconfigure(0, weight=1)
+
+            # PanedWindow (vertical splitter)
+            paned = tk.PanedWindow(prompts_container, orient=tk.VERTICAL, sashwidth=6, sashrelief="raised")
+            paned.grid(row=0, column=0, sticky="nsew")
+
+            # --- Rerank panel ---
+            rerank_pane = tk.Frame(paned)
+            rerank_pane.grid_columnconfigure(0, weight=1)
+
+            tk.Label(rerank_pane, text="Rerank Prompt Template:").grid(row=0, column=0, sticky="w", padx=4, pady=(4, 2))
+            self.rerank_prompt_text = scrolledtext.ScrolledText(rerank_pane, font=("Consolas", 10), wrap="word")
+            self.rerank_prompt_text.grid(row=1, column=0, sticky="nsew", padx=4, pady=(0, 4))
+            rerank_pane.grid_rowconfigure(1, weight=1)
             self.rerank_prompt_text.insert("1.0", self.rerank_prompt_var.get())
+
+            # --- Answer panel ---
+            answer_pane = tk.Frame(paned)
+            answer_pane.grid_columnconfigure(0, weight=1)
+
+            tk.Label(answer_pane, text="Answer Prompt Template:").grid(row=0, column=0, sticky="w", padx=4, pady=(4, 2))
+            self.answer_prompt_text = scrolledtext.ScrolledText(answer_pane, font=("Consolas", 10), wrap="word")
+            self.answer_prompt_text.grid(row=1, column=0, sticky="nsew", padx=4, pady=(0, 4))
+            answer_pane.grid_rowconfigure(1, weight=1)
+            self.answer_prompt_text.insert("1.0", self.answer_prompt_var.get())
+
+            # --- Translate panel ---
+            translate_pane = tk.Frame(paned)
+            translate_pane.grid_columnconfigure(0, weight=1)
+
+            tk.Label(translate_pane, text="translate Prompt Template:").grid(row=0, column=0, sticky="w", padx=4, pady=(4, 2))
+            self.translate_prompt_text = scrolledtext.ScrolledText(translate_pane, font=("Consolas", 10), wrap="word")
+            self.translate_prompt_text.grid(row=1, column=0, sticky="nsew", padx=4, pady=(0, 4))
+            translate_pane.grid_rowconfigure(1, weight=1)
+            # self.translate_prompt_text.insert("1.0", self.translate_prompt_var.get())
+
+            # Add both panes (minsize keeps them usable)
+            paned.add(rerank_pane, minsize=120)
+            paned.add(answer_pane, minsize=120)
+            paned.add(translate_pane, minsize=120)
+
+            # prompts_container.update_idletasks()
+            # h = prompts_container.winfo_height() or PROMPTS_HEIGHT
+
+            # # Rerank small, Answer medium, Translate small
+            # paned.sash_place(0, 0, int(h * 0.30))
+            # paned.sash_place(1, 0, int(h * 0.70))
+
             row += 1
 
-            # Answer prompt template
-            tk.Label(frm, text="Answer Prompt Template:").grid(row=row, column=0, sticky="nw", padx=6, pady=6)
-            self.answer_prompt_text = scrolledtext.ScrolledText(frm, height=8, font=("Consolas", 10))
-            self.answer_prompt_text.grid(row=row, column=1, sticky="ew", padx=6, pady=6)
-            self.answer_prompt_text.insert("1.0", self.answer_prompt_var.get())
-            row += 1
 
             # MainProvider
             tk.Label(frm, text="Main LLM Provider:").grid(row=row, column=0, sticky="w", padx=6, pady=6)
@@ -786,7 +990,230 @@ class RAGAppGUI:
             ).pack(side=tk.LEFT, padx=(10, 0))
             row += 1
 
+            # # --- Fixed prompt editor area (NOT in canvas) ---
+            # prompts_container = tk.Frame(root)
+            # prompts_container.grid(row=1, column=0, sticky="ew", padx=8, pady=(0, 8))
+            # prompts_container.grid_columnconfigure(0, weight=1)
+            # prompts_container.grid_rowconfigure(0, weight=1)
+
+            # tk.Label(prompts_container, text="Rerank / Answer Prompt Templates:", anchor="w")\
+            #     .grid(row=0, column=0, sticky="ew", pady=(0, 4))
+
+            # paned = tk.PanedWindow(prompts_container, orient=tk.VERTICAL, sashwidth=8, sashrelief="raised")
+            # paned.grid(row=1, column=0, sticky="nsew")
+
+            # # Rerank pane
+            # rerank_pane = tk.Frame(paned)
+            # rerank_pane.grid_columnconfigure(0, weight=1)
+            # rerank_pane.grid_rowconfigure(1, weight=1)
+
+            # tk.Label(rerank_pane, text="Rerank Prompt Template:").grid(row=0, column=0, sticky="w", padx=4, pady=(4, 2))
+            # self.rerank_prompt_text = scrolledtext.ScrolledText(rerank_pane, height=5, font=("Consolas", 10), wrap="word")
+            # self.rerank_prompt_text.grid(row=1, column=0, sticky="nsew", padx=4, pady=(0, 4))
+            # self.rerank_prompt_text.insert("1.0", self.rerank_prompt_var.get())
+
+            # # Answer pane
+            # answer_pane = tk.Frame(paned)
+            # answer_pane.grid_columnconfigure(0, weight=1)
+            # answer_pane.grid_rowconfigure(1, weight=1)
+
+            # tk.Label(answer_pane, text="Answer Prompt Template:").grid(row=0, column=0, sticky="w", padx=4, pady=(4, 2))
+            # self.answer_prompt_text = scrolledtext.ScrolledText(answer_pane, height=6, font=("Consolas", 10), wrap="word")
+            # self.answer_prompt_text.grid(row=1, column=0, sticky="nsew", padx=4, pady=(0, 4))
+            # self.answer_prompt_text.insert("1.0", self.answer_prompt_var.get())
+
+            # paned.add(rerank_pane, minsize=120)
+            # paned.add(answer_pane, minsize=120)
+
+            # # Default split (rerank smaller)
+            # prompts_container.update_idletasks()
+            # total_h = prompts_container.winfo_height() or 400
+            # paned.sash_place(0, 0, max(140, int(total_h * 0.30)))
+
+            # # Give the prompts area a reasonable fixed height (so it’s visible)
+            # prompts_container.configure(height=300)
+            # prompts_container.pack_propagate(False)
+
         # ---------- Thread safe UI queue ----------
+    
+    # def _build_tab_settings(self):
+    #     root = self.tab_settings
+
+    #     # Use grid for the whole tab (better control than pack here)
+    #     for w in root.winfo_children():
+    #         w.destroy()
+
+    #     root.grid_rowconfigure(0, weight=1)   # scroll area expands
+    #     root.grid_rowconfigure(1, weight=0)   # prompt pane fixed height
+    #     root.grid_columnconfigure(0, weight=1)
+
+    #     # -------------------------
+    #     # (A) Scrollable area
+    #     # -------------------------
+    #     scroll_parent = tk.Frame(root)
+    #     scroll_parent.grid(row=0, column=0, sticky="nsew")
+
+    #     frm = self._make_scrollable_frame(scroll_parent)
+    #     frm.columnconfigure(1, weight=1)
+
+    #     row = 0
+
+    #     tk.Label(frm, text="Qdrant URL:").grid(row=row, column=0, sticky="w", padx=6, pady=6)
+    #     tk.Entry(frm, textvariable=self.qdrant_url).grid(row=row, column=1, sticky="ew", padx=6, pady=6)
+    #     row += 1
+
+    #     tk.Label(frm, text="Collection Prefix:").grid(row=row, column=0, sticky="w", padx=6, pady=6)
+    #     tk.Entry(frm, textvariable=self.collection_prefix).grid(row=row, column=1, sticky="ew", padx=6, pady=6)
+    #     row += 1
+
+    #     tk.Label(frm, text="Retrieve top_k (Qdrant):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
+    #     tk.Spinbox(frm, from_=1, to=200, textvariable=self.topk_retrieve, width=10).grid(row=row, column=1, sticky="w", padx=6, pady=6)
+    #     row += 1
+
+    #     tk.Label(frm, text="Use top_k (final contexts):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
+    #     tk.Spinbox(frm, from_=1, to=20, textvariable=self.topk_use, width=10).grid(row=row, column=1, sticky="w", padx=6, pady=6)
+    #     row += 1
+
+    #     tk.Checkbutton(frm, text="Enable LLM reranking (top_k=10 → best 3)", variable=self.enable_rerank)\
+    #         .grid(row=row, column=1, sticky="w", padx=6, pady=6)
+    #     row += 1
+
+    #     tk.Label(frm, text="Text Group Lines (For Indexing Txt Files):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
+    #     tk.Spinbox(frm, from_=1, to=20, textvariable=self.text_group_lines, width=10).grid(row=row, column=1, sticky="w", padx=6, pady=6)
+    #     row += 1
+
+    #     # Docs folder (Entry + Browse + Open)
+    #     tk.Label(frm, text="Docs Folder (for indexing):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
+    #     docs_row = tk.Frame(frm)
+    #     docs_row.grid(row=row, column=1, sticky="ew", padx=6, pady=6)
+    #     docs_row.columnconfigure(0, weight=1)
+    #     tk.Entry(docs_row, textvariable=self.docs_dir_var).grid(row=0, column=0, sticky="ew")
+    #     tk.Button(docs_row, text="Browse...", command=self._browse_docs_dir).grid(row=0, column=1, padx=(8, 0))
+    #     tk.Button(docs_row, text="Open Folder", command=self._open_docs_dir).grid(row=0, column=2, padx=(8, 0))
+    #     row += 1
+
+    #     # Providers
+    #     tk.Label(frm, text="Main LLM Provider:").grid(row=row, column=0, sticky="w", padx=6, pady=6)
+    #     ttk.Combobox(
+    #         frm,
+    #         values=ALL_PROVIDERS,
+    #         textvariable=self.main_provider_var,
+    #         state="readonly",
+    #         width=15
+    #     ).grid(row=row, column=1, sticky="w", padx=6, pady=6)
+    #     row += 1
+
+    #     tk.Label(frm, text="Embedding LLM Provider:").grid(row=row, column=0, sticky="w", padx=6, pady=6)
+    #     ttk.Combobox(
+    #         frm,
+    #         values=ALL_PROVIDERS,
+    #         textvariable=self.embedding_provider_var,
+    #         state="readonly",
+    #         width=15
+    #     ).grid(row=row, column=1, sticky="w", padx=6, pady=6)
+    #     row += 1
+
+    #     tk.Label(frm, text=".env File Path:").grid(row=row, column=0, sticky="w", padx=6, pady=6)
+    #     tk.Entry(frm, textvariable=self.env_path_var).grid(row=row, column=1, sticky="ew", padx=6, pady=6)
+    #     row += 1
+
+    #     ttk.Separator(frm, orient="horizontal").grid(row=row, column=0, columnspan=2, sticky="ew", padx=6, pady=(10, 6))
+    #     row += 1
+
+    #     tk.Label(frm, text="Redis URL:").grid(row=row, column=0, sticky="w", padx=6, pady=6)
+    #     tk.Entry(frm, textvariable=self.redis_url_var).grid(row=row, column=1, sticky="ew", padx=6, pady=6)
+    #     row += 1
+
+    #     # Data Ids row
+    #     tk.Label(frm, text="Data Ids:").grid(row=row, column=0, sticky="w", padx=6, pady=6)
+
+    #     ids_frame = tk.Frame(frm)
+    #     ids_frame.grid(row=row, column=1, sticky="w", padx=6, pady=6)
+
+    #     tk.Label(ids_frame, text="App ID:").grid(row=0, column=0, sticky="w")
+    #     tk.Entry(ids_frame, textvariable=self.app_id_var, width=18)\
+    #         .grid(row=0, column=1, padx=(4, 12), sticky="w")
+
+    #     tk.Label(ids_frame, text="Session ID:").grid(row=0, column=2, sticky="w")
+    #     tk.Entry(ids_frame, textvariable=self.session_id_var, width=18)\
+    #         .grid(row=0, column=3, padx=(4, 12), sticky="w")
+
+    #     tk.Label(ids_frame, text="User ID:").grid(row=0, column=4, sticky="w")
+    #     tk.Entry(ids_frame, textvariable=self.user_id_var, width=18)\
+    #         .grid(row=0, column=5, padx=(4, 0), sticky="w")
+
+    #     row += 1
+
+    #     tk.Label(frm, text="History turns (for prompt):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
+    #     tk.Spinbox(frm, from_=0, to=50, textvariable=self.history_turns_var, width=10)\
+    #         .grid(row=row, column=1, sticky="w", padx=6, pady=6)
+    #     row += 1
+
+    #     tk.Button(frm, text="Ping Redis", command=self._ping_redis)\
+    #         .grid(row=row, column=1, sticky="w", padx=6, pady=(0, 10))
+    #     row += 1
+
+    #     # Apply / Reset buttons
+    #     btn_row = tk.Frame(frm)
+    #     btn_row.grid(row=row, column=1, sticky="w", padx=6, pady=(10, 10))
+
+    #     tk.Button(btn_row, text="Apply Settings", command=self._apply_settings, width=16).pack(side=tk.LEFT)
+    #     tk.Button(btn_row, text="Reset to Defaults", command=self._reset_to_defaults, width=16).pack(side=tk.LEFT, padx=(10, 0))
+    #     row += 1
+
+    #     # Add some bottom padding so last buttons aren't tight
+    #     tk.Label(frm, text="").grid(row=row, column=0, pady=10)
+
+    #     # -------------------------
+    #     # (B) Fixed prompt area (NOT scrollable) => sash works
+    #     # -------------------------
+    #     prompts_container = tk.Frame(root)
+    #     prompts_container.grid(row=1, column=0, sticky="ew", padx=8, pady=(0, 8))
+    #     prompts_container.grid_columnconfigure(0, weight=1)
+    #     prompts_container.grid_rowconfigure(1, weight=1)
+
+    #     tk.Label(prompts_container, text="Rerank / Answer Prompt Templates:", anchor="w")\
+    #         .grid(row=0, column=0, sticky="ew", pady=(0, 4))
+
+    #     paned = tk.PanedWindow(prompts_container, orient=tk.VERTICAL, sashwidth=8, sashrelief="raised")
+    #     paned.grid(row=1, column=0, sticky="nsew")
+
+    #     # Rerank pane
+    #     rerank_pane = tk.Frame(paned)
+    #     rerank_pane.grid_columnconfigure(0, weight=1)
+    #     rerank_pane.grid_rowconfigure(1, weight=1)
+
+    #     tk.Label(rerank_pane, text="Rerank Prompt Template:")\
+    #         .grid(row=0, column=0, sticky="w", padx=4, pady=(4, 2))
+    #     self.rerank_prompt_text = scrolledtext.ScrolledText(rerank_pane, height=5, font=("Consolas", 10), wrap="word")
+    #     self.rerank_prompt_text.grid(row=1, column=0, sticky="nsew", padx=4, pady=(0, 4))
+    #     self.rerank_prompt_text.delete("1.0", tk.END)
+    #     self.rerank_prompt_text.insert("1.0", self.rerank_prompt_var.get())
+
+    #     # Answer pane
+    #     answer_pane = tk.Frame(paned)
+    #     answer_pane.grid_columnconfigure(0, weight=1)
+    #     answer_pane.grid_rowconfigure(1, weight=1)
+
+    #     tk.Label(answer_pane, text="Answer Prompt Template:")\
+    #         .grid(row=0, column=0, sticky="w", padx=4, pady=(4, 2))
+    #     self.answer_prompt_text = scrolledtext.ScrolledText(answer_pane, height=6, font=("Consolas", 10), wrap="word")
+    #     self.answer_prompt_text.grid(row=1, column=0, sticky="nsew", padx=4, pady=(0, 4))
+    #     self.answer_prompt_text.delete("1.0", tk.END)
+    #     self.answer_prompt_text.insert("1.0", self.answer_prompt_var.get())
+
+    #     paned.add(rerank_pane, minsize=120)
+    #     paned.add(answer_pane, minsize=120)
+
+    #     # Give prompts area a visible default height
+    #     prompts_container.configure(height=320)
+    #     prompts_container.pack_propagate(False)
+
+    #     # Default split: rerank smaller
+    #     prompts_container.update_idletasks()
+    #     total_h = prompts_container.winfo_height() or 320
+    #     paned.sash_place(0, 0, max(120, int(total_h * 0.35)))
+
     def _ui_put(self, action: str, payload: Any = None):
         self.ui_queue.put((action, payload))
 
@@ -1075,13 +1502,47 @@ class RAGAppGUI:
         finally:
             self._ui_put("title", APP_TITLE)
 
+    # def _ping_qdrant(self):
+    #     self._ui_put("title", APP_TITLE + " : ping_qdrant ...")
+    #     try:            
+    #         # simple ping: list collections
+    #         cols = self.engine.client.get_collections()
+    #         self._ui_put("log", f"[Qdrant] Connected OK, Collections: {len(cols.collections)} , {self.engine.collection_name}")
+    #         self._ui_put("info", f"Qdrant is reachable, Collections: {len(cols.collections)}, {self.engine.collection_name}")
+    #     except Exception as e:
+    #         self._ui_put("log", f"[ERROR] Qdrant ping failed: {e}")
+    #         self._ui_put("warn", f"Qdrant not reachable at {self.qdrant_url.get()}\nStart Qdrant and try again.")
+    #     finally:
+    #         self._ui_put("title", APP_TITLE)
+
     def _ping_qdrant(self):
         self._ui_put("title", APP_TITLE + " : ping_qdrant ...")
         try:
-            # simple ping: list collections
             cols = self.engine.client.get_collections()
-            self._ui_put("log", f"[Qdrant] Connected OK. Collections: {len(cols.collections)}")
-            self._ui_put("info", "Qdrant is reachable.")
+            collections_count = len(cols.collections)
+
+            # preview current collection name (even if not built yet)
+            current_collection = self.engine.get_or_preview_collection_name()
+
+            points_count = 0
+            try:
+                if self.engine.client.collection_exists(collection_name=current_collection):
+                    info = self.engine.client.get_collection(collection_name=current_collection)
+                    # Qdrant returns points count in different fields depending on version
+                    points_count = int(getattr(info, "points_count", 0) or 0)
+            except Exception:
+                points_count = 0
+
+            msg = (
+                f"[Qdrant] Connected OK\n"
+                f"Collections: {collections_count}\n"
+                f"Current Collection: {current_collection}\n"
+                f"Points (Vectors): {points_count}"
+            )
+
+            self._ui_put("log", msg.replace("\n", " | "))
+            self._ui_put("info", msg)
+
         except Exception as e:
             self._ui_put("log", f"[ERROR] Qdrant ping failed: {e}")
             self._ui_put("warn", f"Qdrant not reachable at {self.qdrant_url.get()}\nStart Qdrant and try again.")
@@ -1127,7 +1588,7 @@ class RAGAppGUI:
             enable_rerank = bool(self.enable_rerank.get())
 
             history_block = ""
-            if getattr(self, 'redis_store', None) and self.redis_store.enabled:
+            if self.engine.needs_history and getattr(self, 'redis_store', None) and self.redis_store.enabled:
                 # turns = self.redis_store.get_last_turns(int(self.settings.get('history_turns', 5)))
                 turns = self.redis_store.get_last_turns(self.history_turns_var.get())
                 history_block = format_history_for_prompt(turns)
@@ -1189,7 +1650,7 @@ class RAGAppGUI:
             lines.append(context or "(empty)")
             lines.append("")
             lines.append("history_block:")
-            lines.append(history_block or "(empty)")
+            lines.append((history_block or "(empty)") if self.engine.needs_history else "(not_need_history)")
             # lines.append("")            
             # lines.append("Answer:")
             # lines.append(answer)

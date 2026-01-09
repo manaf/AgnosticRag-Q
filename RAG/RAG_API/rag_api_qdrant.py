@@ -310,7 +310,7 @@ def load_env_from_settings(s: Dict[str, Any]) -> None:
         load_dotenv(env_path)
         log(f"[ENV] Loaded: {env_path}")
     else:
-        log(f"[ENV] Not found: {env_path}", "WARN")
+        log(f"[ENV] env_path Not found: {env_path}", "WARN")
 
 # ------------------ RAG Engine (Qdrant + Ollama) ------------------
 

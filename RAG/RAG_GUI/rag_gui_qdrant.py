@@ -254,7 +254,7 @@ class RAGEngineQdrant:
             )
             vec = np.array(resp.data[0].embedding, dtype=np.float32)
             return vec
-        print("OLLAMA embedding model:", self.embedding_provider)                   
+        # print("OLLAMA embedding model:", self.embedding_provider)                   
         # Ollama embeddings 
         resp = ollama.embeddings(model=self.embedding_model, prompt=text)
         vec = np.array(resp["embedding"], dtype=np.float32)
