@@ -19,11 +19,14 @@ from default_config import (
     ALL_PROVIDERS,
     DEFAULT_ANSWER_PROMPT_TEMPLATE,
     DEFAULT_APP_ID,
+    DEFAULT_BATCH_SIZE,
     DEFAULT_COLLECTION_PREFIX,
     DEFAULT_DOCS_DIR,
     DEFAULT_ENABLE_AUTO_TRANSLATE,
     DEFAULT_ENABLE_RERANK,
     DEFAULT_ENV_PATH,
+    DEFAULT_HISTORY_MAX_TURNS,
+    DEFAULT_HISTORY_TTL_SECONDS,
     DEFAULT_HISTORY_TURNS,
     DEFAULT_INCLUDE_MARKER,
     DEFAULT_IS_PARAGRAPH_ENABLE,
@@ -33,6 +36,7 @@ from default_config import (
     # DEFAULT_QDRANT_API_KEY,
     DEFAULT_QDRANT_URL,
     DEFAULT_API_BASE_URL,
+    DEFAULT_REDIS_STORE,
     DEFAULT_REDIS_URL,
     DEFAULT_RERANK_PROMPT_TEMPLATE,
     DEFAULT_SESSION_ID,
@@ -40,6 +44,8 @@ from default_config import (
     DEFAULT_TOPK_RETRIEVE,
     DEFAULT_TOPK_USE,
     DEFAULT_TRANSLATE_PROMPT_TEMPLATE,
+    DEFAULT_TXT_CHUNK_CHARS,
+    DEFAULT_TXT_OVERLAP,
     DEFAULT_USER_ID,
     GEMINI_PROVIDER,
     OLLAMA_PROVIDER,
@@ -269,13 +275,22 @@ class RAGAppGUI:
         self.topk_retrieve = tk.IntVar(value=safe_int(loaded.get("topk_retrieve", DEFAULT_TOPK_RETRIEVE), DEFAULT_TOPK_RETRIEVE))
         self.topk_use = tk.IntVar(value=safe_int(loaded.get("topk_use", DEFAULT_TOPK_USE), DEFAULT_TOPK_USE))
         self.enable_rerank = tk.BooleanVar(value=safe_bool(loaded.get("enable_rerank", DEFAULT_ENABLE_RERANK), DEFAULT_ENABLE_RERANK))
-        self.text_group_lines = tk.IntVar(value=safe_int(loaded.get("text_group_lines", DEFAULT_TEXT_GROUP_LINES), DEFAULT_TEXT_GROUP_LINES))
+        # self.text_group_lines = tk.IntVar(value=safe_int(loaded.get("text_group_lines", DEFAULT_TEXT_GROUP_LINES), DEFAULT_TEXT_GROUP_LINES))
 
         # Chunking: paragraph mode
         self.is_paragraph_enable = tk.BooleanVar(value=safe_bool(loaded.get("is_paragraph_enable", DEFAULT_IS_PARAGRAPH_ENABLE), DEFAULT_IS_PARAGRAPH_ENABLE))
         self.paragraph_end_str_var = tk.StringVar(value=loaded.get("paragraph_end_str", DEFAULT_PARAGRAPH_END_STR))
         self.include_marker_var = tk.BooleanVar(value=safe_bool(loaded.get("include_marker", DEFAULT_INCLUDE_MARKER), DEFAULT_INCLUDE_MARKER))
         self.marker_contains_var = tk.BooleanVar(value=safe_bool(loaded.get("marker_contains", DEFAULT_MARKER_CONTAINS), DEFAULT_MARKER_CONTAINS))
+
+        self.text_group_lines_var = tk.IntVar(value=safe_int(loaded.get("text_group_lines", DEFAULT_TEXT_GROUP_LINES), DEFAULT_TEXT_GROUP_LINES))
+        self.txt_chunk_chars_var = tk.IntVar(value=safe_int(loaded.get("txt_chunk_chars", DEFAULT_TXT_CHUNK_CHARS), DEFAULT_TXT_CHUNK_CHARS))
+        self.txt_overlap_var = tk.IntVar(value=safe_int(loaded.get("txt_overlap", DEFAULT_TXT_OVERLAP), DEFAULT_TXT_OVERLAP))
+        self.batch_size_var = tk.IntVar(value=safe_int(loaded.get("batch_size", DEFAULT_BATCH_SIZE), DEFAULT_BATCH_SIZE))
+
+        self.history_turns_var = tk.IntVar(value=safe_int(loaded.get("history_turns", DEFAULT_HISTORY_TURNS), DEFAULT_HISTORY_TURNS))
+        self.history_max_turns_var = tk.IntVar(value=safe_int(loaded.get("history_max_turns", DEFAULT_HISTORY_MAX_TURNS), DEFAULT_HISTORY_MAX_TURNS))
+        self.history_ttl_seconds_var = tk.IntVar(value=safe_int(loaded.get("history_ttl_seconds", DEFAULT_HISTORY_TTL_SECONDS), DEFAULT_HISTORY_TTL_SECONDS))
 
         # self.history_turns = tk.IntVar(value=safe_int(loaded.get("history_turns", DEFAULT_HISTORY_TURNS), DEFAULT_HISTORY_TURNS))
 
@@ -691,13 +706,13 @@ class RAGAppGUI:
         try:
             self.history_text.delete("1.0", tk.END)
 
-            rs = getattr(self, "redis_store", None)
+            rs = getattr(self, DEFAULT_REDIS_STORE, None)
 
             # ✅ auto retry init (useful if Redis started after GUI)
             if rs is None:
                 try:
                     self._init_redis_store()
-                    rs = getattr(self, "redis_store", None)
+                    rs = getattr(self, DEFAULT_REDIS_STORE, None)
                 except Exception:
                     pass
 
@@ -762,7 +777,7 @@ class RAGAppGUI:
 
     def _export_payload(self, kind: str):
         try:
-            if not getattr(self, "redis_store", None) or not self.redis_store.enabled:
+            if not getattr(self, DEFAULT_REDIS_STORE, None) or not self.redis_store.enabled:
                 messagebox.showwarning("Warning", "Redis is disabled/unreachable. Nothing to export.")
                 return
 
@@ -807,7 +822,7 @@ class RAGAppGUI:
 
     def _export_all(self):
         try:
-            if not getattr(self, "redis_store", None) or not self.redis_store.enabled:
+            if not getattr(self, DEFAULT_REDIS_STORE, None) or not self.redis_store.enabled:
                 messagebox.showwarning("Warning", "Redis is disabled/unreachable. Nothing to export.")
                 return
             # Export 3 files
@@ -858,8 +873,51 @@ class RAGAppGUI:
                 .grid(row=row, column=1, sticky="w", padx=6, pady=6)
             row += 1
 
-            tk.Label(frm, text="Text Group Lines (For Indexing Txt Files):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
-            tk.Spinbox(frm, from_=1, to=20, textvariable=self.text_group_lines, width=10).grid(row=row, column=1, sticky="w", padx=6, pady=6)
+            # tk.Label(frm, text="Text Group Lines (For Indexing Txt Files):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
+            # tk.Spinbox(frm, from_=1, to=20, textvariable=self.text_group_lines, width=10).grid(row=row, column=1, sticky="w", padx=6, pady=6)
+            # row += 1
+
+            # chunk_row = tk.Frame(frm)
+            # chunk_row.pack(fill="x", padx=8, pady=4)
+
+            # ttk.Label(chunk_row, text="Chunk / Batch: (For Indexing Text Files):").pack(side="left")
+
+            # ttk.Label(chunk_row, text="Lines").pack(side="left", padx=5)
+            # ttk.Entry(chunk_row, textvariable=self.text_group_lines_var, width=6).pack(side="left")
+
+            # ttk.Label(chunk_row, text="Chunk").pack(side="left", padx=5)
+            # ttk.Entry(chunk_row, textvariable=self.txt_chunk_chars_var, width=8).pack(side="left")
+
+            # ttk.Label(chunk_row, text="Overlap").pack(side="left", padx=5)
+            # ttk.Entry(chunk_row, textvariable=self.txt_overlap_var, width=6).pack(side="left")
+
+            # ttk.Label(chunk_row, text="Batch").pack(side="left", padx=5)
+            # ttk.Entry(chunk_row, textvariable=self.batch_size_var, width=6).pack(side="left")
+            # row += 1
+
+
+            # tk.Label(frm, text="Text Group Lines (For Indexing Txt Files):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
+            # tk.Spinbox(frm, from_=1, to=20, textvariable=self.text_group_lines, width=10).grid(row=row, column=1, sticky="w", padx=6, pady=6)
+            # row += 1
+
+            tk.Label(frm, text="Chunk / Batch: (For Indexing Text Files):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
+
+            chunk_row = tk.Frame(frm)
+            chunk_row.grid(row=row, column=1, sticky="w", padx=6, pady=6)
+
+            # ttk.Label(chunk_row, text="Chunk / Batch: (For Indexing Text Files):").pack(side="left")
+
+            ttk.Label(chunk_row, text="Group Lines").grid(row=0, column=0, sticky="w")
+            ttk.Entry(chunk_row, textvariable=self.text_group_lines_var, width=6).grid(row=0, column=1, padx=(4, 12), sticky="w")
+
+            ttk.Label(chunk_row, text="Chunk").grid(row=0, column=2, sticky="w")
+            ttk.Entry(chunk_row, textvariable=self.txt_chunk_chars_var, width=8).grid(row=0, column=3, padx=(4, 12), sticky="w")
+
+            ttk.Label(chunk_row, text="Overlap").grid(row=0, column=4, sticky="w")
+            ttk.Entry(chunk_row, textvariable=self.txt_overlap_var, width=6).grid(row=0, column=5, padx=(4, 12), sticky="w")
+
+            ttk.Label(chunk_row, text="Batch").grid(row=0, column=6, sticky="w")
+            ttk.Entry(chunk_row, textvariable=self.batch_size_var, width=6).grid(row=0, column=7, padx=(4, 12), sticky="w")
             row += 1
 
             # Chunking: Paragraph mode options
@@ -1186,9 +1244,47 @@ class RAGAppGUI:
 
             row += 1
 
+            # tk.Label(frm, text="History turns (for prompt):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
+            # tk.Spinbox(frm, from_=0, to=50, textvariable=self.history_turns_var, width=10).grid(row=row, column=1, sticky="w", padx=6, pady=6)
+            # row += 1
+
+            # hist_row = ttk.Frame(frm)
+            # hist_row.pack(fill="x", padx=8, pady=4)
+
+            # ttk.Label(hist_row, text="History turns (for prompt):").pack(side="left")
+
+            # ttk.Label(hist_row, text="Turns").pack(side="left", padx=5)
+            # ttk.Entry(hist_row, textvariable=self.history_turns_var, width=6).pack(side="left")
+
+            # ttk.Label(hist_row, text="Max").pack(side="left", padx=5)
+            # ttk.Entry(hist_row, textvariable=self.history_max_turns_var, width=6).pack(side="left")
+
+            # ttk.Label(hist_row, text="TTL(s)").pack(side="left", padx=5)
+            # ttk.Entry(hist_row, textvariable=self.history_ttl_seconds_var, width=8).pack(side="left")
+            # row += 1
+
+            # tk.Label(frm, text="History turns (for prompt):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
+            # tk.Spinbox(frm, from_=0, to=50, textvariable=self.history_turns_var, width=10).grid(row=row, column=1, sticky="w", padx=6, pady=6)
+            # row += 1
+
+            # ---- Data Ids row (single label + 3 fields) ----
             tk.Label(frm, text="History turns (for prompt):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
-            tk.Spinbox(frm, from_=0, to=50, textvariable=self.history_turns_var, width=10).grid(row=row, column=1, sticky="w", padx=6, pady=6)
+
+            hist_row = tk.Frame(frm)
+            hist_row.grid(row=row, column=1, sticky="w", padx=6, pady=6)
+
+            # ttk.Label(hist_row, text="History turns (for prompt):").pack(side="left")
+
+            ttk.Label(hist_row, text="Turns").grid(row=0, column=0, sticky="w")
+            ttk.Entry(hist_row, textvariable=self.history_turns_var, width=6).grid(row=0, column=1, padx=(4, 12), sticky="w")
+
+            ttk.Label(hist_row, text="Max").grid(row=0, column=2, sticky="w")
+            ttk.Entry(hist_row, textvariable=self.history_max_turns_var, width=6).grid(row=0, column=3, padx=(4, 12), sticky="w")
+
+            ttk.Label(hist_row, text="TTL(s)").grid(row=0, column=4, sticky="w")
+            ttk.Entry(hist_row, textvariable=self.history_ttl_seconds_var, width=8).grid(row=0, column=5, padx=(4, 12), sticky="w")
             row += 1
+
 
             tk.Button(frm, text="Ping Redis", command=self._ping_redis).grid(row=row, column=1, sticky="w", padx=6, pady=(0, 10))
             row += 1
@@ -1542,7 +1638,14 @@ class RAGAppGUI:
             "topk_retrieve": int(self.topk_retrieve.get()),
             "topk_use": int(self.topk_use.get()),
             "enable_rerank": bool(self.enable_rerank.get()),
-            "text_group_lines": int(self.text_group_lines.get()),
+            "text_group_lines": int(self.text_group_lines_var.get()),
+            "txt_chunk_chars": int(self.txt_chunk_chars_var.get()),
+            "txt_overlap": int(self.txt_overlap_var.get()),
+            "batch_size": int(self.batch_size_var.get()),
+            "is_paragraph_enable": bool(self.is_paragraph_enable.get()),
+            "paragraph_end_str": self.paragraph_end_str_var.get(),
+            "include_marker": bool(self.include_marker_var.get()),
+            "marker_contains": bool(self.marker_contains_var.get()),            
             "docs_dir": self.docs_dir_var.get(),
             "rerank_prompt_template": self.rerank_prompt_var.get(),
             "answer_prompt_template": self.answer_prompt_var.get(),
@@ -1560,10 +1663,8 @@ class RAGAppGUI:
             "session_id": self.session_id_var.get(),
             "user_id": self.user_id_var.get(),
             "history_turns": int(self.history_turns_var.get()),
-            "is_paragraph_enable": bool(self.is_paragraph_enable.get()),
-            "paragraph_end_str": self.paragraph_end_str_var.get(),
-            "include_marker": bool(self.include_marker_var.get()),
-            "marker_contains": bool(self.marker_contains_var.get()),            
+            "history_max_turns": int(self.history_max_turns_var.get()),
+            "history_ttl_seconds": int(self.history_ttl_seconds_var.get())
         }
         # dataForSave : dict[str, Any]= {"api_base_url": self.api_base_url_var.get()}
         dataForSave = {
@@ -1938,9 +2039,12 @@ class RAGAppGUI:
             docs_dir = str(self.csv_dir)
             resp = self.api.build_index(
                 docs_dir=docs_dir,
-                txt_chunk_chars=900,
-                txt_overlap=120,
-                group_lines=int(self.text_group_lines.get()),
+                # txt_chunk_chars=900,
+                # txt_overlap=120,
+                group_lines=int(self.text_group_lines_var.get()),
+                batch_size=int(self.batch_size_var.get()),
+                txt_chunk_chars=int(self.txt_chunk_chars_var.get()),
+                txt_overlap=int(self.txt_overlap_var.get()),
                 is_paragraph_enable=bool(self.is_paragraph_enable.get()),
                 paragraph_end_str_var=self.paragraph_end_str_var.get(),
                 include_marker_var=bool(self.include_marker_var.get()),
@@ -1982,6 +2086,8 @@ class RAGAppGUI:
                 session_id=self.session_id_var.get(),
                 user_id=self.user_id_var.get(),
                 history_turns=int(self.history_turns_var.get()),
+                history_max_turns=int(self.history_max_turns_var.get()),
+                history_ttl_seconds=int(self.history_ttl_seconds_var.get()),
             )
 
             result = payload.get("result", {}) or {}

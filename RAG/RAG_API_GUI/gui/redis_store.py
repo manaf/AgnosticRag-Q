@@ -6,6 +6,8 @@ import time
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
+from default_config import DEFAULT_REDIS_PREFIX
+
 try:
     import redis  # redis-py
 except Exception:  # pragma: no cover
@@ -26,7 +28,7 @@ def _default_user_id() -> str:
 
 
 def make_history_key(app_id: str, user_id: str, session_id: str) -> str:
-    return f"rag:chat:{app_id}:{user_id}:{session_id}"
+    return f"{DEFAULT_REDIS_PREFIX}:chat:{app_id}:{user_id}:{session_id}"
 
 
 @dataclass
@@ -80,7 +82,7 @@ class RedisStore:
     def add_log(self, line: str, max_items: int = 2000) -> None:
         if not self.enabled or not self._r:
             return
-        key = "rag:logs"
+        key = f"{DEFAULT_REDIS_PREFIX}:logs"
         item = {"ts": _now(), "line": line}
         self._r.lpush(key, json.dumps(item, ensure_ascii=False))
         self._r.ltrim(key, 0, max_items - 1)
@@ -88,14 +90,14 @@ class RedisStore:
     def get_logs(self, n: int = 500) -> List[Dict[str, Any]]:
         if not self.enabled or not self._r:
             return []
-        raw = self._r.lrange("rag:logs", 0, max(0, n - 1))
+        raw = self._r.lrange(f"{DEFAULT_REDIS_PREFIX}:logs", 0, max(0, n - 1))
         return [json.loads(x) for x in raw]
 
     # ---------------- results ----------------
     def add_result(self, payload: Dict[str, Any], max_items: int = 1000) -> None:
         if not self.enabled or not self._r:
             return
-        key = "rag:results"
+        key = f"{DEFAULT_REDIS_PREFIX}:results"
         item = {"ts": _now(), "payload": payload}
         self._r.lpush(key, json.dumps(item, ensure_ascii=False))
         self._r.ltrim(key, 0, max_items - 1)
@@ -103,7 +105,7 @@ class RedisStore:
     def get_results(self, n: int = 200) -> List[Dict[str, Any]]:
         if not self.enabled or not self._r:
             return []
-        raw = self._r.lrange("rag:results", 0, max(0, n - 1))
+        raw = self._r.lrange(f"{DEFAULT_REDIS_PREFIX}:results", 0, max(0, n - 1))
         return [json.loads(x) for x in raw]
 
     # ---------------- history ----------------

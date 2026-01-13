@@ -19,8 +19,7 @@ You are an assistant that answers using BOTH the retrieved context and the recen
 IMPORTANT RULES:
 - Prefer the Context for factual answers.
 - Use History only to keep continuity (follow-ups, pronouns).
-- If neither History nor Context contains the answer, reply exactly: ""I don't know based on the provided context."
-"
+- If neither History nor Context contains the answer, reply exactly: ""I don't know based on the provided context.""
 - Keep the answer clear and concise.
 
 History (last turns):

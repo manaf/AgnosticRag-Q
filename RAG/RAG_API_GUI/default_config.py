@@ -20,7 +20,10 @@ DEFAULT_DOCS_DIR = str(
     #Path(RAG_DATA_0_FOLDER_NAME) / RAG_DATA_1_FOLDER_NAME / RAG_DATA_2_FOLDER_NAME
     Path(__file__).resolve().parent.parent / Path(RAG_DATA_0_FOLDER_NAME) / RAG_DATA_1_FOLDER_NAME / RAG_DATA_2_FOLDER_NAME
 )
-print("DEFAULT_DOCS_DIR: {DEFAULT_DOCS_DIR}")
+print(f"DEFAULT_DOCS_DIR: 1 {DEFAULT_DOCS_DIR}")
+
+DEFAULT_REDIS_STORE = "redis_store"
+DEFAULT_REDIS_PREFIX = "rag"
 
 OLLAMA_PROVIDER = "ollama"
 GEMINI_PROVIDER = "gemini"
@@ -44,6 +47,14 @@ DEFAULT_TXT_CHUNK_CHARS = 900
 DEFAULT_TXT_OVERLAP = 120
 DEFAULT_BATCH_SIZE = 64
 
+# DEFAULT_TXT_CHUNK_CHARS = 1000
+# DEFAULT_TXT_OVERLAP = 150
+# DEFAULT_BATCH_SIZE = 64
+
+# DEFAULT_HISTORY_MAX_TURNS = 10
+# DEFAULT_HISTORY_TTL_SECONDS = 3600
+
+
 DEFAULT_REDIS_URL = "redis://localhost:6379"
 DEFAULT_HISTORY_TURNS = 5
 
@@ -59,7 +70,7 @@ sys.path.insert(0, str(SCRIPT_DIR.parent))
 # Default env file path (relative to this folder)
 KEYS_ENV_DIR = Path(__file__).resolve()
 DEFAULT_ENV_PATH = str((KEYS_ENV_DIR.parent.parent.parent.parent / "keys.env").resolve())
-print("DEFAULT_ENV_PATH : {DEFAULT_ENV_PATH}")
+print(f"DEFAULT_ENV_PATH : 2 {DEFAULT_ENV_PATH}")
 
 
 DEFAULT_IS_PARAGRAPH_ENABLE = False
@@ -126,16 +137,11 @@ Candidates:
 
 DEFAULT_ANSWER_PROMPT_TEMPLATE = (
 """
-You are an assistant that answers using BOTH the retrieved context and the recent conversation history.
+You are an assistant that answers strictly from retrieved context.
 IMPORTANT RULES:
-- Prefer the Context for factual answers.
-- Use History only to keep continuity (follow-ups, pronouns).
-- If neither History nor Context contains the answer, reply exactly: ""I don't know based on the provided context."
-"
+- Use ONLY the information in the Context.
+- If the Context does not contain the answer, reply exactly: "I don't know based on the provided context."
 - Keep the answer clear and concise.
-
-History (last turns):
-{history}
 
 Context:
 {context}
@@ -178,10 +184,18 @@ def default_settings() -> Dict[str, Any]:
         "topk_use": DEFAULT_TOPK_USE,
         "enable_rerank": DEFAULT_ENABLE_RERANK,
         "text_group_lines": DEFAULT_TEXT_GROUP_LINES,
+        "txt_chunk_chars": DEFAULT_TXT_CHUNK_CHARS,
+        "txt_overlap": DEFAULT_TXT_OVERLAP,
+        "batch_size": DEFAULT_BATCH_SIZE,
+        "is_paragraph_enable": DEFAULT_IS_PARAGRAPH_ENABLE,
+        "paragraph_end_str": DEFAULT_PARAGRAPH_END_STR,
+        "include_marker": DEFAULT_INCLUDE_MARKER,
+        "marker_contains": DEFAULT_MARKER_CONTAINS,        
         "docs_dir": DEFAULT_DOCS_DIR, #default_docs_dir(project_root),
         "rerank_prompt_template": DEFAULT_RERANK_PROMPT_TEMPLATE,
         "answer_prompt_template": DEFAULT_ANSWER_PROMPT_TEMPLATE,
         "translate_prompt_template": DEFAULT_TRANSLATE_PROMPT_TEMPLATE,
+        "enable_auto_translate": DEFAULT_ENABLE_AUTO_TRANSLATE,
         "embedding_model": EMBEDDING_MODEL,
         "main_model": DEFAULT_MODEL,
         "translate_model": DEFAULT_MODEL,
@@ -196,15 +210,6 @@ def default_settings() -> Dict[str, Any]:
         "history_turns": DEFAULT_HISTORY_TURNS,
         "history_max_turns": DEFAULT_HISTORY_MAX_TURNS,
         "history_ttl_seconds": DEFAULT_HISTORY_TTL_SECONDS,       
-        "txt_chunk_chars": DEFAULT_TXT_CHUNK_CHARS,
-        "txt_overlap": DEFAULT_TXT_OVERLAP,
-        "batch_size": DEFAULT_BATCH_SIZE,
-        "enable_auto_translate": DEFAULT_ENABLE_AUTO_TRANSLATE,
-        "is_paragraph_enable": DEFAULT_IS_PARAGRAPH_ENABLE,
-        "paragraph_end_str": DEFAULT_PARAGRAPH_END_STR,
-        "include_marker": DEFAULT_INCLUDE_MARKER,
-        "marker_contains": DEFAULT_MARKER_CONTAINS,
-
         # Providers (separate main/embedding)
         # Optional: dotenv file path (relative to project root or absolute)
         # Optional: keys also may be passed here, but env vars are recommended.
