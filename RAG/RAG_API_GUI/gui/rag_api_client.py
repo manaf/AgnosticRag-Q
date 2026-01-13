@@ -66,8 +66,10 @@ class RAGApiClient:
     def latest_collection(self) -> Dict[str, Any]:
         return self._request("GET", "/qdrant/collections/latest")
 
-    def build_index(self, *, docs_dir: Optional[str] = None, batch_size: Optional[int] = None,
-                    txt_chunk_chars: Optional[int] = None, txt_overlap: Optional[int] = None,
+    def build_index(self, *, docs_dir: Optional[str] = None, 
+                    batch_size: Optional[int] = None,
+                    txt_chunk_chars: Optional[int] = None, 
+                    txt_overlap: Optional[int] = None,
                     group_lines: Optional[int] = None,
                     is_paragraph_enable: Optional[bool] = None,
                     include_marker_var: Optional[bool] = None,
@@ -96,9 +98,12 @@ class RAGApiClient:
         return self._request("POST", "/index/build", json=payload or None)
 
     def query(self, *, query: str, topk_retrieve: Optional[int] = None, topk_use: Optional[int] = None,
-              enable_rerank: Optional[bool] = None, app_id: Optional[str] = None,
-              session_id: Optional[str] = None, user_id: Optional[str] = None,
-              history_turns: Optional[int] = None, history_max_turns: Optional[int] = None,
+              enable_rerank: Optional[bool] = None, 
+              app_id: Optional[str] = None,
+              session_id: Optional[str] = None, 
+              user_id: Optional[str] = None,
+              history_turns: Optional[int] = None, 
+              history_max_turns: Optional[int] = None,
               history_ttl_seconds: Optional[int] = None) -> Dict[str, Any]:
         payload: Dict[str, Any] = {"query": query}
         for k, v in {

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import sys
 import time
 from typing import Any, Dict, Optional
 
@@ -8,11 +9,19 @@ from fastapi import APIRouter, HTTPException, Body, Request
 from pydantic import BaseModel, Field
 # from requests import request
 
+# from app.main import PROJECT_ROOT_API
+# from app.project_root import PROJECT_ROOT_API
+sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+from backend.app.app_state import _get_engine, _get_state_settings, _rebuild_engine, get_redis
+# from backend.core.redis_store import RedisStore
+# from default_config import DEFAULT_REDIS_STORE
+
+from app.project_root import PROJECT_ROOT_API
 from core.settings_store import load_settings, save_settings, reset_settings
 from core.engine_factory import make_engine
-from core.memory_store import log, add_result, get_logs_async, clear_logs, get_results_async, clear_results_async
+# from core.memory_store import RedisStore, log, add_result, get_logs_async, clear_logs, get_results_async, clear_results_async
 from core.jobs import create_job, get_job as _get_job, list_jobs as _list_jobs
-from core.chat_history_redis import get_last_turns, append_turn
+# from core.chat_history_redis import get_last_turns, append_turn
 from core.prompt_history import format_history_for_prompt
 
 # Optional model lists (if you keep models_config.py)
@@ -23,8 +32,46 @@ from models_config import (
 
 router = APIRouter()
 
-# Project root = rag_api_simple/
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+# # Project root = rag_api_simple/
+# PROJECT_ROOT_API = Path(__file__).resolve().parent.parent
+
+
+# # ------------------------------
+# # Cached settings/engine helpers
+# # ------------------------------
+# def _get_state_settings(request: Request) -> dict:
+#     """Return cached settings from app.state; if missing, load from disk."""
+#     s = getattr(request.app.state, "settings", None)
+#     if not s:
+#         s = load_settings(PROJECT_ROOT_API)
+#         request.app.state.settings = s
+#     return s
+
+# def _rebuild_engine(request: Request, settings: dict):
+#     # rebuild engine with new settings
+#     eng = make_engine(PROJECT_ROOT_API, settings)
+#     request.app.state.engine = eng
+
+# def _get_engine(request: Request):
+#     eng = getattr(request.app.state, "engine", None)
+#     if not eng:
+#         s = _get_state_settings(request)
+#         eng = make_engine(PROJECT_ROOT_API, s)
+#         request.app.state.engine = eng
+#     return eng
+
+# # def get_redis(request: Request) -> RedisStore | None:
+# #     return getattr(request.app.state, DEFAULT_REDIS_STORE, None)
+
+# # def get_store(request: Request) -> RedisStore | None:
+# #     return request.app.state.redis_store
+
+# def get_redis(request: Request) -> RedisStore | None:
+#     return getattr(request.app.state, DEFAULT_REDIS_STORE, None)
+
+# def get_redis_client(request: Request):
+#     store = get_redis(request)
+#     return store.client if store else None
 
 
 def _safe_int(x, default: int) -> int:
@@ -128,22 +175,28 @@ def health():
 
 @router.get("/settings", summary="Get settings", operation_id="Get settings")
 def get_settings():
-    return load_settings(PROJECT_ROOT)
+    return load_settings(PROJECT_ROOT_API)
 
 
 @router.post("/settings")
-def update_settings(body: SettingsIn):
-    current = load_settings(PROJECT_ROOT)
+async def update_settings(body: SettingsIn, request: Request):
+    redis_store = get_redis(request)
+    current = load_settings(PROJECT_ROOT_API)
     upd = {k: v for k, v in body.model_dump().items() if v is not None}
-    merged = save_settings(PROJECT_ROOT, {**current, **upd})
-    log("Settings saved.")
+    merged = save_settings(PROJECT_ROOT_API, {**current, **upd})
+    request.app.state.settings = merged
+    _rebuild_engine(request, merged)    
+    await redis_store.add_log("Settings saved.")
     return merged
 
 
 @router.post("/settings/reset")
-def reset():
-    s = reset_settings(PROJECT_ROOT)
-    log("Settings reset to defaults.")
+async def reset(request: Request):
+    redis_store = get_redis(request)
+    s = reset_settings(PROJECT_ROOT_API)
+    request.app.state.settings = s
+    _rebuild_engine(request, s)    
+    await redis_store.add_log("Settings reset to defaults.")
     return s
 
 
@@ -162,9 +215,9 @@ def job_status(job_id: str):
 
 @router.get("/qdrant/collections")
 def list_collections():
-    s = load_settings(PROJECT_ROOT)
+    s = load_settings(PROJECT_ROOT_API)
     try:
-        eng = make_engine(PROJECT_ROOT, s)
+        eng = make_engine(PROJECT_ROOT_API, s)
         cols = eng.client.get_collections()
         return {"collections": [c.name for c in cols.collections]}
     except Exception as e:
@@ -173,9 +226,9 @@ def list_collections():
 
 @router.get("/qdrant/collections/latest")
 def latest_collection():
-    s = load_settings(PROJECT_ROOT)
+    s = load_settings(PROJECT_ROOT_API)
     try:
-        eng = make_engine(PROJECT_ROOT, s)
+        eng = make_engine(PROJECT_ROOT_API, s)
         cols = eng.client.get_collections()
         names = [c.name for c in cols.collections]
         pref = s.get("collection_prefix", "")
@@ -186,15 +239,18 @@ def latest_collection():
 
 
 @router.get("/ping/qdrantWithInfo")
-def ping_qdrantWithInfo():
-    s = load_settings(PROJECT_ROOT)
+async def ping_qdrantWithInfo(request: Request):
+    # s = load_settings(PROJECT_ROOT_API)
+    # s = _get_state_settings(request)
+
     try:
-        # eng = make_engine(PROJECT_ROOT, s)
+        # eng = make_engine(PROJECT_ROOT_API, s)
         # cols = eng.client.get_collections()
         # log(f"Qdrant OK. collections={len(cols.collections)}")
         # return {"ok": True, "collections_count": len(cols.collections)} #
-
-        eng = make_engine(PROJECT_ROOT, s)
+        redis_store = get_redis(request)
+        # eng = make_engine(PROJECT_ROOT_API, s)
+        eng = _get_engine(request)
         cols = eng.client.get_collections()
         collections_count = len(cols.collections)
 
@@ -218,24 +274,28 @@ def ping_qdrantWithInfo():
         )
         return {"ok": True, "collections_info" : msg}
     except Exception as e:
-        log(f"Qdrant ping failed: {e}", "ERROR")
+        await redis_store.add_log(f"Qdrant ping failed: {e}", "ERROR")
         raise HTTPException(status_code=503, detail=f"Qdrant not reachable: {e}")
     
 @router.get("/ping/qdrant")
-def ping_qdrant():
-    s = load_settings(PROJECT_ROOT)
+async def ping_qdrant(request: Request):
+    s = load_settings(PROJECT_ROOT_API)
+    redis_store = get_redis(request)
+
     try:
-        eng = make_engine(PROJECT_ROOT, s)
+        eng = make_engine(PROJECT_ROOT_API, s)
         cols = eng.client.get_collections()
-        log(f"Qdrant OK. collections={len(cols.collections)}")
+        await redis_store.add_log(f"Qdrant OK. collections={len(cols.collections)}")
         return {"ok": True, "collections_count": len(cols.collections)} #
     except Exception as e:
-        log(f"Qdrant ping failed: {e}", "ERROR")
+        await redis_store.add_log(f"Qdrant ping failed: {e}", "ERROR")
         raise HTTPException(status_code=503, detail=f"Qdrant not reachable: {e}")
         
 @router.post("/index/build")
-def build_index(body: BuildIndexIn | None = Body(default=None)):
-    s = load_settings(PROJECT_ROOT)
+async def build_index(request: Request, body: BuildIndexIn | None = Body(default=None)):
+    s = load_settings(PROJECT_ROOT_API)
+    redis_store = get_redis(request)
+
     body = body or BuildIndexIn()
 
     docs_dir = body.docs_dir or s.get("docs_dir")
@@ -259,7 +319,7 @@ def build_index(body: BuildIndexIn | None = Body(default=None)):
 
     
     try:
-        eng = make_engine(PROJECT_ROOT, s)
+        eng = make_engine(PROJECT_ROOT_API, s)
         total = eng.build_from_folder(
             Path(docs_dir),
             batch_size=batch_size,
@@ -271,16 +331,16 @@ def build_index(body: BuildIndexIn | None = Body(default=None)):
             include_marker=include_marker,
             marker_contains=marker_contains
         )
-        log(f"Index build done. upserted={total} collection={eng.collection_name}")
+        await redis_store.add_log(f"Index build done. upserted={total} collection={eng.collection_name}")
         return {"upserted": total, "collection": eng.collection_name}
     except Exception as e:
-        log(f"Index build failed: {e}", "ERROR")
+        await redis_store.add_log(f"Index build failed: {e}", "ERROR")
         raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.post("/index/build_async")
 def build_index_async(body: BuildIndexIn | None = Body(default=None)):
-    s = load_settings(PROJECT_ROOT)
+    s = load_settings(PROJECT_ROOT_API)
     body = body or BuildIndexIn()
 
     docs_dir = body.docs_dir or s.get("docs_dir")
@@ -293,7 +353,7 @@ def build_index_async(body: BuildIndexIn | None = Body(default=None)):
     group_lines = body.group_lines or _safe_int(s.get("text_group_lines", 1), 1)
 
     def task():
-        eng = make_engine(PROJECT_ROOT, s)
+        eng = make_engine(PROJECT_ROOT_API, s)
         total = eng.build_from_folder(
             Path(docs_dir),
             batch_size=batch_size,
@@ -308,7 +368,8 @@ def build_index_async(body: BuildIndexIn | None = Body(default=None)):
 
 @router.post("/query")
 async def run_query(body: QueryIn, request: Request):
-    s = load_settings(PROJECT_ROOT)
+    # s = load_settings(PROJECT_ROOT_API)
+    s = _get_state_settings(request)
 
     topk_retrieve = body.topk_retrieve if body.topk_retrieve is not None else _safe_int(s.get("topk_retrieve", 10), 10)
     topk_use = body.topk_use if body.topk_use is not None else _safe_int(s.get("topk_use", 3), 3)
@@ -320,19 +381,20 @@ async def run_query(body: QueryIn, request: Request):
     paragraph_end_str = body.paragraph_end_str or s.get("paragraph_end_str")
 
     try:
-        eng = make_engine(PROJECT_ROOT, s)
+        # eng = make_engine(PROJECT_ROOT_API, s)
+        eng = _get_engine(request)
 
-        r = getattr(request.app.state, "redis", None)
+        # redis_store = getattr(request.app.state, DEFAULT_REDIS_STORE, None)
+        redis_store = get_redis(request)
 
-        app_id, session_id, user_id, history_turns, history_ttl = _resolve_ids_and_history(
+        app_id, session_id, user_id, history_turns, history_ttl, max_turns = _resolve_ids_and_history(
             body=body, settings=s
         )
 
         history_block = ""
         history_used = 0
-        if eng.needs_history and r is not None and history_turns > 0:
-            turns = await get_last_turns(
-                r,
+        if eng.needs_history and redis_store is not None and history_turns > 0:
+            turns = await redis_store.get_last_turns(
                 app_id=app_id,
                 user_id=user_id,
                 session_id=session_id,
@@ -340,7 +402,7 @@ async def run_query(body: QueryIn, request: Request):
             )
             history_block = format_history_for_prompt(turns)
             history_used = len(turns)
-            log(f"[RAG] history_used={history_used}")
+            await redis_store.add_log(f"[RAG] history_used={history_used}")
 
         original_query = body.query
         result, body.query, answerStr = eng.answer(
@@ -380,25 +442,25 @@ async def run_query(body: QueryIn, request: Request):
         }
         
         # append to redis history after answer
-        if r is not None:
+        if redis_store is not None:
             try:
-                await append_turn(
-                    r,
+                await redis_store.append_turn(
                     app_id=app_id,
                     user_id=user_id,
                     session_id=session_id,
                     question=body.query,
                     answer=str(result.get("answer", "")),
-                    ttl_seconds=history_ttl,
+                    # ttl_seconds=history_ttl,
+                    # max_turns=max_turns
                 )
             except Exception as e:
-                log(f"[Redis] append_turn failed: {e}")
+                await redis_store.add_log(f"[Redis] append_turn failed: {e}")
 
-        add_result(payload)
+        redis_store.add_result(payload)
         return payload
 
     except Exception as e:
-        log(f"[ERROR] query: {e}")
+        await redis_store.add_log(f"[ERROR] query: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 # def _resolve_ids_and_history(body: QueryIn, settings: dict):
@@ -416,15 +478,16 @@ async def run_query(body: QueryIn, request: Request):
 
 
 @router.post("/query_async")
-def run_query_async(body: QueryIn):
-    s = load_settings(PROJECT_ROOT)
+def run_query_async(request: Request, body: QueryIn):
+    redis_store = get_redis(request)
+    s = _get_state_settings(request)
 
     topk_retrieve = body.topk_retrieve if body.topk_retrieve is not None else _safe_int(s.get("topk_retrieve", 10), 10)
     topk_use = body.topk_use if body.topk_use is not None else _safe_int(s.get("topk_use", 3), 3)
     enable_rerank = body.enable_rerank if body.enable_rerank is not None else _safe_bool(s.get("enable_rerank", False), False)
 
     def task():
-        eng = make_engine(PROJECT_ROOT, s)
+        eng = make_engine(PROJECT_ROOT_API, s)
         result = eng.answer(body.query, top_k_retrieve=topk_retrieve, top_k_use=topk_use, enable_rerank=enable_rerank)
         payload = {
             "query": body.query,
@@ -433,33 +496,37 @@ def run_query_async(body: QueryIn):
             "models": {"main": s.get("main_model"), "embedding": s.get("embedding_model")},
             "result": result,
         }
-        add_result(payload)
+        redis_store.add_result(payload)
         return payload
 
     return create_job("query", task, log_fn=log)
 
 
 @router.get("/results")
-async def results(limit: int = 100, offset: int = 0):
-    return await get_results_async(limit=limit, offset=offset)
+async def results(request: Request, limit: int = 100, offset: int = 0):
+    redis_store = get_redis(request)
+    return await redis_store.get_results_async(limit=limit, offset=offset)
 
 
 @router.delete("/results")
-async def results_clear():
-    await clear_results_async()
-    log("Results cleared.")
+async def results_clear(request: Request):
+    redis_store = get_redis(request)
+    await redis_store.clear_results_async()
+    await redis_store.add_log("Results cleared.")
     return {"ok": True}
 
 
 @router.get("/logs")
-async def logs(limit: int = 200, offset: int = 0):
-    return await get_logs_async(limit=limit, offset=offset)
+async def logs(request: Request, limit: int = 200, offset: int = 0):
+    redis_store = get_redis(request)
+    return await redis_store.get_logs_async(limit=limit, offset=offset)
 
 
 @router.delete("/logs")
-def logs_clear():
-    clear_logs()
-    log("Logs cleared.")
+async def logs_clear(request: Request):
+    redis_store = get_redis(request)
+    await redis_store.clear_logs()
+    await redis_store.add_log("Logs cleared.")
     return {"ok": True}
 
 
@@ -501,7 +568,7 @@ def models_embedding(provider: str):
 #         }
 #     )
 
-def _resolve_ids_and_history(body: QueryIn, settings: Dict[str, Any]) -> Dict[str, Any]:
+def _resolve_ids_and_history(body: QueryIn, settings: Dict[str, Any]): # -> Dict[str, Any]:
     app_id = (body.app_id or settings.get("app_id") or "default").strip()
     user_id = (body.user_id or settings.get("user_id") or "anonymous").strip()
     session_id = (body.session_id or settings.get("session_id") or "default").strip()
@@ -529,7 +596,7 @@ def _resolve_ids_and_history(body: QueryIn, settings: Dict[str, Any]) -> Dict[st
     #     "history_max_turns": history_max_turns,
     #     "history_ttl_seconds": history_ttl_seconds,
     # }
-    return app_id, session_id, user_id, history_turns, history_ttl_seconds
+    return app_id, session_id, user_id, history_turns, history_ttl_seconds, history_max_turns
 
 
 

@@ -1,76 +1,81 @@
-# RAG History API (Qdrant + Redis)
+# LLMs_Tests
 
-A **production-ready RAG (Retrieval-Augmented Generation) API** built with **FastAPI**, **Qdrant**, and **Redis**, supporting **conversation history**, **background jobs**, and **multi-LLM providers**.
+A collection of **clean, production-ready RAG (Retrieval-Augmented Generation) experiments** built with **Qdrant**, **Redis**, and multiple LLM providers (Ollama, Gemini, OpenAI).
+This repository focuses on **RAG with history**, **clean architecture**, and **real-world usability** (API + GUI).
 
 ---
 
-## ✨ Key Features
+## 🔗 RAG History API — Qdrant + Redis
+[👉 **RAG_API_Clean_Redis**](https://github.com/M-kadi/LLMs_Tests/tree/main/RAG/RAG_API_Clean_Redis)
 
+A **FastAPI-based RAG API** that supports **conversation history**, **background jobs**, and **Redis-backed state**, designed for **production usage**.
+
+### Key Features
 - **RAG with History**
-  - Prompt = Context (Qdrant) + History (Redis) + Query
-  - Uses last *N* conversation turns for follow-up questions
-
+  - Prompt = **Context (Qdrant) + History (Redis) + Query**
 - **Auto-Query Translation**
   - Non-English queries (Arabic, Turkish, Chinese, etc.) are automatically translated to English
-  - Ensures compatibility with English-only vector data in Qdrant
+  - Translation is performed before retrieval to match English-only Qdrant data
 - **Redis Integration**
-  - Conversation history (per app_id / user_id / session_id)
+  - Conversation history (app_id / user_id / session_id)
   - Logs, results, background job state
-  - Configurable TTL and max history turns
-
+  - Configurable TTL & max turns
 - **Background Jobs**
-  - Async index building and heavy tasks
-  - Non-blocking API requests (RQ / Redis workers)
-
-- **Multi-Provider LLM Support**
+  - Async index build & heavy operations
+- **Multi-Provider Support**
   - Ollama (local)
-  - Gemini
-  - OpenAI
-
-- **Flexible Data Ingestion**
-  - CSV and TXT files
-  - Line or paragraph-based chunking
-
+  - Gemini (cloud)
+  - OpenAI (cloud)
+- **Flexible Ingestion**
+  - CSV + TXT
+  - Paragraph-based chunking
 - **Config-Driven**
-  - Central `rag_settings.json`
-  - Models, reranking, prompts, chunking, providers
-
+  - `rag_settings.json` (models, rerank, chunking, prompts)
 - **Swagger API**
-  - Interactive API docs at `/docs`
+  - Fully documented `/docs`
+  
+### Main Endpoints
+- `/health`
+- `/settings`
+- `/index/build`
+- `/query`
+- `/history`
+- `/logs`
+- `/results`
+- `/jobs`
 
 ---
 
-## 🔌 Main Endpoints
+## 🖥️ RAG History GUI — Qdrant + Redis
+[👉 **RAG_GUI_Clean_Redis**](https://github.com/M-kadi/LLMs_Tests/tree/main/RAG/RAG_GUI_Clean_Redis)
 
-- `GET /health`
-- `GET /settings`
-- `POST /settings`
-- `POST /settings/reset`
-- `POST /index/build`
-- `POST /query`
-- `GET /history`
-- `GET /logs`
-- `GET /results`
-- `GET /jobs`
+A **desktop GUI** for experimenting with **conversation-aware RAG**, built on top of the same clean architecture as the API.
 
----
-
-## 🧱 Tech Stack
-
-- FastAPI
-- Qdrant (Vector Database)
-- Redis (History, Jobs, Logs, Results)
-- Ollama / Gemini / OpenAI
-
----
-
-## 🚀 Use Cases
-
-- Conversational RAG APIs
-- Enterprise knowledge bases
-- Multi-user chat systems
-- Backend for RAG GUIs
-
+### Key Features
+- **Conversation History**
+  - Redis-backed
+  - Last N turns injected into prompt
+- **Auto-Query Translation**
+  - Non-English queries (Arabic, Turkish, Chinese, etc.) are automatically translated to English
+  - Translation is performed before retrieval to match English-only Qdrant data
+- **Rich GUI**
+  - Query / Results / Logs / History / Settings tabs
+- **History Management**
+  - View & export History, Logs, Results
+  - Auto-export on close (with confirmation)
+- **Redis Controls**
+  - Ping Redis
+  - Enable/disable history
+  - Control history turns
+- **Safe Indexing**
+  - Confirmation before rebuilding index
+- **Multi-Provider Support**
+  - Ollama (locally)
+  - Gemini (cloud)
+  - OpenAI (cloud)
+- **Config-Driven**
+  - `rag_settings.json` (models, rerank, chunking, prompts)
+  
 ---
 
 ## ▶️ How to Run (Command Line)
@@ -147,7 +152,63 @@ python main.py
 - redisinsight: http://localhost:5540/
 
 ---
+## FlowChart: RAG Qdrant History
+![Main Window](RAG/Images/FlowChart.PNG)
+---
+## GUI Windows
+#### Main Window
+
+![Main Window](RAG/Images/Main.PNG)
+
+  ---
+#### Results Window
+
+![Results Window](RAG/Images/Results.PNG)
+
+---
+#### Logs Window
+
+![Logs Window](RAG/Images/Logs.PNG)
+
+---
+#### History Window
+
+![History Window](RAG/Images/History.PNG)
+
+---
+#### Settings Window
+
+![Settings Window](RAG/Images/Settings1.PNG)
+
+---
+#### Settings Window
+
+![Settings Window](RAG/Images/Settings2.PNG)
+
+---
+#### Qdrant Collections
+
+![Qdrant Collections](RAG/Images/QdrantCollections.PNG)
+
+---
+#### Redis Data
+
+![Redis Data](RAG/Images/Redis.PNG)
+---
+#### Swagger
+
+![Swagger](RAG/Images/Swagger.PNG)
+---
+
+## 🧠 Why This Repo?
+- True **RAG with memory**
+- Clean architecture (API / Core / Storage / GUI)
+- Redis used correctly (history, jobs, logs, results)
+- Production-minded design
+- Easy to extend (multimodal RAG coming)
+- Will use vLLM (coming)
+
+---
 
 ## 📜 License
-
 MIT License © 2026 Mohammed & Manaf
