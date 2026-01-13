@@ -36,6 +36,7 @@ from default_config import (
     # DEFAULT_QDRANT_API_KEY,
     DEFAULT_QDRANT_URL,
     DEFAULT_API_BASE_URL,
+    DEFAULT_REDIS_PREFIX,
     DEFAULT_REDIS_STORE,
     DEFAULT_REDIS_URL,
     DEFAULT_RERANK_PROMPT_TEMPLATE,
@@ -249,7 +250,8 @@ class RAGAppGUI:
         self.session_id_var = tk.StringVar(value=loaded.get("session_id", DEFAULT_SESSION_ID))
         self.user_id_var = tk.StringVar(value=loaded.get("user_id", DEFAULT_USER_ID))
         self.history_turns_var = tk.IntVar(value=safe_int(loaded.get("history_turns", DEFAULT_HISTORY_TURNS), DEFAULT_HISTORY_TURNS))
-
+        self.redis_prefix_var = tk.StringVar(value=loaded.get("redis_prefix", DEFAULT_REDIS_PREFIX))
+        self.redis_store_key_var = tk.StringVar(value=loaded.get("redis_store", DEFAULT_REDIS_STORE))
         # self._load_env_from_settings()
 
         # # Models state
@@ -1224,6 +1226,14 @@ class RAGAppGUI:
             tk.Entry(frm, textvariable=self.redis_url_var).grid(row=row, column=1, sticky="ew", padx=6, pady=6)
             row += 1
 
+            ttk.Label(frm, text="Redis Store Key").grid(row=row, column=0, sticky="w")
+            ttk.Entry(frm, textvariable=self.redis_store_key_var, width=30).grid(row=row, column=1, sticky="w")
+            row += 1
+
+            ttk.Label(frm, text="Redis Key Prefix").grid(row=row, column=0, sticky="w")
+            ttk.Entry(frm, textvariable=self.redis_prefix_var, width=30).grid(row=row, column=1, sticky="w")
+            row += 1
+
             # ---- Data Ids row (single label + 3 fields) ----
             tk.Label(frm, text="Data Ids:").grid(row=row, column=0, sticky="w", padx=6, pady=6)
 
@@ -1659,6 +1669,8 @@ class RAGAppGUI:
             "translate_provider": self.translate_provider_var.get(),
             "env_path": self.env_path_var.get(),
             "redis_url": self.redis_url_var.get(),
+            "redis_store_key": self.redis_store_key_var.get(),
+            "redis_prefix": self.redis_prefix_var.get(),
             "app_id": self.app_id_var.get(),
             "session_id": self.session_id_var.get(),
             "user_id": self.user_id_var.get(),
