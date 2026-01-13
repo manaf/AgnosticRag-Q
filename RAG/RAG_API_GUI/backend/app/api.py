@@ -7,12 +7,15 @@ from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, HTTPException, Body, Request
 from pydantic import BaseModel, Field
+
+
+# from default_config import REDIS_REBUILD_KEYS
 # from requests import request
 
 # from app.main import PROJECT_ROOT_API
 # from app.project_root import PROJECT_ROOT_API
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
-from backend.app.app_state import _get_engine, _get_state_settings, _rebuild_engine, get_redis
+from backend.app.app_state import _get_engine, _get_state_settings, _rebuild_engine, get_redis, rebuild_and_bind_redis_store
 # from backend.core.redis_store import RedisStore
 # from default_config import DEFAULT_REDIS_STORE
 
@@ -29,6 +32,7 @@ from models_config import (
     CHAT_MODELS_OLLAMA, CHAT_MODELS_OPENAI, CHAT_MODELS_GEMINI,
     EMBEDDING_MODELS_OLLAMA, EMBEDDING_MODELS_OPENAI, EMBEDDING_MODELS_GEMINI,
 )
+from default_config import REDIS_REBUILD_KEYS
 
 router = APIRouter()
 
@@ -117,6 +121,8 @@ class SettingsIn(BaseModel):
     translate_provider: Optional[str] = None
     env_path: Optional[str] = None
     redis_url: Optional[str] = None
+    redis_store: Optional[str] = None
+    redis_prefix: Optional[str] = None    
     app_id: Optional[str] = None
     user_id: Optional[str] = None
     session_id: Optional[str] = None
@@ -186,6 +192,8 @@ async def update_settings(body: SettingsIn, request: Request):
     merged = save_settings(PROJECT_ROOT_API, {**current, **upd})
     request.app.state.settings = merged
     _rebuild_engine(request, merged)    
+    if any(k in upd for k in REDIS_REBUILD_KEYS):
+        await rebuild_and_bind_redis_store(request.app, merged)    
     await redis_store.add_log("Settings saved.")
     return merged
 
@@ -196,6 +204,7 @@ async def reset(request: Request):
     s = reset_settings(PROJECT_ROOT_API)
     request.app.state.settings = s
     _rebuild_engine(request, s)    
+    await rebuild_and_bind_redis_store(request.app, s)
     await redis_store.add_log("Settings reset to defaults.")
     return s
 

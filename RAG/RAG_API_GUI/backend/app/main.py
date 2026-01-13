@@ -29,6 +29,7 @@ from fastapi.middleware.cors import CORSMiddleware
 # from RAG.RAG_API_GUI.default_config import DEFAULT_REDIS_STORE
 from app.api import router #, PROJECT_ROOT_API
 from app.history_api import router as history_router
+from backend.app.app_state import get_redis_by_app
 from backend.app.project_root import PROJECT_ROOT_API
 from backend.core.redis_store import RedisStore, build_redis_store
 from core.engine_factory import make_engine
@@ -168,8 +169,8 @@ app = FastAPI(
 #     if store:
 #         await store.add_log(msg)
 
-def get_redis(app) -> RedisStore | None:
-    return getattr(app.state, DEFAULT_REDIS_STORE, None)
+# def get_redis(app) -> RedisStore | None:
+#     return getattr(app.state, DEFAULT_REDIS_STORE, None)
 
 # async def log_redis(app, msg: str):
 #     store =  get_redis(app) #getattr(app.state, DEFAULT_REDIS_STORE, None)
@@ -178,7 +179,7 @@ def get_redis(app) -> RedisStore | None:
 #     await store.add_log(msg)
 
 async def log_redis(app, msg: str):
-    store = get_redis(app) #getattr(app.state, DEFAULT_REDIS_STORE, None)
+    store = get_redis_by_app(app) #getattr(app.state, DEFAULT_REDIS_STORE, None)
     if store:
         await store.add_log(msg)
 
@@ -221,9 +222,17 @@ async def _startup():
             return     
            
         # 2) Create RedisStore wrapper (high-level business logic)
-        app.state.redis_store = await build_redis_store(s, client=app.state.redis)
+        # app.state.redis_store = await build_redis_store(s, client=app.state.redis)
+        store_key = (s.get("redis_store") or "").strip() or DEFAULT_REDIS_STORE
+        store = await build_redis_store(s, client=app.state.redis)
 
-        if app.state.redis_store is None:
+        # Keep backward-compat: always expose as app.state.redis_store
+        app.state.redis_store = store
+        setattr(app.state, store_key, store)
+        if store_key != DEFAULT_REDIS_STORE:
+            setattr(app.state, DEFAULT_REDIS_STORE, store)
+
+        if store is None:
             await log_redis(app, "[Redis] Store init failed")
             # Option: keep app.state.redis alive, or close it.
             # I suggest closing to keep things consistent:

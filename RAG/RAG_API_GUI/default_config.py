@@ -25,6 +25,10 @@ print(f"DEFAULT_DOCS_DIR: 1 {DEFAULT_DOCS_DIR}")
 DEFAULT_REDIS_STORE = "redis_store"
 DEFAULT_REDIS_PREFIX = "rag"
 
+REDIS_ATTR_PREFIX = "_redis_store_attr_"
+REDIS_REBUILD_KEYS = {"redis_store", "redis_prefix", "redis_url"}
+
+
 OLLAMA_PROVIDER = "ollama"
 GEMINI_PROVIDER = "gemini"
 OPENAI_PROVIDER = "openai"
@@ -204,6 +208,8 @@ def default_settings() -> Dict[str, Any]:
         "translate_provider": OLLAMA_PROVIDER,
         "env_path": DEFAULT_ENV_PATH,
         "redis_url": DEFAULT_REDIS_URL,
+        "redis_store": DEFAULT_REDIS_STORE,
+        "redis_prefix": DEFAULT_REDIS_PREFIX,        
         "app_id": DEFAULT_APP_ID,
         "session_id": DEFAULT_SESSION_ID,
         "user_id": DEFAULT_USER_ID,
