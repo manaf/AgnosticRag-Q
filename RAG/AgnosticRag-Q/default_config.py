@@ -18,7 +18,7 @@ RAG_DATA_2_FOLDER_NAME = "docs"
 # Path(__file__).resolve().parent
 DEFAULT_DOCS_DIR = str(
     #Path(RAG_DATA_0_FOLDER_NAME) / RAG_DATA_1_FOLDER_NAME / RAG_DATA_2_FOLDER_NAME
-    Path(__file__).resolve().parent.parent / Path(RAG_DATA_0_FOLDER_NAME) / RAG_DATA_1_FOLDER_NAME / RAG_DATA_2_FOLDER_NAME
+    Path(__file__).resolve().parent / Path(RAG_DATA_0_FOLDER_NAME) / RAG_DATA_1_FOLDER_NAME / RAG_DATA_2_FOLDER_NAME
 )
 print(f"DEFAULT_DOCS_DIR: 1 {DEFAULT_DOCS_DIR}")
 
