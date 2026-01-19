@@ -38,7 +38,7 @@ from models_config import (  # type: ignore
 
 # ------------------ App Defaults ------------------
 
-APP_TITLE = "RAG GUI (CSV/TXT) : Qdrant Local + Ollama (Embeddings + Chat)"
+APP_TITLE = "AgnosticRag-Q : RAG GUI (CSV/TXT) : Qdrant Local + Ollama (Embeddings + Chat)"
 
 # SETTINGS_FILE_NAME = "rag_settings.json"
 
