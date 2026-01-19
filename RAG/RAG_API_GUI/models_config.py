@@ -60,7 +60,8 @@ EMBEDDING_MODEL = "all-minilm:latest"
 
 EMBEDDING_MODELS_GEMINI = [
     "text-embedding-004",
-    "gemini-embedding-001"
+    "gemini-embedding-001",
+    "gemini-embedding-exp"
 ]
 
 EMBEDDING_MODELS_OPENAI = [

@@ -58,7 +58,13 @@ class RedisStore:
         if self.enabled:
             try:
                 # decode_responses=True => strings in/out
-                self._r = redis.Redis.from_url(cfg.redis_url, decode_responses=True)
+                # self._r = redis.Redis.from_url(cfg.redis_url, decode_responses=True)
+                self._r = redis.Redis.from_url(
+                    cfg.redis_url,
+                    decode_responses=True,
+                    socket_connect_timeout=1,
+                    socket_timeout=1,
+                )                
             except Exception as e:
                 self.enabled = False
                 self._r = None

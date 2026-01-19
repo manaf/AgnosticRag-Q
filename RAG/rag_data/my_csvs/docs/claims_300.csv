@@ -1,4 +1,4 @@
-ClaimType,InitialEncounterStartType,Initial_EncounterEndType,Initial_EncounterType,Initial_PayerId,Initial_PlanName,Initial_Claimstatus,Initial_PrincipalDiagnosisCode,Initial_SecondaryDiagnosisCode,Initial_ActivityDenailCode
+ClaimType,InitialEncounterStartType,Initial_EncounterEndType,Initial_EncounterType,Initial_PayerId,Initial_PlanName,Initial_Claimstatus,Initial_PrincipalDiagnosisCode,Initial_SecondaryDiagnosisCode,Initial_ActivityDenialCode
 OP,Elective,Discharged with approval,No Bed + No emergency room,INS090,Plan 366,Under Review,A00.00,"H54.10, H66.93, F01.21, C28.25",CODE-256
 OP,Elective,Discharged with approval,No Bed + No emergency room,INS773,Plan 441,Under Review,A00.01,No Data,ELIG-648
 OP,Elective,Discharged with approval,No Bed + No emergency room,INS654,Plan 283,Under Review,A00.02,No Data,MNEC-430

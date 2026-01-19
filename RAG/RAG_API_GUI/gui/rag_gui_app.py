@@ -59,7 +59,7 @@ from default_config import (
 )
 from models_config import CHAT_MODELS, CHAT_MODELS_GEMINI, CHAT_MODELS_OPENAI, DEFAULT_MODEL, EMBEDDING_MODEL, EMBEDDING_MODELS, EMBEDDING_MODELS_GEMINI, EMBEDDING_MODELS_OPENAI
 from rag_api_client import RAGApiClient
-from redis_store import RedisStore, RedisStoreConfig
+from redis_store_gui import RedisStore, RedisStoreConfig
 
 from rag_settings import (
     # ALL_PROVIDERS,
@@ -213,12 +213,13 @@ class RAGAppGUI:
         self.embedding_combo.set(self.embedding_model)
         self.main_combo.set(self.main_model)
         # (Engine runs in the API)
-        self._init_redis_store()
+        # self._init_redis_store()
+        self._init_redis_store_async()
         
         # Start UI queue pump
         self._pump_ui_queue()
 
-    def _set_vars_from_data(self, loaded: Dict[str, Any]):
+    def _set_vars_from_data1(self, loaded: Dict[str, Any]):
         # docs folder path from settings
         self.docs_dir_var = tk.StringVar(value=loaded.get("docs_dir", DEFAULT_DOCS_DIR))
         self.csv_dir = self._resolve_docs_dir(self.docs_dir_var.get())
@@ -249,7 +250,7 @@ class RAGAppGUI:
         self.app_id_var = tk.StringVar(value=loaded.get("app_id", DEFAULT_APP_ID))
         self.session_id_var = tk.StringVar(value=loaded.get("session_id", DEFAULT_SESSION_ID))
         self.user_id_var = tk.StringVar(value=loaded.get("user_id", DEFAULT_USER_ID))
-        self.history_turns_var = tk.IntVar(value=safe_int(loaded.get("history_turns", DEFAULT_HISTORY_TURNS), DEFAULT_HISTORY_TURNS))
+        # self.history_turns_var = tk.IntVar(value=safe_int(loaded.get("history_turns", DEFAULT_HISTORY_TURNS), DEFAULT_HISTORY_TURNS))
         self.redis_prefix_var = tk.StringVar(value=loaded.get("redis_prefix", DEFAULT_REDIS_PREFIX))
         self.redis_store_key_var = tk.StringVar(value=loaded.get("redis_store", DEFAULT_REDIS_STORE))
         # self._load_env_from_settings()
@@ -315,6 +316,111 @@ class RAGAppGUI:
             self.translate_prompt_text.delete("1.0", tk.END)
             self.translate_prompt_text.insert("1.0", self.translate_prompt_var.get())
 
+    def _set_or_create_var1(self, name: str, var_type, value):
+        """
+        If var exists -> set()
+        Else -> create it.
+        """
+        if hasattr(self, name) and getattr(self, name) is not None:
+            try:
+                getattr(self, name).set(value)
+                return
+            except Exception:
+                pass
+        setattr(self, name, var_type(value))
+
+    def _set_or_create_var(self, name: str, var_cls, value):
+        """
+        If the tk variable already exists -> set(value)
+        Else -> create it with master + value.
+        """
+        if hasattr(self, name) and getattr(self, name) is not None:
+            try:
+                getattr(self, name).set(value)
+                return
+            except Exception:
+                pass
+
+        # IMPORTANT: use keyword 'value', and pass master
+        setattr(self, name, var_cls(master=self.root, value=value))
+
+    def _set_vars_from_data(self, loaded: Dict[str, Any]):
+        # docs folder
+        self._set_or_create_var("docs_dir_var", tk.StringVar, loaded.get("docs_dir", DEFAULT_DOCS_DIR))
+        self.csv_dir = self._resolve_docs_dir(self.docs_dir_var.get())
+        self.csv_dir.mkdir(parents=True, exist_ok=True)
+
+        # templates
+        self._set_or_create_var("rerank_prompt_var", tk.StringVar, loaded.get("rerank_prompt_template", DEFAULT_RERANK_PROMPT_TEMPLATE))
+        self._set_or_create_var("answer_prompt_var", tk.StringVar, loaded.get("answer_prompt_template", DEFAULT_ANSWER_PROMPT_TEMPLATE))
+        self._set_or_create_var("translate_prompt_var", tk.StringVar, loaded.get("translate_prompt_template", DEFAULT_TRANSLATE_PROMPT_TEMPLATE))
+        self._set_or_create_var("enable_auto_translate_var", tk.BooleanVar, safe_bool(loaded.get("enable_auto_translate", DEFAULT_ENABLE_AUTO_TRANSLATE), DEFAULT_ENABLE_AUTO_TRANSLATE))
+
+        # providers + env + base url
+        self._set_or_create_var("main_provider_var", tk.StringVar, loaded.get("main_provider", DEFAULT_PROVIDER))
+        self._set_or_create_var("embedding_provider_var", tk.StringVar, loaded.get("embedding_provider", DEFAULT_PROVIDER))
+        self._set_or_create_var("translate_provider_var", tk.StringVar, loaded.get("translate_provider", DEFAULT_PROVIDER))
+        self._set_or_create_var("env_path_var", tk.StringVar, loaded.get("env_path", DEFAULT_ENV_PATH))
+        self._set_or_create_var("api_base_url_var", tk.StringVar, loaded.get("api_base_url", DEFAULT_API_BASE_URL))
+
+        # redis
+        self._set_or_create_var("redis_url_var", tk.StringVar, loaded.get("redis_url", DEFAULT_REDIS_URL))
+        self._set_or_create_var("redis_prefix_var", tk.StringVar, loaded.get("redis_prefix", DEFAULT_REDIS_PREFIX))
+        self._set_or_create_var("redis_store_key_var", tk.StringVar, loaded.get("redis_store", DEFAULT_REDIS_STORE))
+
+        # ids
+        self._set_or_create_var("app_id_var", tk.StringVar, loaded.get("app_id", DEFAULT_APP_ID))
+        self._set_or_create_var("session_id_var", tk.StringVar, loaded.get("session_id", DEFAULT_SESSION_ID))
+        self._set_or_create_var("user_id_var", tk.StringVar, loaded.get("user_id", DEFAULT_USER_ID))
+
+        # settings
+        self._set_or_create_var("qdrant_url", tk.StringVar, loaded.get("qdrant_url", DEFAULT_QDRANT_URL))
+        self._set_or_create_var("collection_prefix", tk.StringVar, loaded.get("collection_prefix", DEFAULT_COLLECTION_PREFIX))
+        self._set_or_create_var("topk_retrieve", tk.IntVar, safe_int(loaded.get("topk_retrieve", DEFAULT_TOPK_RETRIEVE), DEFAULT_TOPK_RETRIEVE))
+        self._set_or_create_var("topk_use", tk.IntVar, safe_int(loaded.get("topk_use", DEFAULT_TOPK_USE), DEFAULT_TOPK_USE))
+        self._set_or_create_var("enable_rerank", tk.BooleanVar, safe_bool(loaded.get("enable_rerank", DEFAULT_ENABLE_RERANK), DEFAULT_ENABLE_RERANK))
+
+        # chunking
+        self._set_or_create_var("text_group_lines_var", tk.IntVar, safe_int(loaded.get("text_group_lines", DEFAULT_TEXT_GROUP_LINES), DEFAULT_TEXT_GROUP_LINES))
+        self._set_or_create_var("txt_chunk_chars_var", tk.IntVar, safe_int(loaded.get("txt_chunk_chars", DEFAULT_TXT_CHUNK_CHARS), DEFAULT_TXT_CHUNK_CHARS))
+        self._set_or_create_var("txt_overlap_var", tk.IntVar, safe_int(loaded.get("txt_overlap", DEFAULT_TXT_OVERLAP), DEFAULT_TXT_OVERLAP))
+        self._set_or_create_var("batch_size_var", tk.IntVar, safe_int(loaded.get("batch_size", DEFAULT_BATCH_SIZE), DEFAULT_BATCH_SIZE))
+
+        # Chunking: paragraph mode
+        self._set_or_create_var("is_paragraph_enable", tk.BooleanVar, safe_bool(loaded.get("is_paragraph_enable", DEFAULT_IS_PARAGRAPH_ENABLE), DEFAULT_IS_PARAGRAPH_ENABLE))
+        self._set_or_create_var("paragraph_end_str_var", tk.StringVar, loaded.get("paragraph_end_str", DEFAULT_PARAGRAPH_END_STR))
+        self._set_or_create_var("include_marker_var", tk.BooleanVar, safe_bool(loaded.get("include_marker", DEFAULT_INCLUDE_MARKER), DEFAULT_INCLUDE_MARKER))
+        self._set_or_create_var("marker_contains_var", tk.BooleanVar, safe_bool(loaded.get("marker_contains", DEFAULT_MARKER_CONTAINS), DEFAULT_MARKER_CONTAINS))
+
+        # history
+        self._set_or_create_var("history_turns_var", tk.IntVar, safe_int(loaded.get("history_turns", DEFAULT_HISTORY_TURNS), DEFAULT_HISTORY_TURNS))
+        self._set_or_create_var("history_max_turns_var", tk.IntVar, safe_int(loaded.get("history_max_turns", DEFAULT_HISTORY_MAX_TURNS), DEFAULT_HISTORY_MAX_TURNS))
+        self._set_or_create_var("history_ttl_seconds_var", tk.IntVar, safe_int(loaded.get("history_ttl_seconds", DEFAULT_HISTORY_TTL_SECONDS), DEFAULT_HISTORY_TTL_SECONDS))
+
+        # models (not tk vars)
+        self.embedding_model = loaded.get("embedding_model", EMBEDDING_MODEL)
+        self.main_model = loaded.get("main_model", DEFAULT_MODEL)
+        self.translate_model = loaded.get("translate_model", DEFAULT_MODEL)
+
+        # reflect in combos if built
+        if hasattr(self, "embedding_combo"):
+            self.embedding_combo.set(self.embedding_model)
+        if hasattr(self, "main_combo"):
+            self.main_combo.set(self.main_model)
+        if hasattr(self, "translate_combo"):
+            self.translate_combo.set(self.translate_model)
+
+        # reflect in text widgets if built
+        if hasattr(self, "rerank_prompt_text"):
+            self.rerank_prompt_text.delete("1.0", tk.END)
+            self.rerank_prompt_text.insert("1.0", self.rerank_prompt_var.get())
+        if hasattr(self, "answer_prompt_text"):
+            self.answer_prompt_text.delete("1.0", tk.END)
+            self.answer_prompt_text.insert("1.0", self.answer_prompt_var.get())
+        if hasattr(self, "translate_prompt_text"):
+            self.translate_prompt_text.delete("1.0", tk.END)
+            self.translate_prompt_text.insert("1.0", self.translate_prompt_var.get())
+
     def _load_env_from_settings(self):
         env_path = load_env(self.env_path_var.get(), script_dir=self.script_dir)
         if env_path is None:
@@ -324,40 +430,141 @@ class RAGAppGUI:
         else:
             self._append_log(f"[ENV] env_path Not found: {env_path}")
 
-    def _init_redis_store(self):
-        # keep last init error for UI
-        self.redis_init_error = None
+    # def _init_redis_store1(self):
+    #     # keep last init error for UI
+    #     self.redis_init_error = None
 
+    #     try:
+    #         cfg = RedisStoreConfig(
+    #             redis_url=self.redis_url_var.get(),
+    #             app_id=self.app_id_var.get(),
+    #             # user_id=default_user_id(),
+    #             user_id=self.user_id_var.get(),
+    #             session_id=self.session_id_var.get(),
+    #             history_max_turns=50,
+    #         )
+
+    #         self.redis_store = RedisStore(cfg)
+
+    #         # RedisStore may be disabled if redis-py missing or url empty
+    #         if not self.redis_store.enabled:
+    #             self.redis_init_error = self.redis_store.last_error or "Redis disabled"
+    #             self._append_log(f"[Redis] Disabled: {self.redis_init_error}")
+    #             return
+
+    #         # ping may fail if server not running yet
+    #         if self.redis_store.ping():
+    #             self._append_log(f"[Redis] Connected OK: {self.redis_url_var.get()}")
+    #         else:
+    #             self.redis_init_error = self.redis_store.last_error or "Ping failed"
+    #             self._append_log(f"[Redis] Unreachable: {self.redis_init_error}")
+
+    #     except Exception as e:
+    #         self.redis_store = None
+    #         self.redis_init_error = str(e)
+    #         self._append_log(f"[Redis] Init error: {self.redis_init_error}")
+
+    # def _init_redis_store_async1(self) -> None:
+    #     def worker():
+    #         try:
+    #             # do the slow work here
+    #             self.redis_init_error = None
+    #             cfg = RedisStoreConfig(
+    #                 redis_url=self.redis_url_var.get(),
+    #                 app_id=self.app_id_var.get(),
+    #                 user_id=self.user_id_var.get(),
+    #                 session_id=self.session_id_var.get(),
+    #                 history_max_turns=50,
+    #             )
+    #             rs = RedisStore(cfg)
+
+    #             if not rs.enabled:
+    #                 err = rs.last_error or "Redis disabled"
+    #                 self.redis_store = rs
+    #                 self.redis_init_error = err
+    #                 self._append_log_threadsafe(f"[Redis] Disabled: {err}")
+    #                 return
+
+    #             ok = rs.ping()
+    #             self.redis_store = rs
+    #             if ok:
+    #                 self._append_log_threadsafe(f"[Redis] Connected OK: {self.redis_url_var.get()}")
+    #             else:
+    #                 err = rs.last_error or "Ping failed"
+    #                 self.redis_init_error = err
+    #                 self._append_log_threadsafe(f"[Redis] Unreachable: {err}")
+
+    #         except Exception as e:
+    #             self.redis_store = None
+    #             self.redis_init_error = str(e)
+    #             self._append_log_threadsafe(f"[Redis] Init error: {self.redis_init_error}")
+
+    #     threading.Thread(target=worker, daemon=True).start()
+
+    def _make_redis_store_and_ping(self) -> tuple[RedisStore | None, str | None]:
+        """
+        Core Redis init logic (NO UI ops, NO logging).
+        Returns: (redis_store_or_none, error_message_or_none)
+        """
         try:
             cfg = RedisStoreConfig(
                 redis_url=self.redis_url_var.get(),
                 app_id=self.app_id_var.get(),
-                # user_id=default_user_id(),
                 user_id=self.user_id_var.get(),
                 session_id=self.session_id_var.get(),
                 history_max_turns=50,
             )
+            rs = RedisStore(cfg)
 
-            self.redis_store = RedisStore(cfg)
+            if not rs.enabled:
+                return rs, (rs.last_error or "Redis disabled")
 
-            # RedisStore may be disabled if redis-py missing or url empty
-            if not self.redis_store.enabled:
-                self.redis_init_error = self.redis_store.last_error or "Redis disabled"
-                self._append_log(f"[Redis] Disabled: {self.redis_init_error}")
-                return
+            if rs.ping():
+                return rs, None
 
-            # ping may fail if server not running yet
-            if self.redis_store.ping():
-                self._append_log(f"[Redis] Connected OK: {self.redis_url_var.get()}")
-            else:
-                self.redis_init_error = self.redis_store.last_error or "Ping failed"
-                self._append_log(f"[Redis] Unreachable: {self.redis_init_error}")
+            return rs, (rs.last_error or "Ping failed")
 
         except Exception as e:
-            self.redis_store = None
-            self.redis_init_error = str(e)
-            self._append_log(f"[Redis] Init error: {self.redis_init_error}")
+            return None, str(e)
 
+    def _init_redis_store(self, is_threadsafe: bool = False) -> None:
+        rs, err = self._make_redis_store_and_ping()
+        self.redis_store = rs
+        self.redis_init_error = err
+
+        if rs is None:
+            self._append_log(f"[Redis] Init error: {err}", is_threadsafe=is_threadsafe)
+            return
+
+        if err:
+            if not rs.enabled:
+                self._append_log(f"[Redis] Disabled: {err}", is_threadsafe=is_threadsafe)
+            else:
+                self._append_log(f"[Redis] Unreachable: {err}", is_threadsafe=is_threadsafe)
+        else:
+            self._append_log(f"[Redis] Connected OK: {self.redis_url_var.get()}", is_threadsafe=is_threadsafe)
+    
+    def _init_redis_store_async(self) -> None:
+        def worker():
+            # rs, err = self._make_redis_store_and_ping()
+            # self.redis_store = rs
+            # self.redis_init_error = err
+
+            # if rs is None:
+            #     self._append_log_threadsafe(f"[Redis] Init error: {err}")
+            #     return
+
+            # if err:
+            #     if not rs.enabled:
+            #         self._append_log_threadsafe(f"[Redis] Disabled: {err}")
+            #     else:
+            #         self._append_log_threadsafe(f"[Redis] Unreachable: {err}")
+            # else:
+            #     self._append_log_threadsafe(f"[Redis] Connected OK: {self.redis_url_var.get()}")
+
+            self._init_redis_store()
+
+        threading.Thread(target=worker, daemon=True).start()
 
     # (Engine runs in the API)
 
@@ -544,25 +751,25 @@ class RAGAppGUI:
         text_widget.bind("<Control-v>", _paste)
         text_widget.bind("<Control-a>", _select_all)
 
-        # macOS support (optional but safe)
-        text_widget.bind("<Command-c>", _copy)
-        text_widget.bind("<Command-x>", _cut)
-        text_widget.bind("<Command-v>", _paste)
-        text_widget.bind("<Command-a>", _select_all)
+        # # macOS support (optional but safe)
+        # text_widget.bind("<Command-c>", _copy)
+        # text_widget.bind("<Command-x>", _cut)
+        # text_widget.bind("<Command-v>", _paste)
+        # text_widget.bind("<Command-a>", _select_all)
 
-        # --- Right-click context menu ---
-        menu = tk.Menu(text_widget, tearoff=0)
-        menu.add_command(label="Cut", command=lambda: text_widget.event_generate("<<Cut>>"))
-        menu.add_command(label="Copy", command=lambda: text_widget.event_generate("<<Copy>>"))
-        menu.add_command(label="Paste", command=lambda: text_widget.event_generate("<<Paste>>"))
-        menu.add_separator()
-        menu.add_command(label="Select All", command=lambda: text_widget.tag_add("sel", "1.0", "end-1c"))
+        # # --- Right-click context menu ---
+        # menu = tk.Menu(text_widget, tearoff=0)
+        # menu.add_command(label="Cut", command=lambda: text_widget.event_generate("<<Cut>>"))
+        # menu.add_command(label="Copy", command=lambda: text_widget.event_generate("<<Copy>>"))
+        # menu.add_command(label="Paste", command=lambda: text_widget.event_generate("<<Paste>>"))
+        # menu.add_separator()
+        # menu.add_command(label="Select All", command=lambda: text_widget.tag_add("sel", "1.0", "end-1c"))
 
-        def show_menu(event):
-            menu.tk_popup(event.x_root, event.y_root)
+        # def show_menu(event):
+        #     menu.tk_popup(event.x_root, event.y_root)
 
-        text_widget.bind("<Button-3>", show_menu)  # Windows/Linux
-        text_widget.bind("<Button-2>", show_menu)  # macOS
+        # text_widget.bind("<Button-3>", show_menu)  # Windows/Linux
+        # text_widget.bind("<Button-2>", show_menu)  # macOS
 
 
     def _select_all_text(self, event=None):
@@ -695,68 +902,214 @@ class RAGAppGUI:
         btns = tk.Frame(top)
         btns.grid(row=0, column=1, sticky="e")
 
-        tk.Button(btns, text="Refresh", command=self._refresh_history).pack(side=tk.LEFT, padx=4)
+        # tk.Button(btns, text="Refresh", command=self._refresh_history).pack(side=tk.LEFT, padx=4)
+        tk.Button(btns, text="Refresh", command=self._refresh_history_threaded).pack(side=tk.LEFT, padx=4)
         tk.Button(btns, text="Export (History+Logs+Results)", command=self._export_all).pack(side=tk.LEFT, padx=4)
 
         self.history_text = scrolledtext.ScrolledText(frm, font=("Consolas", 14))
         self.history_text.grid(row=1, column=0, sticky="nsew", padx=6, pady=(0, 6))
 
         # initial load
-        self._refresh_history()
+        # self._refresh_history()
+        self._refresh_history_threaded()
 
-    def _refresh_history(self):
-        try:
-            self.history_text.delete("1.0", tk.END)
 
-            rs = getattr(self, DEFAULT_REDIS_STORE, None)
+    # def _refresh_history1(self):
+    #     try:
+    #         self.history_text.delete("1.0", tk.END)
 
-            # ✅ auto retry init (useful if Redis started after GUI)
-            if rs is None:
-                try:
+    #         rs = getattr(self, DEFAULT_REDIS_STORE, None)
+
+    #         # ✅ auto retry init (useful if Redis started after GUI)
+    #         if rs is None:
+    #             try:
+    #                 self._init_redis_store()
+    #                 rs = getattr(self, DEFAULT_REDIS_STORE, None)
+    #             except Exception:
+    #                 pass
+
+    #         if not rs:
+    #             err = getattr(self, "redis_init_error", None)
+    #             if err:
+    #                 self.history_text.insert(tk.END, f"(Redis init failed: {err})\n")
+    #             else:
+    #                 self.history_text.insert(tk.END, "(Redis not initialized)\n")
+    #             return
+
+    #         if not rs.enabled:
+    #             self.history_text.insert(tk.END, f"(Redis disabled: {rs.last_error or 'unknown'})\n")
+    #             return
+
+    #         if not rs.ping():
+    #             self.history_text.insert(tk.END, f"(Redis unreachable: {rs.last_error or 'ping failed'})\n")
+    #             return
+
+    #         # how many history turns to show
+    #         n = 5
+    #         if hasattr(self, "history_turns_var"):
+    #             try:
+    #                 n = int(self.history_turns_var.get())
+    #             except Exception:
+    #                 n = 5
+    #         n = max(1, n)
+
+    #         # turns = rs.get_last_turns(n)
+    #         resp = self.api.history_last(
+    #             app_id=self.app_id_var.get(),
+    #             user_id=self.user_id_var.get(),
+    #             session_id=self.session_id_var.get(),
+    #             n=n
+    #         )
+    #         turns = resp.get("items", [])            
+    #         if not turns:
+    #             self.history_text.insert(tk.END, "(No history yet)\n")
+    #             return
+
+    #         # show oldest first
+    #         for t in reversed(turns):
+    #             ts = t.get("ts", "")
+    #             q = t.get("q", "")
+    #             a = t.get("a", "")
+    #             self.history_text.insert(tk.END, f"[{ts}]\nUser: {q}\nAssistant: {a}\n\n")
+
+    #     except Exception as e:
+    #         self.history_text.insert(tk.END, f"[ERROR] refresh_history: {e}\n")
+
+    # def _refresh_history(self):
+    #     # do UI clear fast
+    #     self.history_text.delete("1.0", tk.END)
+    #     self.history_text.insert(tk.END, "(Loading...)\n")
+
+    #     def worker():
+    #         try:
+    #             rs = getattr(self, "redis_store", None)
+    #             if rs is None:
+    #                 # sync init is allowed here OR just async init + continue
+    #                 self._init_redis_store()   # if you want init/refresh sync
+    #                 rs = getattr(self, "redis_store", None)
+
+    #             if not rs:
+    #                 err = getattr(self, "redis_init_error", None)
+    #                 msg = f"(Redis init failed: {err})\n" if err else "(Redis not initialized)\n"
+    #                 self._ui_put("history_text", msg)
+    #                 return
+
+    #             # avoid ping freeze: ping inside worker thread
+    #             if not rs.enabled:
+    #                 self._ui_put("history_text", f"(Redis disabled: {rs.last_error or 'unknown'})\n")
+    #                 return
+
+    #             if not rs.ping():
+    #                 self._ui_put("history_text", f"(Redis unreachable: {rs.last_error or 'ping failed'})\n")
+    #                 return
+
+    #             # fetch history via API (network) - also in worker thread
+    #             n = 5
+    #             try:
+    #                 n = int(self.history_turns_var.get())
+    #             except Exception:
+    #                 n = 5
+    #             n = max(1, n)
+
+    #             resp = self.api.history_last(
+    #                 app_id=self.app_id_var.get(),
+    #                 user_id=self.user_id_var.get(),
+    #                 session_id=self.session_id_var.get(),
+    #                 n=n
+    #             )
+    #             turns = resp.get("items", [])
+    #             if not turns:
+    #                 self._ui_put("history_text", "(No history yet)\n")
+    #                 return
+
+    #             out = []
+    #             for t in reversed(turns):
+    #                 ts = t.get("ts", "")
+    #                 q = t.get("q", "")
+    #                 a = t.get("a", "")
+    #                 out.append(f"[{ts}]\nUser: {q}\nAssistant: {a}\n\n")
+
+    #             self._ui_put("history_text", "".join(out))
+
+    #         except Exception as e:
+    #             self._ui_put("history_text", f"[ERROR] refresh_history: {e}\n")
+
+    #     threading.Thread(target=worker, daemon=True).start()
+
+    def _set_history_text_threadsafe(self, text: str) -> None:
+        # Always update Tk widgets from main thread
+        def apply():
+            try:
+                self.history_text.delete("1.0", tk.END)
+                self.history_text.insert(tk.END, text)
+            except Exception:
+                pass
+        self.root.after(0, apply)
+
+
+    def _refresh_history_threaded(self) -> None:
+        # show immediate feedback on UI thread
+        self._set_history_text_threadsafe("(Loading...)\n")
+
+        def worker():
+            try:
+                # ✅ correct attribute: redis_store
+                rs = getattr(self, "redis_store", None)
+
+                # retry init if needed (do it SYNC here is OK because we are already in a thread)
+                if rs is None:
                     self._init_redis_store()
-                    rs = getattr(self, DEFAULT_REDIS_STORE, None)
-                except Exception:
-                    pass
+                    rs = getattr(self, "redis_store", None)
 
-            if not rs:
-                err = getattr(self, "redis_init_error", None)
-                if err:
-                    self.history_text.insert(tk.END, f"(Redis init failed: {err})\n")
-                else:
-                    self.history_text.insert(tk.END, "(Redis not initialized)\n")
-                return
+                if not rs:
+                    err = getattr(self, "redis_init_error", None)
+                    if err:
+                        self._set_history_text_threadsafe(f"(Redis init failed: {err})\n")
+                    else:
+                        self._set_history_text_threadsafe("(Redis not initialized)\n")
+                    return
 
-            if not rs.enabled:
-                self.history_text.insert(tk.END, f"(Redis disabled: {rs.last_error or 'unknown'})\n")
-                return
+                if not rs.enabled:
+                    self._set_history_text_threadsafe(f"(Redis disabled: {rs.last_error or 'unknown'})\n")
+                    return
 
-            if not rs.ping():
-                self.history_text.insert(tk.END, f"(Redis unreachable: {rs.last_error or 'ping failed'})\n")
-                return
+                # ping can block -> keep it in worker thread
+                if not rs.ping():
+                    self._set_history_text_threadsafe(f"(Redis unreachable: {rs.last_error or 'ping failed'})\n")
+                    return
 
-            # how many history turns to show
-            n = 5
-            if hasattr(self, "history_turns_var"):
+                # API call can block -> keep it in worker thread
+                n = 5
                 try:
                     n = int(self.history_turns_var.get())
                 except Exception:
                     n = 5
-            n = max(1, n)
+                n = max(1, n)
 
-            turns = rs.get_last_turns(n)
-            if not turns:
-                self.history_text.insert(tk.END, "(No history yet)\n")
-                return
+                resp = self.api.history_last(
+                    app_id=self.app_id_var.get(),
+                    user_id=self.user_id_var.get(),
+                    session_id=self.session_id_var.get(),
+                    n=n
+                )
+                turns = resp.get("items", []) or []
+                if not turns:
+                    self._set_history_text_threadsafe("(No history yet)\n")
+                    return
 
-            # show oldest first
-            for t in reversed(turns):
-                ts = t.get("ts", "")
-                q = t.get("q", "")
-                a = t.get("a", "")
-                self.history_text.insert(tk.END, f"[{ts}]\nUser: {q}\nAssistant: {a}\n\n")
+                out = []
+                for t in reversed(turns):
+                    ts = t.get("ts", "")
+                    q = t.get("q", "")
+                    a = t.get("a", "")
+                    out.append(f"[{ts}]\nUser: {q}\nAssistant: {a}\n\n")
 
-        except Exception as e:
-            self.history_text.insert(tk.END, f"[ERROR] refresh_history: {e}\n")
+                self._set_history_text_threadsafe("".join(out))
+
+            except Exception as e:
+                self._set_history_text_threadsafe(f"[ERROR] refresh_history: {e}\n")
+
+        threading.Thread(target=worker, daemon=True).start()
 
     def _export_to_project(self, kind: str, payload: dict) -> str:
         """Write payload to JSON file inside project folder; return path."""
@@ -789,9 +1142,11 @@ class RAGAppGUI:
                 default_name = "rag_history_export"
             elif kind == "logs":
                 payload = {"meta": payload_all.get("meta", {}), "logs": payload_all.get("logs", [])}
+                # payload = self.api.get_logs(limit=2000, offset=0)
                 default_name = "rag_logs_export"
             elif kind == "results":
                 payload = {"meta": payload_all.get("meta", {}), "results": payload_all.get("results", [])}
+                # payload = self.api.get_results(limit=2000, offset=0)
                 default_name = "rag_results_export"
             else:
                 payload = payload_all
@@ -957,7 +1312,7 @@ class RAGAppGUI:
             # row += 1   
 
             # Docs folder (Entry + Browse + Open)
-            tk.Label(frm, text="Docs Folder (for indexing):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
+            tk.Label(frm, text="Docs Folder (CSV/TXT for indexing):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
             docs_row = tk.Frame(frm)
             docs_row.grid(row=row, column=1, sticky="ew", padx=6, pady=6)
             docs_row.columnconfigure(0, weight=1)
@@ -1226,12 +1581,12 @@ class RAGAppGUI:
             tk.Entry(frm, textvariable=self.redis_url_var).grid(row=row, column=1, sticky="ew", padx=6, pady=6)
             row += 1
 
-            ttk.Label(frm, text="Redis Store Key").grid(row=row, column=0, sticky="w")
-            ttk.Entry(frm, textvariable=self.redis_store_key_var, width=30).grid(row=row, column=1, sticky="w")
+            ttk.Label(frm, text="Redis Store Key").grid(row=row, column=0, sticky="w", padx=6, pady=6)
+            ttk.Entry(frm, textvariable=self.redis_store_key_var, width=30).grid(row=row, column=1, sticky="ew", padx=6, pady=6)
             row += 1
 
-            ttk.Label(frm, text="Redis Key Prefix").grid(row=row, column=0, sticky="w")
-            ttk.Entry(frm, textvariable=self.redis_prefix_var, width=30).grid(row=row, column=1, sticky="w")
+            ttk.Label(frm, text="Redis Key Prefix").grid(row=row, column=0, sticky="w", padx=6, pady=6)
+            ttk.Entry(frm, textvariable=self.redis_prefix_var, width=30).grid(row=row, column=1, sticky="ew", padx=6, pady=6)
             row += 1
 
             # ---- Data Ids row (single label + 3 fields) ----
@@ -1309,19 +1664,34 @@ class RAGAppGUI:
             btn_row = tk.Frame(frm)
             btn_row.grid(row=row, column=1, sticky="w", padx=6, pady=(10, 10))
 
-            tk.Button(
+            # tk.Button(
+            #     btn_row,
+            #     text="Apply Settings",
+            #     command=self._apply_settings,
+            #     width=16
+            # ).pack(side=tk.LEFT)
+
+            # tk.Button(
+            #     btn_row,
+            #     text="Reset to Defaults",
+            #     command=self._reset_to_defaults,
+            #     width=16
+            # ).pack(side=tk.LEFT, padx=(10, 0))
+            self.apply_settings_btn = tk.Button(
                 btn_row,
                 text="Apply Settings",
                 command=self._apply_settings,
                 width=16
-            ).pack(side=tk.LEFT)
+            )
+            self.apply_settings_btn.pack(side=tk.LEFT)
 
-            tk.Button(
+            self.reset_defaults_btn = tk.Button(
                 btn_row,
                 text="Reset to Defaults",
                 command=self._reset_to_defaults,
                 width=16
-            ).pack(side=tk.LEFT, padx=(10, 0))
+            )
+            self.reset_defaults_btn.pack(side=tk.LEFT, padx=(10, 0))            
             row += 1
 
             # # --- Fixed prompt editor area (NOT in canvas) ---
@@ -1609,7 +1979,11 @@ class RAGAppGUI:
             f"[Settings] Applied. main_provider={self.main_provider_var.get()}, embedding_provider={self.embedding_provider_var.get()} {env_path_var_text}"
         )
 
-    def _append_log(self, text: str):
+    def _append_log(self, text: str, is_threadsafe: bool = False):
+        if is_threadsafe:
+            self._append_log_threadsafe(text)
+            return
+
         self.logs_text.insert(tk.END, text + "\n")
         try:
             if getattr(self, 'redis_store', None) and self.redis_store.enabled:
@@ -1628,6 +2002,11 @@ class RAGAppGUI:
                 self.redis_store.add_result({'rendered': text})
         except Exception:
             pass
+
+    def _append_log_threadsafe(self, msg: str) -> None:
+        # Safe from any thread (your UI queue pump will render it)
+        self._ui_put("log", msg)
+
 
     def _set_results(self, text: str):
         ts = time.strftime("%Y-%m-%d %H:%M:%S")
@@ -1722,81 +2101,340 @@ class RAGAppGUI:
         except Exception as e:
             self._append_log(f"[ERROR] Failed pushing settings to API: {e}")
 
+    #-- thread-safe helpers for settings apply --
+    # def _append_log_threadsafe(self, msg: str) -> None:
+    #     # Uses your existing queue → safe from threads
+    #     self._ui_put("log", msg)
 
-# ---------- Settings apply ----------
-    def _apply_settings(self):
-        # Pull latest templates from text widgets
+    # def _set_settings_buttons_enabled(self, enabled: bool) -> None:
+    #     state = tk.NORMAL if enabled else tk.DISABLED
+
+    #     def _apply():
+    #         if hasattr(self, "apply_settings_btn"):
+    #             self.apply_settings_btn.config(state=state)
+    #         if hasattr(self, "reset_defaults_btn"):
+    #             self.reset_defaults_btn.config(state=state)
+
+    #     # UI updates must be on main thread
+    #     self.root.after(0, _apply)
+
+    # def _collect_settings_payload(self) -> dict:
+    #     # Pull latest templates from text widgets (must be done on UI thread)
+    #     if hasattr(self, "rerank_prompt_text"):
+    #         self.rerank_prompt_var.set(self.rerank_prompt_text.get("1.0", tk.END).rstrip())
+    #     if hasattr(self, "answer_prompt_text"):
+    #         self.answer_prompt_var.set(self.answer_prompt_text.get("1.0", tk.END).rstrip())
+    #     if hasattr(self, "translate_prompt_text"):
+    #         self.translate_prompt_var.set(self.translate_prompt_text.get("1.0", tk.END).rstrip())
+
+    #     return {
+    #         "qdrant_url": self.qdrant_url.get(),
+    #         "collection_prefix": self.collection_prefix.get(),
+    #         "topk_retrieve": int(self.topk_retrieve.get()),
+    #         "topk_use": int(self.topk_use.get()),
+    #         "enable_rerank": bool(self.enable_rerank.get()),
+    #         "text_group_lines": int(self.text_group_lines_var.get()),
+    #         "txt_chunk_chars": int(self.txt_chunk_chars_var.get()),
+    #         "txt_overlap": int(self.txt_overlap_var.get()),
+    #         "batch_size": int(self.batch_size_var.get()),
+    #         "is_paragraph_enable": bool(self.is_paragraph_enable.get()),
+    #         "paragraph_end_str": self.paragraph_end_str_var.get(),
+    #         "include_marker": bool(self.include_marker_var.get()),
+    #         "marker_contains": bool(self.marker_contains_var.get()),
+    #         "docs_dir": self.docs_dir_var.get(),
+    #         "rerank_prompt_template": self.rerank_prompt_var.get(),
+    #         "answer_prompt_template": self.answer_prompt_var.get(),
+    #         "translate_prompt_template": self.translate_prompt_var.get(),
+    #         "enable_auto_translate": bool(self.enable_auto_translate_var.get()),
+    #         "embedding_model": self.embedding_model,
+    #         "main_model": self.main_model,
+    #         "translate_model": self.translate_model,
+    #         "main_provider": self.main_provider_var.get(),
+    #         "embedding_provider": self.embedding_provider_var.get(),
+    #         "translate_provider": self.translate_provider_var.get(),
+    #         "env_path": self.env_path_var.get(),
+    #         "redis_url": self.redis_url_var.get(),
+    #         "redis_store_key": self.redis_store_key_var.get(),
+    #         "redis_prefix": self.redis_prefix_var.get(),
+    #         "app_id": self.app_id_var.get(),
+    #         "session_id": self.session_id_var.get(),
+    #         "user_id": self.user_id_var.get(),
+    #         "history_turns": int(self.history_turns_var.get()),
+    #         "history_max_turns": int(self.history_max_turns_var.get()),
+    #         "history_ttl_seconds": int(self.history_ttl_seconds_var.get()),
+    #     }
+
+    # def _push_settings_async(self, payload: dict) -> None:
+    #     # Disable buttons immediately (UI)
+    #     self._set_settings_buttons_enabled(False)
+
+    #     # Set base URL (UI thread ok)
+    #     self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
+
+    #     def worker():
+    #         try:
+    #             # 1) Save locally (fast)
+    #             data_for_save = {"api_base_url": self.api_base_url_var.get(), **payload}
+    #             save_settings(self.settings_path, data_for_save)
+    #             self._append_log_threadsafe(f"[Settings] Saved to: {self.settings_path}")
+
+    #             # 2) Push to API (can block → thread)
+    #             self.api.update_settings(payload)
+    #             self._append_log_threadsafe(f"[API] Settings pushed to: {self.api.base_url}")
+
+    #             # 3) Redis init/ping can block → do it in thread too
+    #             # BUT: _init_redis_store logs into UI; so call it via UI thread safely.
+    #             self.root.after(0, self._init_redis_store)
+
+    #             self._append_log_threadsafe("[Settings] Apply finished.")
+    #         except Exception as e:
+    #             self._append_log_threadsafe(f"[ERROR] Apply failed: {e}")
+    #             self._ui_put("warn", f"Apply failed: {e}")
+    #         finally:
+    #             self._set_settings_buttons_enabled(True)
+
+    #     threading.Thread(target=worker, daemon=True).start()
+
+    def _append_log_threadsafe(self, msg: str) -> None:
+        # Safe from any thread (your UI queue pump will render it)
+        self._ui_put("log", msg)
+
+    # def _set_settings_buttons_enabled1(self, enabled: bool) -> None:
+    #     state = tk.NORMAL if enabled else tk.DISABLED
+
+    #     # def apply_state():
+    #     #     btn = getattr(self, "apply_settings_btn", None)
+    #     #     if btn is not None:
+    #     #         btn.config(state=state)
+
+    #     #     btn = getattr(self, "reset_defaults_btn", None)
+    #     #     if btn is not None:
+    #     #         btn.config(state=state)
+
+    #     def apply_state():
+    #         apply_state_obj("apply_settings_btn")
+    #         apply_state_obj("reset_defaults_btn")
+    #         apply_state_obj("main_combo")
+    #         apply_state_obj("embedding_combo")
+    #         apply_state_obj("translate_combo")
+    #         # btn = getattr(self, "apply_settings_btn", None)
+    #         # if btn is not None:
+    #         #     btn.config(state=state)
+
+    #         # btn = getattr(self, "reset_defaults_btn", None)
+    #         # if btn is not None:
+    #         #     btn.config(state=state)
+
+    #     def apply_state_obj(objStr: str):
+    #         obj = getattr(self, objStr, None)
+    #         if obj is not None:
+    #             obj.config(state=state)
+
+    #     # Always update widgets on main thread
+    #     self.root.after(0, apply_state)
+
+    def _set_settings_buttons_enabled(self, enabled: bool) -> None:
+        btn_state = tk.NORMAL if enabled else tk.DISABLED
+        combo_state = "readonly" if enabled else "disabled"
+
+        def apply_state_obj(obj_name: str, *, is_combo: bool = False):
+            obj = getattr(self, obj_name, None)
+            if obj is None:
+                return
+            try:
+                if is_combo:
+                    obj.configure(state=combo_state)   # ttk.Combobox uses 'readonly/disabled'
+                else:
+                    obj.configure(state=btn_state)     # tk.Button uses NORMAL/DISABLED
+            except Exception:
+                pass
+
+        def apply_state():
+            apply_state_obj("apply_settings_btn", is_combo=False)
+            apply_state_obj("reset_defaults_btn", is_combo=False)
+
+            apply_state_obj("main_combo", is_combo=True)
+            apply_state_obj("embedding_combo", is_combo=True)
+            apply_state_obj("translate_combo", is_combo=True)
+
+        self.root.after(0, apply_state)
+
+    def _collect_settings_payload(self) -> dict:
+        # IMPORTANT: must be called on UI thread (Tk variables / Text widgets)
         if hasattr(self, "rerank_prompt_text"):
             self.rerank_prompt_var.set(self.rerank_prompt_text.get("1.0", tk.END).rstrip())
         if hasattr(self, "answer_prompt_text"):
             self.answer_prompt_var.set(self.answer_prompt_text.get("1.0", tk.END).rstrip())
+        if hasattr(self, "translate_prompt_text"):
+            self.translate_prompt_var.set(self.translate_prompt_text.get("1.0", tk.END).rstrip())
 
-        # Update docs folder path
-        self.csv_dir = self._resolve_docs_dir(self.docs_dir_var.get())
-        self.csv_dir.mkdir(parents=True, exist_ok=True)
-        self._append_log(f"[Docs] Using folder: {self.csv_dir}")
+        return {
+            "qdrant_url": self.qdrant_url.get(),
+            "collection_prefix": self.collection_prefix.get(),
+            "topk_retrieve": int(self.topk_retrieve.get()),
+            "topk_use": int(self.topk_use.get()),
+            "enable_rerank": bool(self.enable_rerank.get()),
 
-        self._load_env_from_settings()
+            "text_group_lines": int(self.text_group_lines_var.get()),
+            "txt_chunk_chars": int(self.txt_chunk_chars_var.get()),
+            "txt_overlap": int(self.txt_overlap_var.get()),
+            "batch_size": int(self.batch_size_var.get()),
 
-        # Update API client base url
+            "is_paragraph_enable": bool(self.is_paragraph_enable.get()),
+            "paragraph_end_str": self.paragraph_end_str_var.get(),
+            "include_marker": bool(self.include_marker_var.get()),
+            "marker_contains": bool(self.marker_contains_var.get()),
+
+            "docs_dir": self.docs_dir_var.get(),
+
+            "rerank_prompt_template": self.rerank_prompt_var.get(),
+            "answer_prompt_template": self.answer_prompt_var.get(),
+            "translate_prompt_template": self.translate_prompt_var.get(),
+            "enable_auto_translate": bool(self.enable_auto_translate_var.get()),
+
+            "embedding_model": self.embedding_model,
+            "main_model": self.main_model,
+            "translate_model": self.translate_model,
+
+            "main_provider": self.main_provider_var.get(),
+            "embedding_provider": self.embedding_provider_var.get(),
+            "translate_provider": self.translate_provider_var.get(),
+
+            "env_path": self.env_path_var.get(),
+
+            "redis_url": self.redis_url_var.get(),
+            "redis_store": self.redis_store_key_var.get(),
+            "redis_prefix": self.redis_prefix_var.get(),
+
+            "app_id": self.app_id_var.get(),
+            "session_id": self.session_id_var.get(),
+            "user_id": self.user_id_var.get(),
+
+            "history_turns": int(self.history_turns_var.get()),
+            "history_max_turns": int(self.history_max_turns_var.get()),
+            "history_ttl_seconds": int(self.history_ttl_seconds_var.get()),
+        }
+
+    def _run_settings_job_async(
+        self,
+        *,
+        action_name: str,
+        # payload: dict,
+        do_api_reset_first: bool = False,
+        show_info_message: str | None = None,
+    ) -> None:
+        """
+        Shared non-freezing settings pipeline:
+        1) Save locally
+        2) Push to API (or reset then push)
+        3) Re-init Redis (scheduled on UI thread)
+        """
+        self._set_settings_buttons_enabled(False)
+
+        # Apply base url once (UI thread)
         self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
 
-        # # Push settings to the API (API owns the engine + Redis)
-        # settings_patch = {
-        #     "qdrant_url": self.qdrant_url.get(),
-        #     "collection_prefix": self.collection_prefix.get(),
-        #     "topk_retrieve": int(self.topk_retrieve.get()),
-        #     "topk_use": int(self.topk_use.get()),
-        #     "enable_rerank": bool(self.enable_rerank.get()),
-        #     "text_group_lines": int(self.text_group_lines.get()),
-        #     "docs_dir": self.docs_dir_var.get(),
-        #     "rerank_prompt_template": self.rerank_prompt_var.get(),
-        #     "answer_prompt_template": self.answer_prompt_var.get(),
-        #     "embedding_model": self.embedding_model,
-        #     "main_model": self.main_model,
-        #     "main_provider": self.main_provider_var.get(),
-        #     "embedding_provider": self.embedding_provider_var.get(),
-        #     "env_path": self.env_path_var.get(),
-        #     "redis_url": self.redis_url_var.get(),
-        #     "app_id": self.app_id_var.get(),
-        #     "session_id": self.session_id_var.get(),
-        #     "user_id": self.user_id_var.get(),
-        #     "history_turns": int(self.history_turns_var.get()),
-        # }
+        def worker():
+            try:
+                self._append_log_threadsafe(f"[Settings] {action_name} ...")
 
-        # try:
-        #     self.api.update_settings(settings_patch)
-        #     self._append_log(f"[API] Settings pushed to: {self.api.base_url}")
-        # except Exception as e:
-        #     self._append_log(f"[ERROR] Failed pushing settings to API: {e}")
+                # 1) Save locally (fast)
+                # data_for_save = {"api_base_url": self.api_base_url_var.get(), **payload}
+                # save_settings(self.settings_path, data_for_save)
+                payload = self._save_settings_file_local_only()
+                self._append_log_threadsafe(f"[Settings] Saved to: {self.settings_path}")
 
-        self._append_log(f"[Settings] Applied. API={self.api.base_url}, Qdrant={self.qdrant_url.get()}, prefix={self.collection_prefix.get()}, docs_dir={self.csv_dir}")
+                # 2) API work (can block) -> run here in background thread
+                if do_api_reset_first:  # Reset Case
+                    try:
+                        self.api.reset_settings()
+                        self._append_log_threadsafe(f"[API] Reset done: {self.api.base_url}")
+                    except Exception as e:
+                        self._append_log_threadsafe(f"[WARN] API reset failed: {e}")
+                else:                   # Update Case
+                    try:
+                        self.api.update_settings(payload)
+                        self._append_log_threadsafe(f"[API] Settings pushed to: {self.api.base_url}")
+                    except Exception as e:
+                        self._append_log_threadsafe(f"[WARN] Failed pushing settings to API: {e}")
+
+                # 3) Redis init/ping can block -> but your _init_redis_store touches UI/logs
+                # so schedule it on UI thread (still avoids freezing on long API calls).
+                # self.root.after(0, self._init_redis_store)
+                self._init_redis_store_async()
+
+                if show_info_message:
+                    self._ui_put("info", show_info_message)
+
+                self._append_log_threadsafe(f"[Settings] {action_name} finished.")
+
+            except Exception as e:
+                self._append_log_threadsafe(f"[ERROR] {action_name} failed: {e}")
+                self._ui_put("warn", f"{action_name} failed: {e}")
+            finally:
+                self._set_settings_buttons_enabled(True)
+
+        threading.Thread(target=worker, daemon=True).start()
+
+# ---------- Settings apply ----------
+    # def _apply_settings1(self):
+    #     # Pull latest templates from text widgets
+    #     if hasattr(self, "rerank_prompt_text"):
+    #         self.rerank_prompt_var.set(self.rerank_prompt_text.get("1.0", tk.END).rstrip())
+    #     if hasattr(self, "answer_prompt_text"):
+    #         self.answer_prompt_var.set(self.answer_prompt_text.get("1.0", tk.END).rstrip())
+
+    #     # Update docs folder path
+    #     self.csv_dir = self._resolve_docs_dir(self.docs_dir_var.get())
+    #     self.csv_dir.mkdir(parents=True, exist_ok=True)
+    #     self._append_log(f"[Docs] Using folder: {self.csv_dir}")
+
+    #     self._load_env_from_settings()
+
+    #     # Update API client base url
+    #     self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
+
+    #     # # Push settings to the API (API owns the engine + Redis)
+    #     # settings_patch = {
+    #     #     "qdrant_url": self.qdrant_url.get(),
+    #     #     "collection_prefix": self.collection_prefix.get(),
+    #     #     "topk_retrieve": int(self.topk_retrieve.get()),
+    #     #     "topk_use": int(self.topk_use.get()),
+    #     #     "enable_rerank": bool(self.enable_rerank.get()),
+    #     #     "text_group_lines": int(self.text_group_lines.get()),
+    #     #     "docs_dir": self.docs_dir_var.get(),
+    #     #     "rerank_prompt_template": self.rerank_prompt_var.get(),
+    #     #     "answer_prompt_template": self.answer_prompt_var.get(),
+    #     #     "embedding_model": self.embedding_model,
+    #     #     "main_model": self.main_model,
+    #     #     "main_provider": self.main_provider_var.get(),
+    #     #     "embedding_provider": self.embedding_provider_var.get(),
+    #     #     "env_path": self.env_path_var.get(),
+    #     #     "redis_url": self.redis_url_var.get(),
+    #     #     "app_id": self.app_id_var.get(),
+    #     #     "session_id": self.session_id_var.get(),
+    #     #     "user_id": self.user_id_var.get(),
+    #     #     "history_turns": int(self.history_turns_var.get()),
+    #     # }
+
+    #     # try:
+    #     #     self.api.update_settings(settings_patch)
+    #     #     self._append_log(f"[API] Settings pushed to: {self.api.base_url}")
+    #     # except Exception as e:
+    #     #     self._append_log(f"[ERROR] Failed pushing settings to API: {e}")
+
+    #     self._append_log(f"[Settings] Applied. API={self.api.base_url}, Qdrant={self.qdrant_url.get()}, prefix={self.collection_prefix.get()}, docs_dir={self.csv_dir}")
         
-        self._append_log_for_provider()
+    #     self._append_log_for_provider()
 
-        # env_path_var_text = ""
-        # if(self.provider_var.get() != OLLAMA_PROVIDER):
-        #     env_path_var_text = f", env={self.env_path_var.get()}"
+    #     # env_path_var_text = ""
+    #     # if(self.provider_var.get() != OLLAMA_PROVIDER):
+    #     #     env_path_var_text = f", env={self.env_path_var.get()}"
 
-        # self._append_log(
-        #     f"[Settings] Applied. provider={self.provider_var.get()} {env_path_var_text}"
-        # )
+    #     # self._append_log(
+    #     #     f"[Settings] Applied. provider={self.provider_var.get()} {env_path_var_text}"
+    #     # )
 
-        # SAVE to rag_settings.json
-        try:
-            self._save_settings_file()
-            self._append_log(f"[Settings] Saved to: {self.settings_path}")
-        except Exception as e:
-            self._append_log(f"[ERROR] Failed saving settings: {e}")        
-
-    # def _apply_settings(self):
-    #     # recreate engine with new qdrant url/prefix; keep models
-    #     self.engine = self._make_engine()
-    #     self._append_log(f"[Settings] Applied. Qdrant={self.qdrant_url.get()}, prefix={self.collection_prefix.get()}")
-
-        # (Redis runs in the API)
-        # re-init Redis
-        self._init_redis_store()
     #     # SAVE to rag_settings.json
     #     try:
     #         self._save_settings_file()
@@ -1804,75 +2442,203 @@ class RAGAppGUI:
     #     except Exception as e:
     #         self._append_log(f"[ERROR] Failed saving settings: {e}")        
 
+    # # def _apply_settings(self):
+    # #     # recreate engine with new qdrant url/prefix; keep models
+    # #     self.engine = self._make_engine()
+    # #     self._append_log(f"[Settings] Applied. Qdrant={self.qdrant_url.get()}, prefix={self.collection_prefix.get()}")
+
+    #     # (Redis runs in the API)
+    #     # re-init Redis
+    #     self._init_redis_store()
+   
+    #     # SAVE to rag_settings.json
+    #     try:
+    #         self._save_settings_file()
+    #         self._append_log(f"[Settings] Saved to: {self.settings_path}")
+    #     except Exception as e:
+    #         self._append_log(f"[ERROR] Failed saving settings: {e}")        
+
+    # def _apply_settings2(self):
+    #     # Update docs folder on UI thread (fast)
+    #     self.csv_dir = self._resolve_docs_dir(self.docs_dir_var.get())
+    #     self.csv_dir.mkdir(parents=True, exist_ok=True)
+    #     self._append_log(f"[Docs] Using folder: {self.csv_dir}")
+
+    #     # Load env on UI thread (usually fast)
+    #     self._load_env_from_settings()
+
+    #     payload = self._collect_settings_payload()
+
+    #     self._append_log(
+    #         f"[Settings] Applying... API={self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL}"
+    #     )
+
+    #     self._append_log_for_provider()
+
+    #     # Do slow parts in background:
+    #     self._push_settings_async(payload)
+
+    def _apply_settings(self):
+        # Update docs folder path (UI thread)
+        self.csv_dir = self._resolve_docs_dir(self.docs_dir_var.get())
+        self.csv_dir.mkdir(parents=True, exist_ok=True)
+        self._append_log(f"[Docs] Using folder: {self.csv_dir}")
+
+        self._load_env_from_settings()
+
+        # Collect payload on UI thread
+        # payload = self._collect_settings_payload()
+
+        # Run shared non-freezing pipeline
+        self._run_settings_job_async(
+            action_name="Apply Settings",
+            # payload=payload,
+            do_api_reset_first=False,
+            show_info_message=None,
+        )
+
     # ---------- Settings reset ----------
+    # def _reset_to_defaults1(self):
+    #     try:
+    #         # Reset in the API first, then mirror locally
+    #         self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
+    #         try:
+    #             defaults = self.api.reset_settings()
+    #             self._append_log(f"[API] Settings reset on: {self.api.base_url}")
+    #         except Exception as e:
+    #             # Fallback to local defaults if API is unreachable
+    #             self._append_log(f"[WARN] API reset failed, using local defaults. Reason: {e}")
+    #             defaults = default_settings()
+
+    #         self._set_vars_from_data(loaded=defaults)
+    #         '''
+    #         # Reset TK variables (Settings tab)
+    #         self.qdrant_url.set(defaults["qdrant_url"])
+    #         self.collection_prefix.set(defaults["collection_prefix"])
+    #         self.topk_retrieve.set(int(defaults["topk_retrieve"]))
+    #         self.topk_use.set(int(defaults["topk_use"]))
+    #         self.enable_rerank.set(bool(defaults["enable_rerank"]))
+    #         self.text_group_lines.set(int(defaults["text_group_lines"]))
+
+    #         # Reset models too (optional but consistent with saved file)
+    #         self.embedding_model = defaults["embedding_model"]
+    #         self.main_model = defaults["main_model"]
+    #         self.translate_model = defaults["translate_model"]
+
+    #         # Reflect in UI combos if built
+    #         if hasattr(self, "embedding_combo"):
+    #             self.embedding_combo.set(self.embedding_model)
+    #         if hasattr(self, "main_combo"):
+    #             self.main_combo.set(self.main_model)
+    #         if hasattr(self, "translate_combo"):
+    #             self.translate_combo.set(self.translate_model)
+
+    #         # Reset prompt templates and docs dir
+    #         self.docs_dir_var.set(defaults["docs_dir"])
+    #         self.rerank_prompt_var.set(defaults["rerank_prompt_template"])
+    #         self.answer_prompt_var.set(defaults["answer_prompt_template"])
+    #         self.translate_prompt_var.set(defaults["translate_prompt_template"])
+    #         self.enable_auto_translate_var.set(bool(defaults["enable_auto_translate"]))
+
+    #         # Reflect in text widgets if built
+    #         if hasattr(self, "rerank_prompt_text"):
+    #             self.rerank_prompt_text.delete("1.0", tk.END)
+    #             self.rerank_prompt_text.insert("1.0", self.rerank_prompt_var.get())
+    #         if hasattr(self, "answer_prompt_text"):
+    #             self.answer_prompt_text.delete("1.0", tk.END)
+    #             self.answer_prompt_text.insert("1.0", self.answer_prompt_var.get())
+    #         if hasattr(self, "translate_prompt_text"):
+    #             self.translate_prompt_text.delete("1.0", tk.END)
+    #             self.translate_prompt_text.insert("1.0", self.translate_prompt_var.get())
+
+    #         self.csv_dir = self._resolve_docs_dir(self.docs_dir_var.get())
+    #         self.csv_dir.mkdir(parents=True, exist_ok=True)
+    #         '''
+
+    #         # Apply base url to API client
+    #         self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
+
+    #         # Save immediately
+    #         self._save_settings_file()
+
+    #         self._append_log("[Settings] Reset to defaults and saved.")
+    #         messagebox.showinfo("Info", "Settings reset to defaults.")
+    #     except Exception as e:
+    #         self._append_log(f"[ERROR] reset_to_defaults: {e}")
+    #         messagebox.showwarning("Warning", f"Reset failed: {e}")
+
+    # def _reset_to_defaults2(self):
+    #     self._set_settings_buttons_enabled(False)
+
+    #     self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
+
+    #     def worker():
+    #         try:
+    #             try:
+    #                 defaults = self.api.reset_settings()  # network → thread
+    #                 self._append_log_threadsafe(f"[API] Settings reset on: {self.api.base_url}")
+    #             except Exception as e:
+    #                 self._append_log_threadsafe(f"[WARN] API reset failed, using local defaults. Reason: {e}")
+    #                 defaults = default_settings()
+
+    #             # Apply defaults to UI vars on main thread
+    #             def apply_defaults_ui():
+    #                 self._set_vars_from_data(loaded=defaults)
+
+    #                 # Save locally
+    #                 try:
+    #                     payload = self._collect_settings_payload()
+    #                     data_for_save = {"api_base_url": self.api_base_url_var.get(), **payload}
+    #                     save_settings(self.settings_path, data_for_save)
+    #                     self._append_log(f"[Settings] Reset + saved to: {self.settings_path}")
+    #                     messagebox.showinfo("Info", "Settings reset to defaults.")
+    #                 except Exception as e:
+    #                     self._append_log(f"[ERROR] Reset save failed: {e}")
+    #                     messagebox.showwarning("Warning", f"Reset save failed: {e}")
+
+    #                 # Re-init Redis safely after UI updated
+    #                 self._init_redis_store()
+
+    #             self.root.after(0, apply_defaults_ui)
+
+    #         finally:
+    #             self._set_settings_buttons_enabled(True)
+
+    #     threading.Thread(target=worker, daemon=True).start()
+
     def _reset_to_defaults(self):
         try:
-            # Reset in the API first, then mirror locally
-            self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
-            try:
-                defaults = self.api.reset_settings()
-                self._append_log(f"[API] Settings reset on: {self.api.base_url}")
-            except Exception as e:
-                # Fallback to local defaults if API is unreachable
-                self._append_log(f"[WARN] API reset failed, using local defaults. Reason: {e}")
-                defaults = default_settings()
+            defaults = default_settings()
 
+            # Update UI vars (fast, UI thread)
             self._set_vars_from_data(loaded=defaults)
-            '''
-            # Reset TK variables (Settings tab)
-            self.qdrant_url.set(defaults["qdrant_url"])
-            self.collection_prefix.set(defaults["collection_prefix"])
-            self.topk_retrieve.set(int(defaults["topk_retrieve"]))
-            self.topk_use.set(int(defaults["topk_use"]))
-            self.enable_rerank.set(bool(defaults["enable_rerank"]))
-            self.text_group_lines.set(int(defaults["text_group_lines"]))
 
-            # Reset models too (optional but consistent with saved file)
-            self.embedding_model = defaults["embedding_model"]
-            self.main_model = defaults["main_model"]
-            self.translate_model = defaults["translate_model"]
-
-            # Reflect in UI combos if built
-            if hasattr(self, "embedding_combo"):
-                self.embedding_combo.set(self.embedding_model)
-            if hasattr(self, "main_combo"):
-                self.main_combo.set(self.main_model)
-            if hasattr(self, "translate_combo"):
-                self.translate_combo.set(self.translate_model)
-
-            # Reset prompt templates and docs dir
-            self.docs_dir_var.set(defaults["docs_dir"])
-            self.rerank_prompt_var.set(defaults["rerank_prompt_template"])
-            self.answer_prompt_var.set(defaults["answer_prompt_template"])
-            self.translate_prompt_var.set(defaults["translate_prompt_template"])
-            self.enable_auto_translate_var.set(bool(defaults["enable_auto_translate"]))
-
-            # Reflect in text widgets if built
-            if hasattr(self, "rerank_prompt_text"):
-                self.rerank_prompt_text.delete("1.0", tk.END)
-                self.rerank_prompt_text.insert("1.0", self.rerank_prompt_var.get())
-            if hasattr(self, "answer_prompt_text"):
-                self.answer_prompt_text.delete("1.0", tk.END)
-                self.answer_prompt_text.insert("1.0", self.answer_prompt_var.get())
-            if hasattr(self, "translate_prompt_text"):
-                self.translate_prompt_text.delete("1.0", tk.END)
-                self.translate_prompt_text.insert("1.0", self.translate_prompt_var.get())
-
+            # Ensure docs folder exists
             self.csv_dir = self._resolve_docs_dir(self.docs_dir_var.get())
             self.csv_dir.mkdir(parents=True, exist_ok=True)
-            '''
 
-            # Apply base url to API client
-            self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
+            self._load_env_from_settings()
 
-            # Save immediately
-            self._save_settings_file()
+            # payload = self._collect_settings_payload()
 
-            self._append_log("[Settings] Reset to defaults and saved.")
-            messagebox.showinfo("Info", "Settings reset to defaults.")
+            # Run shared non-freezing pipeline
+            self._run_settings_job_async(
+                action_name="Reset to Defaults",
+                # payload=payload,
+                do_api_reset_first=True,
+                show_info_message="Settings reset to defaults.",
+            )
+
         except Exception as e:
             self._append_log(f"[ERROR] reset_to_defaults: {e}")
             messagebox.showwarning("Warning", f"Reset failed: {e}")
+
+    def _save_settings_file_local_only(self):
+        # local-only save (NO API call)
+        payload = self._collect_settings_payload()
+        data_for_save = {"api_base_url": self.api_base_url_var.get(), **payload}
+        save_settings(self.settings_path, data_for_save)
+        return payload
 
     # ---------- Model selection handlers ----------
     def _on_embedding_changed(self, _event):
@@ -1886,12 +2652,14 @@ class RAGAppGUI:
                     self.embedding_provider_var.set(OPENAI_PROVIDER)            
         self._append_log_for_provider()
 
-        try:
-            self._save_settings_file()
-            self._append_log("[Settings] _on_embedding_changed  and saved.")
-        except Exception:
-            pass
+        # try:
+        #     self._save_settings_file()
+        #     self._append_log("[Settings] _on_embedding_changed  and saved.")
+        # except Exception:
+        #     pass
 
+        self._run_settings_job_async(action_name="Apply (Embedding model changed)")
+    
     def _on_main_changed(self, _event):
         self.main_model = self.main_combo.get()
         self._append_log(f"[Models] Main model set to: {self.main_model}")
@@ -1903,11 +2671,14 @@ class RAGAppGUI:
             self.main_provider_var.set(OPENAI_PROVIDER)
         self._append_log_for_provider()
 
-        try:
-            self._save_settings_file()
-            self._append_log("[Settings] _on_main_changed  and saved.")
-        except Exception:
-            pass
+        # try:
+        #     self._save_settings_file()
+        #     self._append_log("[Settings] _on_main_changed  and saved.")
+        # except Exception:
+        #     pass
+
+        self._run_settings_job_async(action_name="Apply (Main model changed)")
+
 
     def _on_translate_changed(self, _event):
         self.translate_model = self.translate_combo.get()
@@ -1920,11 +2691,13 @@ class RAGAppGUI:
             self.translate_provider_var.set(OPENAI_PROVIDER)
         self._append_log_for_provider()
 
-        try:
-            self._save_settings_file()
-            self._append_log("[Settings] _on_translate_changed  and saved.")
-        except Exception:
-            pass        
+        # try:
+        #     self._save_settings_file()
+        #     self._append_log("[Settings] _on_translate_changed  and saved.")
+        # except Exception:
+        #     pass  
+              
+        self._run_settings_job_async(action_name="Apply (Translate model changed)")
 
     # ---------- Worker thread wrappers ----------
     def _create_sample_csvs_threaded(self):

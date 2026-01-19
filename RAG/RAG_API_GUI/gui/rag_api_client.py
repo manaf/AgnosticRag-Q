@@ -14,19 +14,21 @@ class RAGApiClient:
     """
 
     base_url: str = "http://localhost:8000"
-    timeout_seconds: int = 2000
+    timeout_seconds: int = 30 #2000 # seconds # timeout=(3, 300) For long queries only:
 
     def _url(self, path: str) -> str:
         path = path if path.startswith("/") else f"/{path}"
         return self.base_url.rstrip("/") + path
 
-    def _request(self, method: str, path: str, *, params: Optional[Dict[str, Any]] = None, json: Any = None) -> Any:
+    # def _request(self, method: str, path: str, *, params: Optional[Dict[str, Any]] = None, json: Any = None) -> Any:
+    def _request(self, method: str, path: str, *, params: Optional[Dict[str, Any]] = None, json: Any = None, timeout: Optional[Any] = None) -> Any:
         resp = requests.request(
             method,
             self._url(path),
             params=params,
             json=json,
-            timeout=self.timeout_seconds,
+            # timeout=self.timeout_seconds,
+            timeout=timeout if timeout is not None else (3, self.timeout_seconds),
         )
         # Raise with a useful message
         if resp.status_code >= 400:
@@ -147,3 +149,9 @@ class RAGApiClient:
             "/history/clear",
             params={"app_id": app_id, "user_id": user_id, "session_id": session_id},
         )
+
+    def history_get(self, *, app_id: str, user_id: str, session_id: str, limit: int = 500, offset: int = 0, newest_first: bool = False) -> Any:
+        return self._request("GET", "/history", params={
+            "app_id": app_id, "user_id": user_id, "session_id": session_id,
+            "limit": limit, "offset": offset, "newest_first": newest_first
+        })
