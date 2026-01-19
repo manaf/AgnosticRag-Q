@@ -1,0 +1,32 @@
+flowchart TD
+title[<u>Rewrite Prompt RAG</u>]
+  A[User Query] --> B{enable_auto_translate?}
+  B -- Yes --> C[Translate to English]
+  B -- No --> D[Use Original Query]
+  C --> E[Final Query]
+  D --> E[Final Query]
+
+  E --> F{needs_history AND history_turns>0?}
+  F -- Yes --> G[Load Recent History from Redis]
+  F -- No --> H[History = empty]
+
+  G --> I["Rewrite Prompt (LLM):Make a standalone retrieval query,using (Final Query + short history)"]
+  H --> J[Use Final Query as Retrieval Query]
+
+  I --> K["Retrieval Query (rewritten)"]
+  J --> K["Retrieval Query (original)"]
+
+  K --> L[Embed Retrieval Query]
+  L --> M[Qdrant Search: Retrieve TopK chunks]
+
+  M --> N{enable_rerank?}
+  N -- Yes --> O[Rerank chunks; select top_k_use : Using LLM]
+  N -- No --> P[Select first top_k_use]
+
+  O --> Q[Final Context]
+  P --> Q[Final Context]
+
+  Q --> R[Build Chat Prompt:History + Context + User Query]
+  R --> S[Chat LLM]
+  S --> T[Return Answer]
+  T --> U[Append Q/A to Redis]

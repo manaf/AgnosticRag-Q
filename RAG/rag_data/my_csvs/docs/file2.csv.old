@@ -1,4 +1,4 @@
-﻿ClaimType,InitialEncounterStartType,Initial_EncounterEndType,Initial_EncounterType,Initial_PayerId,Initial_PlanName,Initial_Claimstatus,Initial_PrincipalDiagnosisCode,Initial_SecondaryDiagnosisCode,Initial_ActivityDenailCode
+﻿ClaimType,InitialEncounterStartType,Initial_EncounterEndType,Initial_EncounterType,Initial_PayerId,Initial_PlanName,Initial_Claimstatus,Initial_PrincipalDiagnosisCode,Initial_SecondaryDiagnosisCode,Initial_ActivityDenialCode
 OP,Elective,Discharged with approval,No Bed + No emergency room,INS010,AXA 5,Rejected,N41.3,No Data,DUPL-001
 OP,Elective,Discharged with approval,No Bed + No emergency room,INS010,AXA 5,Rejected,N92.6,No Data,ELIG-007
 OP,Elective,Discharged with approval,No Bed + No emergency room,INS010,AXA 5,Rejected,O99.512," O24.415, Z3A.25",DUPL-001

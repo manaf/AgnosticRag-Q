@@ -156,7 +156,7 @@ Answer:
 """.strip()
 )
 
-DEFAULT_ENABLE_AUTO_TRANSLATE = True
+DEFAULT_ENABLE_AUTO_TRANSLATE = False
 DEFAULT_TRANSLATE_PROMPT_TEMPLATE = (
          """
     You are a translation engine.
