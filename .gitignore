@@ -3,3 +3,5 @@
 .temp
 RAG/exports
 __pycache__/
+.venv/
+*.pyc

@@ -12,6 +12,7 @@ import pandas as pd
 from qdrant_client import QdrantClient, models as qmodels
 
 from core.providers.base import EmbeddingProvider, ChatProvider
+from default_config import ENABLE_EXACT_FILTER_FIRST, ENABLE_STRUCTURED_CSV_LOOKUP
 
 
 @dataclass(frozen=True)
@@ -20,6 +21,7 @@ class ChunkRecord:
     text: str
     source_file: str
     row_index: int
+    fields: Dict[str, str]
 
 class RAGEngineQdrant:
     def __init__(
@@ -60,6 +62,30 @@ class RAGEngineQdrant:
         self.translate_prompt_template = translate_prompt_template
         self.enable_auto_translate = enable_auto_translate
         self.needs_history = "{history}" in self.answer_prompt_template
+
+    # Normalize string values for payload fields : for csv columns
+    @staticmethod
+    def _norm_value(v: str) -> str:
+        # trim and collapse whitespace
+        v = (v or "").strip()
+        v = re.sub(r"\s+", " ", v)
+        # normalize spaces around commas (important for diagnosis lists)
+        v = re.sub(r"\s*,\s*", ", ", v)
+        return v
+
+    # Store each CSV column as a payload field for exact filtering.
+    @staticmethod
+    def _row_to_payload_fields(df: pd.DataFrame, row: pd.Series) -> Dict[str, str]:
+        """
+        Store each CSV column as a payload field for exact filtering.
+        Normalize values so ' O24.415, Z3A.25' becomes 'O24.415, Z3A.25'.
+        """
+        fields: Dict[str, str] = {}
+        for col in df.columns:
+            val = row.get(col)
+            if pd.notna(val):
+                fields[str(col).strip()] = RAGEngineQdrant._norm_value(str(val))
+        return fields
 
     def get_or_preview_collection_name(self) -> str:
         """
@@ -294,7 +320,9 @@ class RAGEngineQdrant:
         is_paragraph_enable: bool=False,
         paragraph_end_str: str="",
         include_marker: bool=False,
-        marker_contains: bool=False        
+        marker_contains: bool=False,
+        enable_structured_csv_lookup: bool=ENABLE_STRUCTURED_CSV_LOOKUP,
+        # enable_exact_filter_first: bool=ENABLE_EXACT_FILTER_FIRST,
     ) -> int:
         docs_dir = Path(docs_dir)
         if not docs_dir.exists():
@@ -309,7 +337,12 @@ class RAGEngineQdrant:
                 if not text:
                     continue
                 chunk_id = self._stable_chunk_id(csv_path.name, int(i), text)
-                records.append(ChunkRecord(chunk_id, text, csv_path.name, int(i)))
+                if enable_structured_csv_lookup:
+                    fields = self._row_to_payload_fields(df, row)
+                else:
+                    fields = {}
+                # fields = self._row_to_payload_fields(df, row)
+                records.append(ChunkRecord(chunk_id, text, csv_path.name, int(i), fields))
 
         for txt_path in sorted(docs_dir.glob("*.txt")):
             content = txt_path.read_text(encoding="utf-8", errors="ignore")
@@ -319,7 +352,7 @@ class RAGEngineQdrant:
                 if not ch:
                     continue
                 chunk_id = self._stable_chunk_id(txt_path.name, int(idx), ch)
-                records.append(ChunkRecord(chunk_id, ch, txt_path.name, int(idx)))
+                records.append(ChunkRecord(chunk_id, ch, txt_path.name, int(idx), {}))
 
         if not records:
             return 0
@@ -341,6 +374,8 @@ class RAGEngineQdrant:
                     "row_index": rec.row_index,
                     "embedding_model": self.embedding_model_name,
                 }
+                if enable_structured_csv_lookup:
+                    payload.update(rec.fields)  # add ClaimType, Initial_PayerId, ...
                 points.append(qmodels.PointStruct(id=rec.chunk_id, vector=vec.tolist(), payload=payload))
             self.client.upsert(collection_name=self.collection_name, points=points)
             total += len(points)
@@ -353,11 +388,66 @@ class RAGEngineQdrant:
         dim = int(self._embed("dimension probe").shape[0])
         self._ensure_collection(dim)
 
-    def search(self, query: str, top_k: int) -> List[Dict[str, Any]]:
+    # For CSV 
+    @staticmethod
+    def _parse_kv_query(query: str) -> Dict[str, str]:
+        """
+        Parse: "A=1 | B=2" => {"A":"1","B":"2"}
+        Values are normalized to match indexing normalization.
+        """
+        out: Dict[str, str] = {}
+        q = (query or "").strip()
+        if not q or "=" not in q:
+            return out
+
+        parts = [p.strip() for p in q.split("|")]
+        for p in parts:
+            if "=" not in p:
+                continue
+            k, v = p.split("=", 1)
+            k = k.strip()
+            v = RAGEngineQdrant._norm_value(v)  # normalize here too
+            if k:
+                out[k] = v
+        return out
+
+    def search(self, query: str, top_k: int, enable_exact_filter_first: bool = ENABLE_EXACT_FILTER_FIRST) -> List[Dict[str, Any]]:
         query = (query or "").strip()
         if not query:
             return []
         self._ensure_ready_for_query()
+
+        if enable_exact_filter_first:
+            # 1) Exact filter search first (for structured key=value queries) : csv row to payload fields
+            kv = self._parse_kv_query(query)
+            if kv:
+                must_conditions = [
+                    qmodels.FieldCondition(key=k, match=qmodels.MatchValue(value=v))
+                    for k, v in kv.items()
+                ]
+                flt = qmodels.Filter(must=must_conditions)
+
+                points, _ = self.client.scroll(
+                    collection_name=self.collection_name,
+                    scroll_filter=flt,
+                    limit=int(top_k),
+                    with_payload=True,
+                    with_vectors=False,
+                )
+
+                if points:
+                    out: List[Dict[str, Any]] = []
+                    for p in points:
+                        payload = p.payload or {}
+                        out.append({
+                            "score": 1.0,  # exact match
+                            "text": str(payload.get("text", "")),
+                            "source_file": str(payload.get("source_file", "")),
+                            "row_index": int(payload.get("row_index", -1)),
+                        })
+                    return out
+
+        # 2) Fallback to vector similarity        
         qvec = self._embed(query).tolist()
         res = self.client.query_points(
             collection_name=self.collection_name,
@@ -552,7 +642,8 @@ class RAGEngineQdrant:
             # if translation fails, do not break retrieval; return original
             return text        
 
-    def answer(self, query: str, top_k_retrieve: int, top_k_use: int, enable_rerank: bool, history_block: str = "") -> Dict[str, Any]:
+    def answer(self, query: str, top_k_retrieve: int, top_k_use: int, enable_rerank: bool, 
+               history_block: str = "", enable_exact_filter_first: bool = False) -> Dict[str, Any]:
         query = (query or "").strip()
         if not query:
             return {"answer": "", "context": "", "hits": [], "selected": [], "latency": 0.0}
@@ -560,7 +651,7 @@ class RAGEngineQdrant:
         if self.enable_auto_translate:
             query = self.translate_to_english(query)
 
-        hits = self.search(query, top_k=int(top_k_retrieve))
+        hits = self.search(query, top_k=int(top_k_retrieve), enable_exact_filter_first=enable_exact_filter_first)
         if not hits:
             return {"answer": "No retrieved data. Build the index first.", "context": "", "hits": [], "selected": [], "latency": 0.0}
 

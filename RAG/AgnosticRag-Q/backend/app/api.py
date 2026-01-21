@@ -108,6 +108,8 @@ class SettingsIn(BaseModel):
     embedding_model: Optional[str] = None
     main_model: Optional[str] = None
     translate_model: Optional[str] = None
+    enable_structured_csv_lookup: Optional[bool] = None
+    enable_exact_filter_first:Optional[bool] = None
     docs_dir: Optional[str] = None
     txt_chunk_chars: Optional[int] = None
     txt_overlap: Optional[int] = None
@@ -160,7 +162,8 @@ class QueryIn(BaseModel):
     paragraph_end_str: Optional[str] = None
     include_marker: Optional[bool] = None
     marker_contains: Optional[bool] = None    
-
+    enable_structured_csv_lookup: Optional[bool] = None
+    enable_exact_filter_first: Optional[bool] = None
 
 class BuildIndexIn(BaseModel):
     docs_dir: Optional[str] = None
@@ -172,7 +175,8 @@ class BuildIndexIn(BaseModel):
     paragraph_end_str: Optional[str] = None
     include_marker: Optional[bool] = None
     marker_contains: Optional[bool] = None
-
+    enable_structured_csv_lookup: Optional[bool] = None
+    enable_exact_filter_first: Optional[bool] = None
 
 @router.get("/health")
 def health():
@@ -325,8 +329,9 @@ async def build_index(request: Request, body: BuildIndexIn | None = Body(default
     paragraph_end_str   = (body.paragraph_end_str   if body.paragraph_end_str   is not None else str(s.get('paragraph_end_str', '') or ''))
     include_marker      = (body.include_marker      if body.include_marker      is not None else bool(s.get('include_marker', False)))
     marker_contains      = (body.marker_contains      if body.marker_contains      is not None else bool(s.get('marker_contains', False)))
+    enable_structured_csv_lookup = (body.enable_structured_csv_lookup if body.enable_structured_csv_lookup is not None else bool(s.get('enable_structured_csv_lookup', False)))
+    # enable_exact_filter_first = (body.enable_exact_filter_first if body.enable_exact_filter_first is not None else bool(s.get('enable_exact_filter_first', False)))
 
-    
     try:
         eng = make_engine(PROJECT_ROOT_API, s)
         total = eng.build_from_folder(
@@ -338,7 +343,9 @@ async def build_index(request: Request, body: BuildIndexIn | None = Body(default
             is_paragraph_enable=is_paragraph_enable,
             paragraph_end_str=paragraph_end_str,
             include_marker=include_marker,
-            marker_contains=marker_contains
+            marker_contains=marker_contains,
+            enable_structured_csv_lookup=enable_structured_csv_lookup,
+            # enable_exact_filter_first=enable_exact_filter_first,
         )
         await redis_store.add_log(f"Index build done. upserted={total} collection={eng.collection_name}")
         return {"upserted": total, "collection": eng.collection_name}
@@ -388,6 +395,8 @@ async def run_query(body: QueryIn, request: Request):
     marker_contains = body.marker_contains or _safe_bool(s.get("marker_contains", False), False)
     include_marker = body.include_marker or _safe_bool(s.get("include_marker", False), False)
     paragraph_end_str = body.paragraph_end_str or s.get("paragraph_end_str")
+    enable_structured_csv_lookup = body.enable_structured_csv_lookup or _safe_bool(s.get("enable_structured_csv_lookup", False), False)
+    enable_exact_filter_first = body.enable_exact_filter_first or _safe_bool(s.get("enable_exact_filter_first", False), False)
 
     try:
         # eng = make_engine(PROJECT_ROOT_API, s)
@@ -420,6 +429,7 @@ async def run_query(body: QueryIn, request: Request):
             top_k_retrieve=topk_retrieve,
             top_k_use=topk_use,
             enable_rerank=enable_rerank,
+            enable_exact_filter_first=enable_exact_filter_first,
         )
 
         Ids = {
@@ -447,7 +457,8 @@ async def run_query(body: QueryIn, request: Request):
             "history_used": history_used,
             "history_block": history_block,
             "needs_history" : eng.needs_history,
-            "text_paragraph": {"is_enable": is_paragraph_enable, "paragraph_end_str": paragraph_end_str, "include_marker": include_marker, "marker_contains":marker_contains}
+            "text_paragraph": {"is_enable": is_paragraph_enable, "paragraph_end_str": paragraph_end_str, "include_marker": include_marker, "marker_contains":marker_contains},
+            "structured_csv_lookup_fields": {"enable_structured_csv_lookup": enable_structured_csv_lookup, "enable_exact_filter_first": enable_exact_filter_first},
         }
         
         # append to redis history after answer

@@ -16,7 +16,11 @@ ToDo: Chatgpt : RAG API/GUI Review
 * ui-query-chat from Manaf
 * indexing : data db server => PostgreSQL :: Rag to sql 
      : (MCP)
-* index by gemini /      
+* index by gemini /    
+
+* my-chat-ui.zip
+go inside the my-chat-ui folder, run the command 'docker-compose up' or 'docker compose up'  in the terminal
+
 ----------------
 * Option 1 (Best choice): PostgreSQL as RAG memory
 Use PostgreSQL to store:
