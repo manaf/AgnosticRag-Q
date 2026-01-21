@@ -231,51 +231,51 @@ POST http://localhost:8000/query
 
 ---
 ## FlowChart: RAG Qdrant History
-![Main Window](Images/FlowChart.PNG)
+![Main Window](images/FlowChart.PNG)
 ---
 ## GUI Windows
 #### Main Window
 
-![Main Window](Images/Main.PNG)
+![Main Window](images/Main.PNG)
 
   ---
 #### Results Window
 
-![Results Window](Images/Results.PNG)
+![Results Window](images/Results.PNG)
 
 ---
 #### Logs Window
 
-![Logs Window](Images/Logs.PNG)
+![Logs Window](images/Logs.PNG)
 
 ---
 #### History Window
 
-![History Window](Images/History.PNG)
+![History Window](images/History.PNG)
 
 ---
 #### Settings Window
 
-![Settings Window](Images/Settings1.PNG)
+![Settings Window](images/Settings1.PNG)
 
 ---
 #### Settings Window
 
-![Settings Window](Images/Settings2.PNG)
+![Settings Window](images/Settings2.PNG)
 
 ---
 #### Qdrant Collections
 
-![Qdrant Collections](Images/QdrantCollections.PNG)
+![Qdrant Collections](images/QdrantCollections.PNG)
 
 ---
 #### Redis Data
 
-![Redis Data](Images/Redis.PNG)
+![Redis Data](images/Redis.PNG)
 ---
 #### Swagger
 
-![Swagger](Images/Swagger.PNG)
+![Swagger](images/Swagger.PNG)
 
 ---
 
