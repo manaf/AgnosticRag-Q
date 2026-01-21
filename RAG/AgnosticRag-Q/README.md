@@ -282,5 +282,7 @@ POST http://localhost:8000/query
 ## 📄 License
 
 MIT License © 2026 Mohammed & Manaf
+
 https://www.linkedin.com/in/mohammedkadi/
+
 https://www.linkedin.com/in/m-manaf-mahfouz-pmi-cpmai%C2%AE-2614b48/
