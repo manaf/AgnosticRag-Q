@@ -1,118 +1,135 @@
-# LLMs_Tests
+# AgnosticRag-Q
 
-A collection of **clean, production-ready RAG (Retrieval-Augmented Generation) experiments** built with **Qdrant**, **Redis**, and multiple LLM providers (Ollama, Gemini, OpenAI).
-This repository focuses on **RAG with history**, **clean architecture**, and **real-world usability** (API + GUI).
+AgnosticRag-Q is a **modular, production-oriented Retrieval-Augmented Generation (RAG) platform** designed with a clean architecture. It provides a **Core RAG API** and a **GUI application** that consumes this backend, allowing you to experiment, extend, and deploy RAG pipelines with multiple LLM providers and data sources.
 
----
-
-## 🔗 RAG History API — Qdrant + Redis
-[👉 **RAG_API_Clean_Redis**](https://github.com/M-kadi/LLMs_Tests/tree/main/RAG/RAG_API_Clean_Redis)
-
-A **FastAPI-based RAG API** that supports **conversation history**, **background jobs**, and **Redis-backed state**, designed for **production usage**.
-
-### Key Features
-- **RAG with History**
-  - Prompt = **Context (Qdrant) + History (Redis) + Query**
-- **Auto-Query Translation**
-  - Non-English queries (Arabic, Turkish, Chinese, etc.) are automatically translated to English
-  - Translation is performed before retrieval to match English-only Qdrant data
-- **Redis Integration**
-  - Conversation history (app_id / user_id / session_id)
-  - Logs, results, background job state
-  - Configurable TTL & max turns
-- **Background Jobs**
-  - Async index build & heavy operations
-- **Multi-Provider Support**
-  - Ollama (local)
-  - Gemini (cloud)
-  - OpenAI (cloud)
-- **Flexible Ingestion**
-  - CSV + TXT
-  - Paragraph-based chunking
-- **Config-Driven**
-  - `rag_settings.json` (models, rerank, chunking, prompts)
-- **Swagger API**
-  - Fully documented `/docs`
-  
-### Main Endpoints
-- `/health`
-- `/settings`
-- `/index/build`
-- `/query`
-- `/history`
-- `/logs`
-- `/results`
-- `/jobs`
+The project is intentionally **provider-agnostic**, making it easy to switch between LLM backends, vector stores, and data sources without rewriting business logic.
 
 ---
 
-## 🖥️ RAG History GUI — Qdrant + Redis
-[👉 **RAG_GUI_Clean_Redis**](https://github.com/M-kadi/LLMs_Tests/tree/main/RAG/RAG_GUI_Clean_Redis)
+## ✨ Key Highlights
 
-A **desktop GUI** for experimenting with **conversation-aware RAG**, built on top of the same clean architecture as the API.
+- **Core RAG API** built with a clean, extensible architecture
+- **Simple GUI for quick testing** that uses the Core API as its backend
+- **Pluggable LLM providers** (local and remote)
+- **Qdrant-based vector search** with multiple data source options
+- **Designed for production** (Linux-first, Windows-friendly for development)
+- **Redis Integration** Conversation history (app_id / user_id / session_id)
+- **Flexible Ingestion** CSV (Fields Extracts) , TXT (Paragraph-based chunking)
+- **Config-Driven** `rag_settings.json` (models, rerank, chunking, prompts)
 
-### Key Features
-- **Conversation History**
-  - Redis-backed
-  - Last N turns injected into prompt
-- **Auto-Query Translation**
-  - Non-English queries (Arabic, Turkish, Chinese, etc.) are automatically translated to English
-  - Translation is performed before retrieval to match English-only Qdrant data
-- **Rich GUI**
-  - Query / Results / Logs / History / Settings tabs
-- **History Management**
-  - View & export History, Logs, Results
-  - Auto-export on close (with confirmation)
-- **Redis Controls**
-  - Ping Redis
-  - Enable/disable history
-  - Control history turns
-- **Safe Indexing**
-  - Confirmation before rebuilding index
-- **Multi-Provider Support**
-  - Ollama (locally)
-  - Gemini (cloud)
-  - OpenAI (cloud)
-- **Config-Driven**
-  - `rag_settings.json` (models, rerank, chunking, prompts)
+
+---
+
+## 🧠 Architecture Overview
+
+```
+GUI (Web / Desktop)
+   ↓
+Core RAG API (FastAPI)
+   ↓
+RAG Engine
+   ├── LLM Providers (Transformers, vLLM, Ollama, OpenAI, ...)
+   ├── Vector Store (Qdrant)
+   └── Data Sources (Files, PostgreSQL, ...)
+```
+
+- **Core API**: Handles retrieval, prompt construction, history, and inference.
+- **GUI**: Thin client that communicates only with the Core API.
+- **Providers**: Swappable components selected via configuration.
   
 ---
 
-## ▶️ How to Run (Command Line)
+## 🚀 Core RAG API
 
-### Start : Docker Desktop app and Ollama app
+The Core API is responsible for:
+
+- Query understanding
+- Context retrieval from Qdrant
+- Prompt construction
+- LLM inference
+- Conversation history management
+
+It can be used:
+- Directly as an API (FastAPI)
+- As a backend for the provided GUI
+- As a base for custom applications
+
 ---
-### Start Qdrant (Vector Database)
 
-```bat
-docker run -p 6333:6333 -p 6334:6334 ^
-  -v %cd%\qdrant_data:/qdrant/storage ^
-  qdrant/qdrant
+## 🖥️ GUI (Quick Testing)
+
+The GUI is built on top of the Core API and provides:
+
+- Interactive chat interface
+- History-aware conversations
+- Easy switching between RAG configurations
+
+The GUI **does not contain RAG logic**; it strictly consumes the Core API.
+
+---
+
+## 🔌 LLM Providers
+
+### Current / Supported
+
+- **Ollama** (local)
+- **OpenAI** (remote)
+- **Gemini** (remote)
+
+---
+
+## 🔮 Incoming Features
+
+- **Transformers provider & vLLM provider**
+  - Local execution
+  - Hugging Face model support
+  - Transformers: Windows / Linux, GPU optional
+  - vLLM: Best for Ubuntu / Linux production
+
+- **PostgreSQL Data Source**
+  - Index relational data into **Qdrant**
+  - Enables RAG over structured datasets
+- **Rewrite Prompt**
+```bash
+User query
+   ↓
+Load last N Redis turns (e.g., 2–3)
+   ↓
+Rewrite LLM (prompt above)
+   ↓
+Rewritten query
+   ↓
+Embedding
+   ↓
+Qdrant
 ```
+---
+## 📦 Vector Store
 
-- Qdrant Dashboard: http://localhost:6333/dashboard
+- **Qdrant** is used as the primary vector database
+- Supports:
+  - Dense vector search
+  - Metadata filtering
+  - Multi-collection setups
 
 ---
 
-### Start Redis
+## 🛠️ Configuration
 
-```bat
-docker run -p 6379:6379 --name redis -d redis:7
-```
+The system is configured via:
+
+- Environment variables
+- Config files
+- Provider-specific settings
+
+This allows you to:
+- Switch LLM providers
+- Change embedding models
+- Toggle rewrite prompt logic
+- Select data sources
+  
 ---
-### Start redisinsight
-
-```bat
-docker run -d ^
-  --name redisinsight ^
-  -p 8001:5540 ^
-  redis/redisinsight
-```
-- redisinsight: http://localhost:5540/
-- Add Redis Database: Host: `host.docker.internal` 
-
----
-### Start Qdrant & Redis & redisinsight by docker `docker-compose.yml`
+### Start Qdrant & Redis & RedisInsight By Docker `docker-compose.yml`
 
 Start All
 ```bat
@@ -123,92 +140,147 @@ Stop All
 ```bat
 docker compose down
 ```
+---
+
+## ▶️ How to Run
+
+### 1. Create Virtual Environment
+
+```bash
+python -m venv .venv
+source .venv/bin/activate   # Linux / Mac
+.venv\Scripts\activate    # Windows
+```
+
+### 2. Install Requirements
+
+```bash
+pip install -r requirements.txt
+```
+
+> `AgnosticRag-Q/requirements.txt` contains all required packages.
 
 ---
 
-### Run the RAG API (Development – Recommended)
-##### From the Path: `RAG_API_Clean_Redis\app\main.py`
+### 3. Run / Debug with VS Code : Backend and GUI
 
-```bat
-uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+VS Code configuration is provided:
+
 ```
-##### Or by Click F5 in VS Code `RAG_API_Clean_Redis\.vscode\launch.json`
+AgnosticRag-Q/.vscode/launch.json
+```
+
+Use **Run** or **Debug** directly from VS Code.
+
 ---
 
-### Run the RAG API (Python)
-##### From the Path: `RAG_API_Clean_Redis\main.py`
+### 4. Start the Application
 
-```bat
-python main.py
-```
-- Swagger UI: http://localhost:8000/docs
+- Core API runs on **http://localhost:8000**
+- GUI connects to the Core API automatically
 
 ---
 
 ## 🌐 URLs
 
-- Swagger UI: http://localhost:8000/docs
-- Qdrant Dashboard: http://localhost:6333/dashboard
-- redisinsight: http://localhost:5540/
+- **Swagger UI**: http://localhost:8000/docs
+- **Qdrant Dashboard**: http://localhost:6333/dashboard
+- **RedisInsight**: http://localhost:5540/
+
+---
+
+## ⚙️ Settings API
+
+```
+GET  http://localhost:8000/settings
+POST http://localhost:8000/settings
+```
+
+---
+
+## 📥 Index Data
+
+```
+POST http://localhost:8000/index/build
+
+{
+}
+```
+
+---
+
+## 📡 Qdrant State
+
+```
+GET http://localhost:8000/ping/qdrant
+GET http://localhost:8000/ping/qdrantWithInfo
+```
+
+---
+
+## ❓ Query API
+
+```
+POST http://localhost:8000/query
+
+{
+  "query": "who is here Father?",
+  "user_id": "local_user88777"
+}
+```
 
 ---
 ## FlowChart: RAG Qdrant History
-![Main Window](RAG/Images/FlowChart.PNG)
+![Main Window](Images/FlowChart.PNG)
 ---
 ## GUI Windows
 #### Main Window
 
-![Main Window](RAG/Images/Main.PNG)
+![Main Window](Images/Main.PNG)
 
   ---
 #### Results Window
 
-![Results Window](RAG/Images/Results.PNG)
+![Results Window](Images/Results.PNG)
 
 ---
 #### Logs Window
 
-![Logs Window](RAG/Images/Logs.PNG)
+![Logs Window](Images/Logs.PNG)
 
 ---
 #### History Window
 
-![History Window](RAG/Images/History.PNG)
+![History Window](Images/History.PNG)
 
 ---
 #### Settings Window
 
-![Settings Window](RAG/Images/Settings1.PNG)
+![Settings Window](Images/Settings1.PNG)
 
 ---
 #### Settings Window
 
-![Settings Window](RAG/Images/Settings2.PNG)
+![Settings Window](Images/Settings2.PNG)
 
 ---
 #### Qdrant Collections
 
-![Qdrant Collections](RAG/Images/QdrantCollections.PNG)
+![Qdrant Collections](Images/QdrantCollections.PNG)
 
 ---
 #### Redis Data
 
-![Redis Data](RAG/Images/Redis.PNG)
+![Redis Data](Images/Redis.PNG)
 ---
 #### Swagger
 
-![Swagger](RAG/Images/Swagger.PNG)
----
-
-## 🧠 Why This Repo?
-- True **RAG with memory**
-- Clean architecture (API / Core / Storage / GUI)
-- Redis used correctly (history, jobs, logs, results)
-- Production-minded design
-- Easy to extend (multimodal RAG coming)
-- Will use vLLM (coming)
+![Swagger](Images/Swagger.PNG)
 
 ---
 
-## 📜 License
+## 📄 License
+
 MIT License © 2026 Mohammed & Manaf
+https://www.linkedin.com/in/mohammedkadi/
+https://www.linkedin.com/in/m-manaf-mahfouz-pmi-cpmai%C2%AE-2614b48/
