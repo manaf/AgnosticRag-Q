@@ -59,7 +59,7 @@ Answer
 check this text , if it's not in english then  translate it to english ,
 if it's already in English then return same text
 
--------------------------------------------------------------******
+-----------------------no history--------------------------------------******
 You are an assistant that answers strictly from retrieved context.
 IMPORTANT RULES:
 - Use ONLY the information in the Context.
@@ -72,7 +72,7 @@ Context:
 Question: {query}
 
 Answer:
--------------------------------------------------------------******
+-------------------------------------------------ranker------------******
 You are a retrieval re-ranker.
 Given a user question and a list of candidate contexts, select the most relevant items.
 Rules:
@@ -114,7 +114,7 @@ IMPORTANT RULES:
 
 Answer
 
--------------------------------------------------------------******
+----------------------------------no history - nearest ---------------------------******
 You are an assistant that answers strictly from retrieved context.
 IMPORTANT RULES:
 - Use ONLY the information in the Context.
@@ -127,7 +127,7 @@ Context:
 Question: {query}
 
 Answer:
--------------------------------------------------------------******
+----------------------------------no history key/value claim DenailCode---------------------------******
 You are an assistant that answers from the retrieved Context.
 
 IMPORTANT RULES:
@@ -144,7 +144,7 @@ Question:
 {query}
 
 Answer:
-------------------------------------------DenailCode-------------------******
+--------------------------------------claim----DenailCode------- key/value------------******
 You are an assistant that answers strictly from retrieved context.
 IMPORTANT RULES:
 - Use ONLY the information in the Context.
@@ -163,7 +163,7 @@ Context:
 Question: {query}
 
 Answer:
--------------------------------------------------------------******
+-------------------------------rewrite_prompt------------------------------******
         rewrite_prompt.txt
 You are a query rewriting assistant for a retrieval-augmented generation (RAG) system.
 

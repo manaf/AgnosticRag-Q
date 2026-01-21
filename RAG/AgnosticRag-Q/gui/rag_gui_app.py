@@ -121,7 +121,7 @@ class RAGAppGUI:
         self.root.geometry("1100x760")
 
         # confirm export on close
-        self.root.protocol("WM_DELETE_WINDOW", self._on_close)
+        # self.root.protocol("WM_DELETE_WINDOW", self._on_close)
 
         # Paths
         self.settings_path = Path(__file__).resolve().parent / SETTINGS_FILE_NAME
@@ -219,115 +219,115 @@ class RAGAppGUI:
         # Start UI queue pump
         self._pump_ui_queue()
 
-    def _set_vars_from_data1(self, loaded: Dict[str, Any]):
-        # docs folder path from settings
-        self.docs_dir_var = tk.StringVar(value=loaded.get("docs_dir", DEFAULT_DOCS_DIR))
-        self.csv_dir = self._resolve_docs_dir(self.docs_dir_var.get())
-        self.csv_dir.mkdir(parents=True, exist_ok=True)
-        print(f"Data folder: {self.csv_dir}")
+    # def _set_vars_from_data1(self, loaded: Dict[str, Any]):
+    #     # docs folder path from settings
+    #     self.docs_dir_var = tk.StringVar(value=loaded.get("docs_dir", DEFAULT_DOCS_DIR))
+    #     self.csv_dir = self._resolve_docs_dir(self.docs_dir_var.get())
+    #     self.csv_dir.mkdir(parents=True, exist_ok=True)
+    #     print(f"Data folder: {self.csv_dir}")
 
-        # prompt templates from settings
-        self.rerank_prompt_var = tk.StringVar(value=loaded.get("rerank_prompt_template", DEFAULT_RERANK_PROMPT_TEMPLATE))
-        self.answer_prompt_var = tk.StringVar(value=loaded.get("answer_prompt_template", DEFAULT_ANSWER_PROMPT_TEMPLATE))
-        self.translate_prompt_var = tk.StringVar(value=loaded.get("translate_prompt_template", DEFAULT_TRANSLATE_PROMPT_TEMPLATE))
-        self.enable_auto_translate_var = tk.BooleanVar(value=safe_bool(loaded.get("enable_auto_translate", DEFAULT_ENABLE_AUTO_TRANSLATE), DEFAULT_ENABLE_AUTO_TRANSLATE))
+    #     # prompt templates from settings
+    #     self.rerank_prompt_var = tk.StringVar(value=loaded.get("rerank_prompt_template", DEFAULT_RERANK_PROMPT_TEMPLATE))
+    #     self.answer_prompt_var = tk.StringVar(value=loaded.get("answer_prompt_template", DEFAULT_ANSWER_PROMPT_TEMPLATE))
+    #     self.translate_prompt_var = tk.StringVar(value=loaded.get("translate_prompt_template", DEFAULT_TRANSLATE_PROMPT_TEMPLATE))
+    #     self.enable_auto_translate_var = tk.BooleanVar(value=safe_bool(loaded.get("enable_auto_translate", DEFAULT_ENABLE_AUTO_TRANSLATE), DEFAULT_ENABLE_AUTO_TRANSLATE))
         
-        self.main_provider_var = tk.StringVar(value=loaded.get("main_provider", DEFAULT_PROVIDER))
-        self.embedding_provider_var = tk.StringVar(value=loaded.get("embedding_provider", DEFAULT_PROVIDER))
-        self.translate_provider_var = tk.StringVar(value=loaded.get("translate_provider", DEFAULT_PROVIDER))
+    #     self.main_provider_var = tk.StringVar(value=loaded.get("main_provider", DEFAULT_PROVIDER))
+    #     self.embedding_provider_var = tk.StringVar(value=loaded.get("embedding_provider", DEFAULT_PROVIDER))
+    #     self.translate_provider_var = tk.StringVar(value=loaded.get("translate_provider", DEFAULT_PROVIDER))
 
-        # self.main_provider_var = loaded.get("main_provider", DEFAULT_PROVIDER)
-        # self.embedding_provider_var = loaded.get("embedding_provider", DEFAULT_PROVIDER)
-        # self.translate_provider_var = loaded.get("translate_provider", DEFAULT_PROVIDER)
+    #     # self.main_provider_var = loaded.get("main_provider", DEFAULT_PROVIDER)
+    #     # self.embedding_provider_var = loaded.get("embedding_provider", DEFAULT_PROVIDER)
+    #     # self.translate_provider_var = loaded.get("translate_provider", DEFAULT_PROVIDER)
 
-        self.env_path_var = tk.StringVar(value=loaded.get("env_path", DEFAULT_ENV_PATH))
+    #     self.env_path_var = tk.StringVar(value=loaded.get("env_path", DEFAULT_ENV_PATH))
 
-        # RAG API base URL (the GUI calls the API; the API owns the engine + Redis)
-        self.api_base_url_var = tk.StringVar(value=loaded.get("api_base_url", DEFAULT_API_BASE_URL))
+    #     # RAG API base URL (the GUI calls the API; the API owns the engine + Redis)
+    #     self.api_base_url_var = tk.StringVar(value=loaded.get("api_base_url", DEFAULT_API_BASE_URL))
 
-        # Redis settings
-        self.redis_url_var = tk.StringVar(value=loaded.get("redis_url", DEFAULT_REDIS_URL))
-        self.app_id_var = tk.StringVar(value=loaded.get("app_id", DEFAULT_APP_ID))
-        self.session_id_var = tk.StringVar(value=loaded.get("session_id", DEFAULT_SESSION_ID))
-        self.user_id_var = tk.StringVar(value=loaded.get("user_id", DEFAULT_USER_ID))
-        # self.history_turns_var = tk.IntVar(value=safe_int(loaded.get("history_turns", DEFAULT_HISTORY_TURNS), DEFAULT_HISTORY_TURNS))
-        self.redis_prefix_var = tk.StringVar(value=loaded.get("redis_prefix", DEFAULT_REDIS_PREFIX))
-        self.redis_store_key_var = tk.StringVar(value=loaded.get("redis_store", DEFAULT_REDIS_STORE))
-        # self._load_env_from_settings()
+    #     # Redis settings
+    #     self.redis_url_var = tk.StringVar(value=loaded.get("redis_url", DEFAULT_REDIS_URL))
+    #     self.app_id_var = tk.StringVar(value=loaded.get("app_id", DEFAULT_APP_ID))
+    #     self.session_id_var = tk.StringVar(value=loaded.get("session_id", DEFAULT_SESSION_ID))
+    #     self.user_id_var = tk.StringVar(value=loaded.get("user_id", DEFAULT_USER_ID))
+    #     # self.history_turns_var = tk.IntVar(value=safe_int(loaded.get("history_turns", DEFAULT_HISTORY_TURNS), DEFAULT_HISTORY_TURNS))
+    #     self.redis_prefix_var = tk.StringVar(value=loaded.get("redis_prefix", DEFAULT_REDIS_PREFIX))
+    #     self.redis_store_key_var = tk.StringVar(value=loaded.get("redis_store", DEFAULT_REDIS_STORE))
+    #     # self._load_env_from_settings()
 
-        # # Models state
-        # self.embedding_model = EMBEDDING_MODEL
-        # self.main_model = DEFAULT_MODEL
+    #     # # Models state
+    #     # self.embedding_model = EMBEDDING_MODEL
+    #     # self.main_model = DEFAULT_MODEL
 
-        # Models state (load from file if exists)
-        self.embedding_model = loaded.get("embedding_model", EMBEDDING_MODEL)  
-        self.main_model = loaded.get("main_model", DEFAULT_MODEL)          
-        self.translate_model = loaded.get("translate_model", DEFAULT_MODEL)
+    #     # Models state (load from file if exists)
+    #     self.embedding_model = loaded.get("embedding_model", EMBEDDING_MODEL)  
+    #     self.main_model = loaded.get("main_model", DEFAULT_MODEL)          
+    #     self.translate_model = loaded.get("translate_model", DEFAULT_MODEL)
 
-        # # Settings state
-        # self.qdrant_url = tk.StringVar(value=DEFAULT_QDRANT_URL)
-        # self.collection_prefix = tk.StringVar(value=DEFAULT_COLLECTION_PREFIX)
-        # self.topk_retrieve = tk.IntVar(value=DEFAULT_TOPK_RETRIEVE)
-        # self.topk_use = tk.IntVar(value=DEFAULT_TOPK_USE)
-        # self.enable_rerank = tk.BooleanVar(value=DEFAULT_ENABLE_RERANK)
-        # self.text_group_lines = tk.IntVar(value=DEFAULT_TEXT_GROUP_LINES)
+    #     # # Settings state
+    #     # self.qdrant_url = tk.StringVar(value=DEFAULT_QDRANT_URL)
+    #     # self.collection_prefix = tk.StringVar(value=DEFAULT_COLLECTION_PREFIX)
+    #     # self.topk_retrieve = tk.IntVar(value=DEFAULT_TOPK_RETRIEVE)
+    #     # self.topk_use = tk.IntVar(value=DEFAULT_TOPK_USE)
+    #     # self.enable_rerank = tk.BooleanVar(value=DEFAULT_ENABLE_RERANK)
+    #     # self.text_group_lines = tk.IntVar(value=DEFAULT_TEXT_GROUP_LINES)
 
-        # Settings state (load from file if exists)
-        self.qdrant_url = tk.StringVar(value=loaded.get("qdrant_url", DEFAULT_QDRANT_URL))
-        self.collection_prefix = tk.StringVar(value=loaded.get("collection_prefix", DEFAULT_COLLECTION_PREFIX))
-        self.topk_retrieve = tk.IntVar(value=safe_int(loaded.get("topk_retrieve", DEFAULT_TOPK_RETRIEVE), DEFAULT_TOPK_RETRIEVE))
-        self.topk_use = tk.IntVar(value=safe_int(loaded.get("topk_use", DEFAULT_TOPK_USE), DEFAULT_TOPK_USE))
-        self.enable_rerank = tk.BooleanVar(value=safe_bool(loaded.get("enable_rerank", DEFAULT_ENABLE_RERANK), DEFAULT_ENABLE_RERANK))
-        # self.text_group_lines = tk.IntVar(value=safe_int(loaded.get("text_group_lines", DEFAULT_TEXT_GROUP_LINES), DEFAULT_TEXT_GROUP_LINES))
+    #     # Settings state (load from file if exists)
+    #     self.qdrant_url = tk.StringVar(value=loaded.get("qdrant_url", DEFAULT_QDRANT_URL))
+    #     self.collection_prefix = tk.StringVar(value=loaded.get("collection_prefix", DEFAULT_COLLECTION_PREFIX))
+    #     self.topk_retrieve = tk.IntVar(value=safe_int(loaded.get("topk_retrieve", DEFAULT_TOPK_RETRIEVE), DEFAULT_TOPK_RETRIEVE))
+    #     self.topk_use = tk.IntVar(value=safe_int(loaded.get("topk_use", DEFAULT_TOPK_USE), DEFAULT_TOPK_USE))
+    #     self.enable_rerank = tk.BooleanVar(value=safe_bool(loaded.get("enable_rerank", DEFAULT_ENABLE_RERANK), DEFAULT_ENABLE_RERANK))
+    #     # self.text_group_lines = tk.IntVar(value=safe_int(loaded.get("text_group_lines", DEFAULT_TEXT_GROUP_LINES), DEFAULT_TEXT_GROUP_LINES))
 
-        # Chunking: paragraph mode
-        self.is_paragraph_enable = tk.BooleanVar(value=safe_bool(loaded.get("is_paragraph_enable", DEFAULT_IS_PARAGRAPH_ENABLE), DEFAULT_IS_PARAGRAPH_ENABLE))
-        self.paragraph_end_str_var = tk.StringVar(value=loaded.get("paragraph_end_str", DEFAULT_PARAGRAPH_END_STR))
-        self.include_marker_var = tk.BooleanVar(value=safe_bool(loaded.get("include_marker", DEFAULT_INCLUDE_MARKER), DEFAULT_INCLUDE_MARKER))
-        self.marker_contains_var = tk.BooleanVar(value=safe_bool(loaded.get("marker_contains", DEFAULT_MARKER_CONTAINS), DEFAULT_MARKER_CONTAINS))
+    #     # Chunking: paragraph mode
+    #     self.is_paragraph_enable = tk.BooleanVar(value=safe_bool(loaded.get("is_paragraph_enable", DEFAULT_IS_PARAGRAPH_ENABLE), DEFAULT_IS_PARAGRAPH_ENABLE))
+    #     self.paragraph_end_str_var = tk.StringVar(value=loaded.get("paragraph_end_str", DEFAULT_PARAGRAPH_END_STR))
+    #     self.include_marker_var = tk.BooleanVar(value=safe_bool(loaded.get("include_marker", DEFAULT_INCLUDE_MARKER), DEFAULT_INCLUDE_MARKER))
+    #     self.marker_contains_var = tk.BooleanVar(value=safe_bool(loaded.get("marker_contains", DEFAULT_MARKER_CONTAINS), DEFAULT_MARKER_CONTAINS))
 
-        self.text_group_lines_var = tk.IntVar(value=safe_int(loaded.get("text_group_lines", DEFAULT_TEXT_GROUP_LINES), DEFAULT_TEXT_GROUP_LINES))
-        self.txt_chunk_chars_var = tk.IntVar(value=safe_int(loaded.get("txt_chunk_chars", DEFAULT_TXT_CHUNK_CHARS), DEFAULT_TXT_CHUNK_CHARS))
-        self.txt_overlap_var = tk.IntVar(value=safe_int(loaded.get("txt_overlap", DEFAULT_TXT_OVERLAP), DEFAULT_TXT_OVERLAP))
-        self.batch_size_var = tk.IntVar(value=safe_int(loaded.get("batch_size", DEFAULT_BATCH_SIZE), DEFAULT_BATCH_SIZE))
+    #     self.text_group_lines_var = tk.IntVar(value=safe_int(loaded.get("text_group_lines", DEFAULT_TEXT_GROUP_LINES), DEFAULT_TEXT_GROUP_LINES))
+    #     self.txt_chunk_chars_var = tk.IntVar(value=safe_int(loaded.get("txt_chunk_chars", DEFAULT_TXT_CHUNK_CHARS), DEFAULT_TXT_CHUNK_CHARS))
+    #     self.txt_overlap_var = tk.IntVar(value=safe_int(loaded.get("txt_overlap", DEFAULT_TXT_OVERLAP), DEFAULT_TXT_OVERLAP))
+    #     self.batch_size_var = tk.IntVar(value=safe_int(loaded.get("batch_size", DEFAULT_BATCH_SIZE), DEFAULT_BATCH_SIZE))
 
-        self.history_turns_var = tk.IntVar(value=safe_int(loaded.get("history_turns", DEFAULT_HISTORY_TURNS), DEFAULT_HISTORY_TURNS))
-        self.history_max_turns_var = tk.IntVar(value=safe_int(loaded.get("history_max_turns", DEFAULT_HISTORY_MAX_TURNS), DEFAULT_HISTORY_MAX_TURNS))
-        self.history_ttl_seconds_var = tk.IntVar(value=safe_int(loaded.get("history_ttl_seconds", DEFAULT_HISTORY_TTL_SECONDS), DEFAULT_HISTORY_TTL_SECONDS))
+    #     self.history_turns_var = tk.IntVar(value=safe_int(loaded.get("history_turns", DEFAULT_HISTORY_TURNS), DEFAULT_HISTORY_TURNS))
+    #     self.history_max_turns_var = tk.IntVar(value=safe_int(loaded.get("history_max_turns", DEFAULT_HISTORY_MAX_TURNS), DEFAULT_HISTORY_MAX_TURNS))
+    #     self.history_ttl_seconds_var = tk.IntVar(value=safe_int(loaded.get("history_ttl_seconds", DEFAULT_HISTORY_TTL_SECONDS), DEFAULT_HISTORY_TTL_SECONDS))
 
-        # self.history_turns = tk.IntVar(value=safe_int(loaded.get("history_turns", DEFAULT_HISTORY_TURNS), DEFAULT_HISTORY_TURNS))
+    #     # self.history_turns = tk.IntVar(value=safe_int(loaded.get("history_turns", DEFAULT_HISTORY_TURNS), DEFAULT_HISTORY_TURNS))
 
-        # Reflect in UI combos if built
-        if hasattr(self, "embedding_combo"):
-            self.embedding_combo.set(self.embedding_model)
-        if hasattr(self, "main_combo"):
-            self.main_combo.set(self.main_model)
-        if hasattr(self, "translate_combo"):
-            self.translate_combo.set(self.translate_model)
+    #     # Reflect in UI combos if built
+    #     if hasattr(self, "embedding_combo"):
+    #         self.embedding_combo.set(self.embedding_model)
+    #     if hasattr(self, "main_combo"):
+    #         self.main_combo.set(self.main_model)
+    #     if hasattr(self, "translate_combo"):
+    #         self.translate_combo.set(self.translate_model)
 
-        # Reflect in text widgets if built
-        if hasattr(self, "rerank_prompt_text"):
-            self.rerank_prompt_text.delete("1.0", tk.END)
-            self.rerank_prompt_text.insert("1.0", self.rerank_prompt_var.get())
-        if hasattr(self, "answer_prompt_text"):
-            self.answer_prompt_text.delete("1.0", tk.END)
-            self.answer_prompt_text.insert("1.0", self.answer_prompt_var.get())
-        if hasattr(self, "translate_prompt_text"):
-            self.translate_prompt_text.delete("1.0", tk.END)
-            self.translate_prompt_text.insert("1.0", self.translate_prompt_var.get())
+    #     # Reflect in text widgets if built
+    #     if hasattr(self, "rerank_prompt_text"):
+    #         self.rerank_prompt_text.delete("1.0", tk.END)
+    #         self.rerank_prompt_text.insert("1.0", self.rerank_prompt_var.get())
+    #     if hasattr(self, "answer_prompt_text"):
+    #         self.answer_prompt_text.delete("1.0", tk.END)
+    #         self.answer_prompt_text.insert("1.0", self.answer_prompt_var.get())
+    #     if hasattr(self, "translate_prompt_text"):
+    #         self.translate_prompt_text.delete("1.0", tk.END)
+    #         self.translate_prompt_text.insert("1.0", self.translate_prompt_var.get())
 
-    def _set_or_create_var1(self, name: str, var_type, value):
-        """
-        If var exists -> set()
-        Else -> create it.
-        """
-        if hasattr(self, name) and getattr(self, name) is not None:
-            try:
-                getattr(self, name).set(value)
-                return
-            except Exception:
-                pass
-        setattr(self, name, var_type(value))
+    # def _set_or_create_var1(self, name: str, var_type, value):
+    #     """
+    #     If var exists -> set()
+    #     Else -> create it.
+    #     """
+    #     if hasattr(self, name) and getattr(self, name) is not None:
+    #         try:
+    #             getattr(self, name).set(value)
+    #             return
+    #         except Exception:
+    #             pass
+    #     setattr(self, name, var_type(value))
 
     def _set_or_create_var(self, name: str, var_cls, value):
         """
@@ -385,6 +385,10 @@ class RAGAppGUI:
         self._set_or_create_var("txt_chunk_chars_var", tk.IntVar, safe_int(loaded.get("txt_chunk_chars", DEFAULT_TXT_CHUNK_CHARS), DEFAULT_TXT_CHUNK_CHARS))
         self._set_or_create_var("txt_overlap_var", tk.IntVar, safe_int(loaded.get("txt_overlap", DEFAULT_TXT_OVERLAP), DEFAULT_TXT_OVERLAP))
         self._set_or_create_var("batch_size_var", tk.IntVar, safe_int(loaded.get("batch_size", DEFAULT_BATCH_SIZE), DEFAULT_BATCH_SIZE))
+
+        # Structured CSV lookup
+        self._set_or_create_var("enable_structured_csv_lookup_var", tk.BooleanVar, safe_bool(loaded.get("enable_structured_csv_lookup", True), True),)
+        self._set_or_create_var("enable_exact_filter_first_var", tk.BooleanVar, safe_bool(loaded.get("enable_exact_filter_first", False), False),)
 
         # Chunking: paragraph mode
         self._set_or_create_var("is_paragraph_enable", tk.BooleanVar, safe_bool(loaded.get("is_paragraph_enable", DEFAULT_IS_PARAGRAPH_ENABLE), DEFAULT_IS_PARAGRAPH_ENABLE))
@@ -1311,6 +1315,25 @@ class RAGAppGUI:
             # tk.Button(docs_row, text="Browse...", command=self._browse_docs_dir).grid(row=0, column=1, padx=(8, 0))
             # row += 1   
 
+            # Structured CSV lookup / exact filtering
+            tk.Label(frm, text="Extract Fields from CSV Files:").grid(row=row, column=0, sticky="w", padx=6, pady=6)
+
+            csv_extract_fields_row = tk.Frame(frm)
+            csv_extract_fields_row.grid(row=row, column=1, sticky="w", padx=6, pady=6)
+
+            tk.Checkbutton(
+                csv_extract_fields_row,
+                text="Enable structured CSV lookup : \n(Indexing CSV) (store CSV columns as Qdrant payload fields)",
+                variable=self.enable_structured_csv_lookup_var, justify="left",anchor="w",
+            ).grid(row=0, column=0, sticky="w", padx=6, pady=6)
+
+            tk.Checkbutton(
+                csv_extract_fields_row,
+                text="Exact filter first for key=value queries : \n(Query Search) (before vector similarity)",
+                variable=self.enable_exact_filter_first_var, justify="left",anchor="w"
+            ).grid(row=0, column=1, sticky="w", padx=6, pady=6)
+            row += 1
+
             # Docs folder (Entry + Browse + Open)
             tk.Label(frm, text="Docs Folder (CSV/TXT for indexing):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
             docs_row = tk.Frame(frm)
@@ -2019,87 +2042,100 @@ class RAGAppGUI:
     def _load_settings_file(self) -> Dict[str, Any]:
         return load_settings(self.settings_path)
 
-    def _save_settings_file(self) -> None:
-        data = {
-            # "api_base_url": self.api_base_url_var.get(),
-            "qdrant_url": self.qdrant_url.get(),
-            "collection_prefix": self.collection_prefix.get(),
-            "topk_retrieve": int(self.topk_retrieve.get()),
-            "topk_use": int(self.topk_use.get()),
-            "enable_rerank": bool(self.enable_rerank.get()),
-            "text_group_lines": int(self.text_group_lines_var.get()),
-            "txt_chunk_chars": int(self.txt_chunk_chars_var.get()),
-            "txt_overlap": int(self.txt_overlap_var.get()),
-            "batch_size": int(self.batch_size_var.get()),
-            "is_paragraph_enable": bool(self.is_paragraph_enable.get()),
-            "paragraph_end_str": self.paragraph_end_str_var.get(),
-            "include_marker": bool(self.include_marker_var.get()),
-            "marker_contains": bool(self.marker_contains_var.get()),            
-            "docs_dir": self.docs_dir_var.get(),
-            "rerank_prompt_template": self.rerank_prompt_var.get(),
-            "answer_prompt_template": self.answer_prompt_var.get(),
-            "translate_prompt_template": self.translate_prompt_var.get(),
-            "enable_auto_translate": self.enable_auto_translate_var.get(),
-            "embedding_model": self.embedding_model,
-            "main_model": self.main_model,
-            "translate_model": self.translate_model,
-            "main_provider": self.main_provider_var.get(),
-            "embedding_provider": self.embedding_provider_var.get(),
-            "translate_provider": self.translate_provider_var.get(),
-            "env_path": self.env_path_var.get(),
-            "redis_url": self.redis_url_var.get(),
-            "redis_store_key": self.redis_store_key_var.get(),
-            "redis_prefix": self.redis_prefix_var.get(),
-            "app_id": self.app_id_var.get(),
-            "session_id": self.session_id_var.get(),
-            "user_id": self.user_id_var.get(),
-            "history_turns": int(self.history_turns_var.get()),
-            "history_max_turns": int(self.history_max_turns_var.get()),
-            "history_ttl_seconds": int(self.history_ttl_seconds_var.get())
-        }
-        # dataForSave : dict[str, Any]= {"api_base_url": self.api_base_url_var.get()}
-        dataForSave = {
-            "api_base_url": self.api_base_url_var.get(),
-            **data
-        }
-        save_settings(self.settings_path, dataForSave)
+    # def _save_settings_file(self) -> None:
+    #     data = {
+    #         # "api_base_url": self.api_base_url_var.get(),
+    #         "qdrant_url": self.qdrant_url.get(),
+    #         "collection_prefix": self.collection_prefix.get(),
+    #         "topk_retrieve": int(self.topk_retrieve.get()),
+    #         "topk_use": int(self.topk_use.get()),
+    #         "enable_rerank": bool(self.enable_rerank.get()),
 
-        #---
-        # Update API client base url
-        self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
+    #         "text_group_lines": int(self.text_group_lines_var.get()),
+    #         "txt_chunk_chars": int(self.txt_chunk_chars_var.get()),
+    #         "txt_overlap": int(self.txt_overlap_var.get()),
+    #         "batch_size": int(self.batch_size_var.get()),
 
-        # Push settings to the API (API owns the engine + Redis)
-        # settings_patch = {
-        #     "qdrant_url": self.qdrant_url.get(),
-        #     "collection_prefix": self.collection_prefix.get(),
-        #     "topk_retrieve": int(self.topk_retrieve.get()),
-        #     "topk_use": int(self.topk_use.get()),
-        #     "enable_rerank": bool(self.enable_rerank.get()),
-        #     "text_group_lines": int(self.text_group_lines.get()),
-        #     "docs_dir": self.docs_dir_var.get(),
-        #     "rerank_prompt_template": self.rerank_prompt_var.get(),
-        #     "answer_prompt_template": self.answer_prompt_var.get(),
-        #     "translate_prompt_template": self.translate_prompt_var.get(),
-        #     "enable_auto_translate": self.enable_auto_translate_var.get(),            
-        #     "embedding_model": self.embedding_model,
-        #     "main_model": self.main_model,
-        #     "translate_model": self.translate_model,
-        #     "main_provider": self.main_provider_var.get(),
-        #     "embedding_provider": self.embedding_provider_var.get(),
-        #     "translate_provider": self.translate_provider_var.get(),
-        #     "env_path": self.env_path_var.get(),
-        #     "redis_url": self.redis_url_var.get(),
-        #     "app_id": self.app_id_var.get(),
-        #     "session_id": self.session_id_var.get(),
-        #     "user_id": self.user_id_var.get(),
-        #     "history_turns": int(self.history_turns_var.get()),
-        # }
+    #         "is_paragraph_enable": bool(self.is_paragraph_enable.get()),
+    #         "paragraph_end_str": self.paragraph_end_str_var.get(),
+    #         "include_marker": bool(self.include_marker_var.get()),
+    #         "marker_contains": bool(self.marker_contains_var.get()),  
 
-        try:
-            self.api.update_settings(data)
-            self._append_log(f"[API] Settings pushed to: {self.api.base_url}")
-        except Exception as e:
-            self._append_log(f"[ERROR] Failed pushing settings to API: {e}")
+    #         "enable_structured_csv_lookup": bool(self.enable_structured_csv_lookup_var.get()),
+    #         "enable_exact_filter_first": bool(self.enable_exact_filter_first_var.get()),
+            
+    #         "docs_dir": self.docs_dir_var.get(),
+
+    #         "rerank_prompt_template": self.rerank_prompt_var.get(),
+    #         "answer_prompt_template": self.answer_prompt_var.get(),
+    #         "translate_prompt_template": self.translate_prompt_var.get(),
+    #         "enable_auto_translate": self.enable_auto_translate_var.get(),
+
+    #         "embedding_model": self.embedding_model,
+    #         "main_model": self.main_model,
+    #         "translate_model": self.translate_model,
+
+    #         "main_provider": self.main_provider_var.get(),
+    #         "embedding_provider": self.embedding_provider_var.get(),
+    #         "translate_provider": self.translate_provider_var.get(),
+
+    #         "env_path": self.env_path_var.get(),
+
+    #         "redis_url": self.redis_url_var.get(),
+    #         "redis_store_key": self.redis_store_key_var.get(),
+    #         "redis_prefix": self.redis_prefix_var.get(),
+
+    #         "app_id": self.app_id_var.get(),
+    #         "session_id": self.session_id_var.get(),
+    #         "user_id": self.user_id_var.get(),
+
+    #         "history_turns": int(self.history_turns_var.get()),
+    #         "history_max_turns": int(self.history_max_turns_var.get()),
+    #         "history_ttl_seconds": int(self.history_ttl_seconds_var.get())
+    #     }
+    #     # dataForSave : dict[str, Any]= {"api_base_url": self.api_base_url_var.get()}
+    #     dataForSave = {
+    #         "api_base_url": self.api_base_url_var.get(),
+    #         **data
+    #     }
+    #     save_settings(self.settings_path, dataForSave)
+
+    #     #---
+    #     # Update API client base url
+    #     self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
+
+    #     # Push settings to the API (API owns the engine + Redis)
+    #     # settings_patch = {
+    #     #     "qdrant_url": self.qdrant_url.get(),
+    #     #     "collection_prefix": self.collection_prefix.get(),
+    #     #     "topk_retrieve": int(self.topk_retrieve.get()),
+    #     #     "topk_use": int(self.topk_use.get()),
+    #     #     "enable_rerank": bool(self.enable_rerank.get()),
+    #     #     "text_group_lines": int(self.text_group_lines.get()),
+    #     #     "docs_dir": self.docs_dir_var.get(),
+    #     #     "rerank_prompt_template": self.rerank_prompt_var.get(),
+    #     #     "answer_prompt_template": self.answer_prompt_var.get(),
+    #     #     "translate_prompt_template": self.translate_prompt_var.get(),
+    #     #     "enable_auto_translate": self.enable_auto_translate_var.get(),            
+    #     #     "embedding_model": self.embedding_model,
+    #     #     "main_model": self.main_model,
+    #     #     "translate_model": self.translate_model,
+    #     #     "main_provider": self.main_provider_var.get(),
+    #     #     "embedding_provider": self.embedding_provider_var.get(),
+    #     #     "translate_provider": self.translate_provider_var.get(),
+    #     #     "env_path": self.env_path_var.get(),
+    #     #     "redis_url": self.redis_url_var.get(),
+    #     #     "app_id": self.app_id_var.get(),
+    #     #     "session_id": self.session_id_var.get(),
+    #     #     "user_id": self.user_id_var.get(),
+    #     #     "history_turns": int(self.history_turns_var.get()),
+    #     # }
+
+    #     try:
+    #         self.api.update_settings(data)
+    #         self._append_log(f"[API] Settings pushed to: {self.api.base_url}")
+    #     except Exception as e:
+    #         self._append_log(f"[ERROR] Failed pushing settings to API: {e}")
 
     #-- thread-safe helpers for settings apply --
     # def _append_log_threadsafe(self, msg: str) -> None:
@@ -2285,6 +2321,9 @@ class RAGAppGUI:
             "include_marker": bool(self.include_marker_var.get()),
             "marker_contains": bool(self.marker_contains_var.get()),
 
+            "enable_structured_csv_lookup": bool(self.enable_structured_csv_lookup_var.get()),
+            "enable_exact_filter_first": bool(self.enable_exact_filter_first_var.get()),
+            
             "docs_dir": self.docs_dir_var.get(),
 
             "rerank_prompt_template": self.rerank_prompt_var.get(),

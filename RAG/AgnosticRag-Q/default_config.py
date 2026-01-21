@@ -58,6 +58,19 @@ DEFAULT_BATCH_SIZE = 64
 # DEFAULT_HISTORY_MAX_TURNS = 10
 # DEFAULT_HISTORY_TTL_SECONDS = 3600
 
+# Case 1: Store fields for debugging/analytics, but keep semantic search
+    # enable_payload_fields=true
+    # enable_exact_filter_first=false
+# Case 2 (your case): Database-like exact behavior + semantic fallback
+    # enable_payload_fields=true
+    # enable_exact_filter_first=true
+# Case 3: Pure semantic
+    # both false
+
+# For Qdrant engine : csv row to payload fields
+ENABLE_STRUCTURED_CSV_LOOKUP = True  # True to store CSV fields in payload
+ENABLE_EXACT_FILTER_FIRST = False # True to do exact filter search first (in search query)
+# ENABLE_STRUCTURED_CSV_LOOKUP = ENABLE_PAYLOAD_FIELDS
 
 DEFAULT_REDIS_URL = "redis://localhost:6379"
 DEFAULT_HISTORY_TURNS = 5
@@ -194,7 +207,9 @@ def default_settings() -> Dict[str, Any]:
         "is_paragraph_enable": DEFAULT_IS_PARAGRAPH_ENABLE,
         "paragraph_end_str": DEFAULT_PARAGRAPH_END_STR,
         "include_marker": DEFAULT_INCLUDE_MARKER,
-        "marker_contains": DEFAULT_MARKER_CONTAINS,        
+        "marker_contains": DEFAULT_MARKER_CONTAINS,
+        "enable_structured_csv_lookup": ENABLE_STRUCTURED_CSV_LOOKUP,
+        "enable_exact_filter_first": ENABLE_EXACT_FILTER_FIRST,                
         "docs_dir": DEFAULT_DOCS_DIR, #default_docs_dir(project_root),
         "rerank_prompt_template": DEFAULT_RERANK_PROMPT_TEMPLATE,
         "answer_prompt_template": DEFAULT_ANSWER_PROMPT_TEMPLATE,
