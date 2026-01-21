@@ -271,7 +271,7 @@ POST http://localhost:8000/query
 ---
 #### Redis Data
 
-![Redis Data](images/Redis.PNG)
+![Redis Data](RAG/AgnosticRag-Q/images/Redis.PNG)
 ---
 #### Swagger
 
