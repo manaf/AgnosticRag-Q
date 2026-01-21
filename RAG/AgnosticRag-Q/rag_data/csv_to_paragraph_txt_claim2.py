@@ -1,8 +1,8 @@
 import pandas as pd
 import re
 
-INPUT_CSV = "file2.csv"          # change if needed
-OUTPUT_TXT = "qdrant_texts.txt"  # one paragraph per line
+INPUT_CSV = "D:\\LLM\\LLM_Tests\\LLMs_Tests\\RAG\\AgnosticRag-Q\\rag_data\\my_csvs\\docs\\claims_300.csv"
+OUTPUT_TXT = "D:\\LLM\\LLM_Tests\\LLMs_Tests\\RAG\\AgnosticRag-Q\\rag_data\\claims_paragraphs_300_2me.txt"
 
 PLACEHOLDERS = {"no data", "n/a", "na", "null", "none", "-"}
 
