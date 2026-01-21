@@ -231,42 +231,42 @@ POST http://localhost:8000/query
 
 ---
 ## FlowChart: RAG Qdrant History
-![Main Window](images/FlowChart.PNG)
+![Main Window](RAG/AgnosticRag-Q/images/FlowChart.PNG)
 ---
 ## GUI Windows
 #### Main Window
 
-![Main Window](images/Main.PNG)
+![Main Window](RAG/AgnosticRag-Q/images/Main.PNG)
 
   ---
 #### Results Window
 
-![Results Window](images/Results.PNG)
+![Results Window](RAG/AgnosticRag-Q/images/Results.PNG)
 
 ---
 #### Logs Window
 
-![Logs Window](images/Logs.PNG)
+![Logs Window](RAG/AgnosticRag-Q/images/Logs.PNG)
 
 ---
 #### History Window
 
-![History Window](images/History.PNG)
+![History Window](RAG/AgnosticRag-Q/images/History.PNG)
 
 ---
 #### Settings Window
 
-![Settings Window](images/Settings1.PNG)
+![Settings Window](RAG/AgnosticRag-Q/images/Settings1.PNG)
 
 ---
 #### Settings Window
 
-![Settings Window](images/Settings2.PNG)
+![Settings Window](RAG/AgnosticRag-Q/images/Settings2.PNG)
 
 ---
 #### Qdrant Collections
 
-![Qdrant Collections](images/QdrantCollections.PNG)
+![Qdrant Collections](RAG/AgnosticRag-Q/images/QdrantCollections.PNG)
 
 ---
 #### Redis Data
@@ -275,12 +275,14 @@ POST http://localhost:8000/query
 ---
 #### Swagger
 
-![Swagger](images/Swagger.PNG)
+![Swagger](RAG/AgnosticRag-Q/images/Swagger.PNG)
 
 ---
 
 ## 📄 License
 
 MIT License © 2026 Mohammed & Manaf
+
 https://www.linkedin.com/in/mohammedkadi/
+
 https://www.linkedin.com/in/m-manaf-mahfouz-pmi-cpmai%C2%AE-2614b48/
