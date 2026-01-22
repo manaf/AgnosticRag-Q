@@ -108,6 +108,7 @@ class SettingsIn(BaseModel):
     embedding_model: Optional[str] = None
     main_model: Optional[str] = None
     translate_model: Optional[str] = None
+    rewrite_model: Optional[str] = None
     enable_structured_csv_lookup: Optional[bool] = None
     enable_exact_filter_first:Optional[bool] = None
     docs_dir: Optional[str] = None
@@ -117,10 +118,13 @@ class SettingsIn(BaseModel):
     rerank_prompt_template: Optional[str] = None
     answer_prompt_template: Optional[str] = None
     translate_prompt_template: Optional[str] = None
+    rewrite_prompt_template: Optional[str] = None
     enable_auto_translate: Optional[bool] = None
+    enable_auto_rewrite: Optional[bool] = None
     main_provider: Optional[str] = None
     embedding_provider: Optional[str] = None
     translate_provider: Optional[str] = None
+    rewrite_provider: Optional[str] = None
     env_path: Optional[str] = None
     redis_url: Optional[str] = None
     redis_store: Optional[str] = None
@@ -261,7 +265,13 @@ async def ping_qdrantWithInfo(request: Request):
         # cols = eng.client.get_collections()
         # log(f"Qdrant OK. collections={len(cols.collections)}")
         # return {"ok": True, "collections_count": len(cols.collections)} #
-        redis_store = get_redis(request)
+        # redis_store = get_redis(request)
+        redis_store = None
+        # Redis is OPTIONAL — never break ping if it's down
+        try:
+            redis_store = get_redis(request)
+        except Exception:
+            redis_store = None        
         # eng = make_engine(PROJECT_ROOT_API, s)
         eng = _get_engine(request)
         cols = eng.client.get_collections()
@@ -285,9 +295,12 @@ async def ping_qdrantWithInfo(request: Request):
             f"Current Collection: {current_collection}\n"
             f"Points (Vectors): {points_count}"
         )
+        if redis_store:
+            await redis_store.add_log("Qdrant ping OK", "INFO")        
         return {"ok": True, "collections_info" : msg}
     except Exception as e:
-        await redis_store.add_log(f"Qdrant ping failed: {e}", "ERROR")
+        if redis_store:
+            await redis_store.add_log(f"Qdrant ping failed: {e}", "ERROR")
         raise HTTPException(status_code=503, detail=f"Qdrant not reachable: {e}")
     
 @router.get("/ping/qdrant")
@@ -379,7 +392,7 @@ def build_index_async(body: BuildIndexIn | None = Body(default=None)):
         )
         return {"upserted": total, "collection": eng.collection_name}
 
-    return create_job("build_index", task, log_fn=log)
+    return create_job("build_index", task ) #, log_fn=log)
 
 
 @router.post("/query")
@@ -423,7 +436,7 @@ async def run_query(body: QueryIn, request: Request):
             await redis_store.add_log(f"[RAG] history_used={history_used}")
 
         original_query = body.query
-        result, body.query, answerStr = eng.answer(
+        result, body.query, answerStr, retrieval_query = eng.answer(
             history_block=history_block,
             query=body.query,
             top_k_retrieve=topk_retrieve,
@@ -449,16 +462,19 @@ async def run_query(body: QueryIn, request: Request):
             "query": queryStr,
             "answer": answerStr,
             "settings": {"topk_retrieve": topk_retrieve, "topk_use": topk_use, "enable_rerank": enable_rerank},
-            "provider": {"main": s.get("main_provider"), "embedding": s.get("embedding_provider"), "translate": s.get("translate_provider")},
-            "models": {"main": s.get("main_model"), "embedding": s.get("embedding_model"), "translate": s.get("translate_model")},
+            "provider": {"main": s.get("main_provider"), "embedding": s.get("embedding_provider"), "translate": s.get("translate_provider"), "rewrite": s.get("rewrite_provider")},
+            "models": {"main": s.get("main_model"), "embedding": s.get("embedding_model"), "translate": s.get("translate_model"), "rewrite": s.get("rewrite_model")},
             "Ids": Ids,            
             "result": result,
             "enable_auto_translate": eng.enable_auto_translate,
+            "enable_auto_rewrite": eng.enable_auto_rewrite,
+            "rewrite_query": retrieval_query,
             "history_used": history_used,
             "history_block": history_block,
             "needs_history" : eng.needs_history,
             "text_paragraph": {"is_enable": is_paragraph_enable, "paragraph_end_str": paragraph_end_str, "include_marker": include_marker, "marker_contains":marker_contains},
-            "structured_csv_lookup_fields": {"enable_structured_csv_lookup": enable_structured_csv_lookup, "enable_exact_filter_first": enable_exact_filter_first},
+            "enable_structured_csv_lookup": enable_structured_csv_lookup,
+            "enable_exact_filter_first": enable_exact_filter_first,
         }
         
         # append to redis history after answer
@@ -519,7 +535,7 @@ def run_query_async(request: Request, body: QueryIn):
         redis_store.add_result(payload)
         return payload
 
-    return create_job("query", task, log_fn=log)
+    return create_job("query", task) #, log_fn=log)
 
 
 @router.get("/results")

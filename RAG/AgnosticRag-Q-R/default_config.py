@@ -68,7 +68,7 @@ DEFAULT_BATCH_SIZE = 64
     # both false
 
 # For Qdrant engine : csv row to payload fields
-ENABLE_STRUCTURED_CSV_LOOKUP = True  # True to store CSV fields in payload
+ENABLE_STRUCTURED_CSV_LOOKUP = False  # True to store CSV fields in payload
 ENABLE_EXACT_FILTER_FIRST = False # True to do exact filter search first (in search query)
 # ENABLE_STRUCTURED_CSV_LOOKUP = ENABLE_PAYLOAD_FIELDS
 
@@ -187,6 +187,33 @@ DEFAULT_TRANSLATE_PROMPT_TEMPLATE = (
     """.strip()
 )
 
+DEFAULT_ENABLE_AUTO_REWRITE = False
+
+DEFAULT_REWRITE_PROMPT_TEMPLATE = (
+         """
+You are a query rewriting assistant for a retrieval-augmented generation (RAG) system.
+
+Your job is to rewrite the user's current message into a single, clear, standalone search query
+that can be used to retrieve documents from a vector database.
+
+Rules:
+- Use the conversation only to resolve references (e.g. "it", "that", "the second one").
+- Do NOT introduce new topics.
+- Do NOT answer the user.
+- Do NOT include chatty or conversational text.
+- Output ONLY the rewritten search query.
+- If the user query is already clear and standalone, return it unchanged.
+
+Recent conversation:
+{history}
+
+Current user question:
+{query}
+
+Rewrite this into one concise standalone retrieval query.
+    """.strip()
+)
+
 SETTINGS_FILE_NAME = "rag_settings.json"
 
 
@@ -215,12 +242,16 @@ def default_settings() -> Dict[str, Any]:
         "answer_prompt_template": DEFAULT_ANSWER_PROMPT_TEMPLATE,
         "translate_prompt_template": DEFAULT_TRANSLATE_PROMPT_TEMPLATE,
         "enable_auto_translate": DEFAULT_ENABLE_AUTO_TRANSLATE,
+        "rewrite_prompt_template": DEFAULT_REWRITE_PROMPT_TEMPLATE,
+        "enable_auto_rewrite": DEFAULT_ENABLE_AUTO_REWRITE,        
         "embedding_model": EMBEDDING_MODEL,
         "main_model": DEFAULT_MODEL,
         "translate_model": DEFAULT_MODEL,
+        "rewrite_model": DEFAULT_MODEL,
         "main_provider": OLLAMA_PROVIDER,
         "embedding_provider": OLLAMA_PROVIDER,
         "translate_provider": OLLAMA_PROVIDER,
+        "rewrite_provider": OLLAMA_PROVIDER,
         "env_path": DEFAULT_ENV_PATH,
         "redis_url": DEFAULT_REDIS_URL,
         "redis_store": DEFAULT_REDIS_STORE,

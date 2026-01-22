@@ -47,3 +47,15 @@ def make_translate_chat_provider(s: Dict[str, Any]) -> ChatProvider:
     s2["main_provider"] = s.get("translate_provider") or s.get("main_provider")
     s2["main_model"] = s.get("translate_model") or s.get("main_model")
     return make_chat_provider(s2)
+
+def make_rewrite_chat_provider(s: Dict[str, Any]) -> ChatProvider:
+    s2 = dict(s)
+    s2["main_provider"] = s.get("rewrite_provider") or s.get("main_provider")
+    s2["main_model"] = s.get("rewrite_model") or s.get("main_model")
+    return make_chat_provider(s2)
+    
+def make_rewrite_chat_provider1(provider_name: str, model: str, **kwargs):
+    """
+    Provider factory for rewrite LLM
+    """
+    return make_chat_provider(provider_name=provider_name, model=model, **kwargs)

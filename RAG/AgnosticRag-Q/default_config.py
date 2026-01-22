@@ -68,7 +68,7 @@ DEFAULT_BATCH_SIZE = 64
     # both false
 
 # For Qdrant engine : csv row to payload fields
-ENABLE_STRUCTURED_CSV_LOOKUP = True  # True to store CSV fields in payload
+ENABLE_STRUCTURED_CSV_LOOKUP = False  # True to store CSV fields in payload
 ENABLE_EXACT_FILTER_FIRST = False # True to do exact filter search first (in search query)
 # ENABLE_STRUCTURED_CSV_LOOKUP = ENABLE_PAYLOAD_FIELDS
 
