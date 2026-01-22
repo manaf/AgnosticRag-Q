@@ -1,0 +1,38 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Compile Backend + GUI",
+      "type": "shell",
+      "command": "python",
+      "args": [
+        "-m",
+        "compileall",
+        "backend",
+        "gui"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Compile Backend + GUI : 2",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": ["-m", "compileall", "backend", "gui"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Type Check (Pyright)",
+      "type": "shell",
+      "command": "pyright",
+      "args": ["backend", "gui"],
+      "problemMatcher": "$pyright"
+    }
+
+
+  ]
+}
