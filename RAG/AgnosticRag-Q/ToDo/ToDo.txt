@@ -21,6 +21,8 @@ ToDo: Chatgpt : RAG API/GUI Review
 * my-chat-ui.zip
 go inside the my-chat-ui folder, run the command 'docker-compose up' or 'docker compose up'  in the terminal
 
+* Export : README.md to pdf
+-- Priview -> popup menu -> Export -> HTML -> HTML offline (Save to pdf)
 ----------------
 * Option 1 (Best choice): PostgreSQL as RAG memory
 Use PostgreSQL to store:
