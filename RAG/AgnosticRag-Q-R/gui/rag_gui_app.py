@@ -23,6 +23,7 @@ from default_config import (
     DEFAULT_COLLECTION_PREFIX,
     DEFAULT_DOCS_DIR,
     DEFAULT_ENABLE_AUTO_TRANSLATE,
+    DEFAULT_ENABLE_AUTO_REWRITE,
     DEFAULT_ENABLE_RERANK,
     DEFAULT_ENV_PATH,
     DEFAULT_HISTORY_MAX_TURNS,
@@ -45,6 +46,7 @@ from default_config import (
     DEFAULT_TOPK_RETRIEVE,
     DEFAULT_TOPK_USE,
     DEFAULT_TRANSLATE_PROMPT_TEMPLATE,
+    DEFAULT_REWRITE_PROMPT_TEMPLATE,
     DEFAULT_TXT_CHUNK_CHARS,
     DEFAULT_TXT_OVERLAP,
     DEFAULT_USER_ID,
@@ -354,12 +356,15 @@ class RAGAppGUI:
         self._set_or_create_var("rerank_prompt_var", tk.StringVar, loaded.get("rerank_prompt_template", DEFAULT_RERANK_PROMPT_TEMPLATE))
         self._set_or_create_var("answer_prompt_var", tk.StringVar, loaded.get("answer_prompt_template", DEFAULT_ANSWER_PROMPT_TEMPLATE))
         self._set_or_create_var("translate_prompt_var", tk.StringVar, loaded.get("translate_prompt_template", DEFAULT_TRANSLATE_PROMPT_TEMPLATE))
+        self._set_or_create_var("rewrite_prompt_var", tk.StringVar, loaded.get("rewrite_prompt_template", DEFAULT_REWRITE_PROMPT_TEMPLATE))
         self._set_or_create_var("enable_auto_translate_var", tk.BooleanVar, safe_bool(loaded.get("enable_auto_translate", DEFAULT_ENABLE_AUTO_TRANSLATE), DEFAULT_ENABLE_AUTO_TRANSLATE))
+        self._set_or_create_var("enable_auto_rewrite_var", tk.BooleanVar, safe_bool(loaded.get("enable_auto_rewrite", DEFAULT_ENABLE_AUTO_REWRITE), DEFAULT_ENABLE_AUTO_REWRITE))
 
         # providers + env + base url
         self._set_or_create_var("main_provider_var", tk.StringVar, loaded.get("main_provider", DEFAULT_PROVIDER))
         self._set_or_create_var("embedding_provider_var", tk.StringVar, loaded.get("embedding_provider", DEFAULT_PROVIDER))
         self._set_or_create_var("translate_provider_var", tk.StringVar, loaded.get("translate_provider", DEFAULT_PROVIDER))
+        self._set_or_create_var("rewrite_provider_var", tk.StringVar, loaded.get("rewrite_provider", DEFAULT_PROVIDER))
         self._set_or_create_var("env_path_var", tk.StringVar, loaded.get("env_path", DEFAULT_ENV_PATH))
         self._set_or_create_var("api_base_url_var", tk.StringVar, loaded.get("api_base_url", DEFAULT_API_BASE_URL))
 
@@ -405,6 +410,7 @@ class RAGAppGUI:
         self.embedding_model = loaded.get("embedding_model", EMBEDDING_MODEL)
         self.main_model = loaded.get("main_model", DEFAULT_MODEL)
         self.translate_model = loaded.get("translate_model", DEFAULT_MODEL)
+        self.rewrite_model = loaded.get("rewrite_model", DEFAULT_MODEL)
 
         # reflect in combos if built
         if hasattr(self, "embedding_combo"):
@@ -413,6 +419,9 @@ class RAGAppGUI:
             self.main_combo.set(self.main_model)
         if hasattr(self, "translate_combo"):
             self.translate_combo.set(self.translate_model)
+
+        if hasattr(self, "rewrite_combo"):
+            self.rewrite_combo.set(self.rewrite_model)
 
         # reflect in text widgets if built
         if hasattr(self, "rerank_prompt_text"):
@@ -424,6 +433,9 @@ class RAGAppGUI:
         if hasattr(self, "translate_prompt_text"):
             self.translate_prompt_text.delete("1.0", tk.END)
             self.translate_prompt_text.insert("1.0", self.translate_prompt_var.get())
+        if hasattr(self, "rewrite_prompt_text"):
+            self.rewrite_prompt_text.delete("1.0", tk.END)
+            self.rewrite_prompt_text.insert("1.0", self.rewrite_prompt_var.get())
 
     def _load_env_from_settings(self):
         env_path = load_env(self.env_path_var.get(), script_dir=self.script_dir)
@@ -660,7 +672,7 @@ class RAGAppGUI:
 
         tk.Label(toolbar, text="Embedding Model:").pack(side=tk.LEFT, padx=(0, 6))
         self.embedding_combo = ttk.Combobox(
-            toolbar, values=EMBEDDING_MODELS, state="readonly", width=28
+            toolbar, values=EMBEDDING_MODELS, state="readonly", width=20
         )
         self.embedding_combo.set(self.embedding_model)
         self.embedding_combo.pack(side=tk.LEFT, padx=(0, 14))
@@ -668,7 +680,7 @@ class RAGAppGUI:
 
         tk.Label(toolbar, text="Main Model:").pack(side=tk.LEFT, padx=(0, 6))
         self.main_combo = ttk.Combobox(
-            toolbar, values=CHAT_MODELS, state="readonly", width=28
+            toolbar, values=CHAT_MODELS, state="readonly", width=20
         )
         self.main_combo.set(self.main_model)
         self.main_combo.pack(side=tk.LEFT, padx=(0, 14))
@@ -676,11 +688,19 @@ class RAGAppGUI:
 
         tk.Label(toolbar, text="Translate Model:").pack(side=tk.LEFT, padx=(0, 6))
         self.translate_combo = ttk.Combobox(
-            toolbar, values=CHAT_MODELS, state="readonly", width=28
+            toolbar, values=CHAT_MODELS, state="readonly", width=20
         )
         self.translate_combo.set(self.translate_model)
         self.translate_combo.pack(side=tk.LEFT, padx=(0, 14))
         self.translate_combo.bind("<<ComboboxSelected>>", self._on_translate_changed)
+
+        tk.Label(toolbar, text="Rewrite Model:").pack(side=tk.LEFT, padx=(0, 6))
+        self.rewrite_combo = ttk.Combobox(
+            toolbar, values=CHAT_MODELS, state="readonly", width=20
+        )
+        self.rewrite_combo.set(self.rewrite_model)
+        self.rewrite_combo.pack(side=tk.LEFT, padx=(0, 0))
+        self.rewrite_combo.bind("<<ComboboxSelected>>", self._on_rewrite_changed)
 
         ttk.Separator(self.root, orient="horizontal").pack(fill=tk.X, padx=8, pady=(0, 6))
 
@@ -1477,14 +1497,28 @@ class RAGAppGUI:
 
             tk.Label(translate_pane, text="translate Prompt Template:").grid(row=0, column=0, sticky="w", padx=4, pady=(4, 2))
             self.translate_prompt_text = scrolledtext.ScrolledText(translate_pane, font=("Consolas", 13), wrap="word")
-            self.translate_prompt_text.grid(row=1, column=0, sticky="nsew", padx=4, pady=(0, 4))
+            self.translate_prompt_text.grid(row=1, column=0, columnspan=2, sticky="nsew", padx=4, pady=(0, 4))
             translate_pane.grid_rowconfigure(1, weight=1)
             self.translate_prompt_text.insert("1.0", self.translate_prompt_var.get())
+
+            # --- Rewrite panel ---
+            rewrite_pane = tk.Frame(paned)
+            rewrite_pane.grid_columnconfigure(0, weight=1)
+
+            tk.Checkbutton(rewrite_pane, text="Enable Auto Rewrite", variable=self.enable_auto_rewrite_var)\
+                .grid(row=0, column=1, sticky="w", padx=6, pady=6)
+            
+            tk.Label(rewrite_pane, text="Rewrite Prompt Template:").grid(row=0, column=0, sticky="w", padx=4, pady=(4, 2))
+            self.rewrite_prompt_text = scrolledtext.ScrolledText(rewrite_pane, font=("Consolas", 13), wrap="word")
+            self.rewrite_prompt_text.grid(row=1, column=0, columnspan=2, sticky="nsew", padx=4, pady=(0, 4))
+            rewrite_pane.grid_rowconfigure(1, weight=1)
+            self.rewrite_prompt_text.insert("1.0", self.rewrite_prompt_var.get())
 
             # Add both panes (minsize keeps them usable)
             paned.add(rerank_pane, minsize=120)
             paned.add(answer_pane, minsize=120)
             paned.add(translate_pane, minsize=120)
+            paned.add(rewrite_pane, minsize=120)
 
             # prompts_container.update_idletasks()
             # h = prompts_container.winfo_height() or PROMPTS_HEIGHT
@@ -1566,6 +1600,16 @@ class RAGAppGUI:
                 state="readonly",
                 width=12
             ).grid(row=0, column=5)
+
+            # --- Rewrite Provider ---
+            tk.Label(providers_row, text="Rewrite").grid(row=0, column=6, sticky="w", padx=(0, 4))
+            ttk.Combobox(
+                providers_row,
+                values=ALL_PROVIDERS,
+                textvariable=self.rewrite_provider_var,
+                state="readonly",
+                width=12
+                ).grid(row=0, column=7)
 
             row += 1
 
@@ -1995,7 +2039,9 @@ class RAGAppGUI:
         if(self.main_provider_var.get() != OLLAMA_PROVIDER):
             env_path_var_text = f", env={self.env_path_var.get()}"
         elif (self.translate_provider_var.get() != OLLAMA_PROVIDER):
-            env_path_var_text = f", env={self.env_path_var.get()}"            
+            env_path_var_text = f", env={self.env_path_var.get()}"  
+        elif (self.rewrite_provider_var.get() != OLLAMA_PROVIDER):
+            env_path_var_text = f", env={self.env_path_var.get()}"
         elif (self.embedding_provider_var.get() != OLLAMA_PROVIDER):
                 env_path_var_text = f", env={self.env_path_var.get()}"
         self._append_log(
@@ -2292,6 +2338,7 @@ class RAGAppGUI:
             apply_state_obj("main_combo", is_combo=True)
             apply_state_obj("embedding_combo", is_combo=True)
             apply_state_obj("translate_combo", is_combo=True)
+            apply_state_obj("rewrite_combo", is_combo=True)
 
         self.root.after(0, apply_state)
 
@@ -2303,6 +2350,8 @@ class RAGAppGUI:
             self.answer_prompt_var.set(self.answer_prompt_text.get("1.0", tk.END).rstrip())
         if hasattr(self, "translate_prompt_text"):
             self.translate_prompt_var.set(self.translate_prompt_text.get("1.0", tk.END).rstrip())
+        if hasattr(self, "rewrite_prompt_text"):
+            self.rewrite_prompt_var.set(self.rewrite_prompt_text.get("1.0", tk.END).rstrip())
 
         return {
             "qdrant_url": self.qdrant_url.get(),
@@ -2329,15 +2378,19 @@ class RAGAppGUI:
             "rerank_prompt_template": self.rerank_prompt_var.get(),
             "answer_prompt_template": self.answer_prompt_var.get(),
             "translate_prompt_template": self.translate_prompt_var.get(),
+            "rewrite_prompt_template": self.rewrite_prompt_var.get(),
             "enable_auto_translate": bool(self.enable_auto_translate_var.get()),
+            "enable_auto_rewrite": bool(self.enable_auto_rewrite_var.get()),
 
             "embedding_model": self.embedding_model,
             "main_model": self.main_model,
             "translate_model": self.translate_model,
+            "rewrite_model": self.rewrite_model,
 
             "main_provider": self.main_provider_var.get(),
             "embedding_provider": self.embedding_provider_var.get(),
             "translate_provider": self.translate_provider_var.get(),
+            "rewrite_provider": self.rewrite_provider_var.get(),
 
             "env_path": self.env_path_var.get(),
 
@@ -2738,6 +2791,25 @@ class RAGAppGUI:
               
         self._run_settings_job_async(action_name="Apply (Translate model changed)")
 
+    def _on_rewrite_changed(self, _event):
+        self.rewrite_model = self.rewrite_combo.get()
+        self._append_log(f"[Models] rewrite model set to: {self.rewrite_model}")
+
+        self.rewrite_provider_var.set(OLLAMA_PROVIDER)
+        if(self.rewrite_model in CHAT_MODELS_GEMINI):
+            self.rewrite_provider_var.set(GEMINI_PROVIDER)
+        if(self.rewrite_model in CHAT_MODELS_OPENAI):
+            self.rewrite_provider_var.set(OPENAI_PROVIDER)
+        self._append_log_for_provider()
+
+        # try:
+        #     self._save_settings_file()
+        #     self._append_log("[Settings] _on_translate_changed  and saved.")
+        # except Exception:
+        #     pass  
+              
+        self._run_settings_job_async(action_name="Apply (Rewrite model changed)")
+
     # ---------- Worker thread wrappers ----------
     def _create_sample_csvs_threaded(self):
         threading.Thread(target=self._create_sample_csvs, daemon=True).start()
@@ -2937,8 +3009,11 @@ class RAGAppGUI:
             lines.append(answer)
             lines.append("")            
             lines.append(f"Collection: {collection}")
-            lines.append(f"Provider: main={self.main_provider_var.get()} | embedding={self.embedding_provider_var.get()} | translate={self.translate_provider_var.get()}")
-            lines.append(f"Models: main={self.main_model} | embedding={self.embedding_model} | translate={self.translate_model}")
+            lines.append(f"Provider: main={self.main_provider_var.get()} | embedding={self.embedding_provider_var.get()} | translate={self.translate_provider_var.get()} | rewrite={self.rewrite_provider_var.get()}")
+            lines.append(f"Models: main={self.main_model} | embedding={self.embedding_model} | translate={self.translate_model} | rewrite={self.rewrite_model}")
+            lines.append(f"structured_csv: enable_structured_csv_lookup={payload.get('enable_structured_csv_lookup', False)}, enable_exact_filter_first= {payload.get('enable_exact_filter_first', False)}")
+            lines.append(f"enable_auto_rewrite_query: {payload.get('enable_auto_rewrite', False)}")
+            lines.append(f"rewrite_query: {payload.get('rewrite_query', '')}")
             lines.append(f"Retrieve top_k={topk_retrieve} | Use top_k={topk_use} | Rerank={enable_rerank}")
             lines.append(f"Ids: App_id={self.app_id_var.get()} | Session_id={self.session_id_var.get()} | User_id={self.user_id_var.get()}")
             lines.append(f"Latency: {latency:.3f} seconds")
@@ -2946,7 +3021,7 @@ class RAGAppGUI:
             lines.append("Selected Context:")
             lines.append(context or "(empty)")
             lines.append("")
-            lines.append("history_block:")
+            lines.append("history_block: From Redis History Store : for rewrite prompt context")
             lines.append(f"(managed by API/Redis; turns used in prompt: {history_used})")
             if(payload.get("needs_history", False)):
                 lines.append(payload.get("history_block", ""))

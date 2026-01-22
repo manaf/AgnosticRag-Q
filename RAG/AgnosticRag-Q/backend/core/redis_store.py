@@ -114,8 +114,8 @@ class RedisStore:
     # --------------------
     # Logs
     # --------------------
-    async def add_log(self, line: str) -> None:
-        item = {"ts": utc_ts(), "line": line}
+    async def add_log(self, line: str, level: str = "INFO") -> None:
+        item = {"ts": utc_ts(), "level": level, "line": line}
         await self.client.lpush(self.key_logs(), json.dumps(item, ensure_ascii=False))
         await self.client.ltrim(self.key_logs(), 0, self.cfg.logs_max - 1)
 # get_logs_async - list_logs

@@ -32,13 +32,17 @@ class RAGEngineQdrant:
         embedding_client: EmbeddingProvider,
         chat_client: ChatProvider,
         translate_chat_client: ChatProvider,
+        rewrite_chat_client: ChatProvider,
         embedding_model_name: str,
         main_model_name: str,
         translate_model_name: str,
+        rewrite_model_name: str,
         rerank_prompt_template: str,
         answer_prompt_template: str,
         translate_prompt_template: str,
-        enable_auto_translate: bool
+        rewrite_prompt_template: str,
+        enable_auto_translate: bool,
+        enable_auto_rewrite: bool,
     ):
         self.qdrant_url = qdrant_url
         self.qdrant_api_key = qdrant_api_key or None
@@ -49,10 +53,12 @@ class RAGEngineQdrant:
         self.embedding_client = embedding_client
         self.chat_client = chat_client
         self.translate_chat_client = translate_chat_client
+        self.rewrite_chat_client = rewrite_chat_client
 
         self.embedding_model_name = embedding_model_name
         self.main_model_name = main_model_name
         self.translate_model_name = translate_model_name
+        self.rewrite_model_name = rewrite_model_name
 
         self.collection_name: Optional[str] = None
         self.vector_dim: Optional[int] = None
@@ -60,7 +66,9 @@ class RAGEngineQdrant:
         self.rerank_prompt_template = rerank_prompt_template
         self.answer_prompt_template = answer_prompt_template
         self.translate_prompt_template = translate_prompt_template
+        self.rewrite_prompt_template = rewrite_prompt_template
         self.enable_auto_translate = enable_auto_translate
+        self.enable_auto_rewrite = enable_auto_rewrite
         self.needs_history = "{history}" in self.answer_prompt_template
 
     # Normalize string values for payload fields : for csv columns
@@ -111,7 +119,10 @@ class RAGEngineQdrant:
 
     def _chat_translate(self, prompt: str) -> str:
         return self.translate_chat_client.chat(prompt)
-    
+
+    def _chat_rewrite(self, prompt: str) -> str:
+        return self.rewrite_chat_client.chat(prompt)
+
     def get_collection_name(self, dim) -> str:
         return f"{self.collection_prefix}__{self._slug(self.embedding_model_name)}__dim{dim}"
 
@@ -642,6 +653,30 @@ class RAGEngineQdrant:
             # if translation fails, do not break retrieval; return original
             return text        
 
+
+    def rewrite_query_for_retrieval(self, query: str, *, history_block: str = "") -> str:
+        """Rewrite the user's query into a standalone retrieval query (used for embedding/Qdrant).
+
+        The rewrite step should NOT answer the question; it should only rephrase it so retrieval works better.
+        """
+        q = (query or "").strip()
+        if not q:
+            return ""
+
+        if not self.enable_auto_rewrite or not history_block:
+            return q
+
+        try:
+            prompt = (self.rewrite_prompt_template or "").format(
+                query=q,
+                history=history_block or "",
+            )
+            out = (self._chat_rewrite(prompt) or "").strip()
+            # Fallback: if model returns empty, do not break retrieval
+            return out or q
+        except Exception:
+            return q
+
     def answer(self, query: str, top_k_retrieve: int, top_k_use: int, enable_rerank: bool, 
                history_block: str = "", enable_exact_filter_first: bool = False) -> Dict[str, Any]:
         query = (query or "").strip()
@@ -651,7 +686,12 @@ class RAGEngineQdrant:
         if self.enable_auto_translate:
             query = self.translate_to_english(query)
 
-        hits = self.search(query, top_k=int(top_k_retrieve), enable_exact_filter_first=enable_exact_filter_first)
+        # Optional rewrite step (used ONLY for retrieval)
+        rewrite_query = query
+        if self.enable_auto_rewrite:
+            rewrite_query = self.rewrite_query_for_retrieval(query, history_block=history_block)
+
+        hits = self.search(rewrite_query, top_k=int(top_k_retrieve), enable_exact_filter_first=enable_exact_filter_first)
         if not hits:
             return {"answer": "No retrieved data. Build the index first.", "context": "", "hits": [], "selected": [], "latency": 0.0}
 
@@ -676,4 +716,5 @@ class RAGEngineQdrant:
             "selected": selected,
             "latency": latency,
             "collection": self.collection_name,
-        }, query, answer_text
+            "rewrite_query": rewrite_query,
+        }, query, answer_text, rewrite_query

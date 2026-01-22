@@ -189,8 +189,7 @@ Context:
 Question: {query}
 
 Answer:
--------------------------------rewrite_prompt------------------------------******
-        rewrite_prompt.txt
+------------------rewrite_prompt.txt-------------rewrite_prompt------------------------------******       
 You are a query rewriting assistant for a retrieval-augmented generation (RAG) system.
 
 Your job is to rewrite the user's current message into a single, clear, standalone search query
@@ -211,6 +210,26 @@ Current user question:
 {query}
 
 Rewrite this into one concise standalone retrieval query.
+-------------------------------rewrite_prompt------------------------------******
+
+You are a query rewriting assistant for Retrieval-Augmented Generation (RAG).
+
+You will receive:
+- USER QUERY
+- CHAT HISTORY (last few turns)
+
+Your task:
+- Rewrite the user query into a single concise search query for vector retrieval
+- Use history ONLY to resolve references and add missing context
+- Do NOT answer the question
+- Return ONLY the rewritten query text
+
+CHAT HISTORY:
+{history}
+
+USER QUERY:
+{query}
+
 -------------------------------------------------------------******Final Prompt : rewrite dual search
 You are a knowledgeable and precise assistant.
 
