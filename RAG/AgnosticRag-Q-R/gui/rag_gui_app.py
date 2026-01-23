@@ -802,41 +802,88 @@ class RAGAppGUI:
             widget.tag_add("sel", "1.0", "end-1c")
             return "break"
 
+    # def _build_tab_query1(self):
+    #     frm = self.tab_query
+    #     frm.columnconfigure(0, weight=1)
+    #     frm.rowconfigure(2, weight=1)
+
+    #     btns = tk.Frame(frm)
+    #     btns.grid(row=0, column=0, sticky="ew", pady=(6, 10))
+    #     btns.columnconfigure((0, 1, 2, 3), weight=1)
+
+    #     tk.Button(btns, text="Create Sample CSVs", command=self._create_sample_csvs_threaded)\
+    #         .grid(row=0, column=0, padx=5, sticky="ew")
+    #     tk.Button(btns, text="Build / Upsert Index (Qdrant)", command=self._confirm_and_build_index)\
+    #         .grid(row=0, column=1, padx=5, sticky="ew")
+    #     tk.Button(btns, text="Ping Qdrant", command=self._ping_qdrant_threaded)\
+    #         .grid(row=0, column=2, padx=5, sticky="ew")
+    #     tk.Button(btns, text="Run Query", command=self._run_query_threaded)\
+    #         .grid(row=0, column=3, padx=5, sticky="ew")
+
+    #     tk.Label(frm, text="Enter your query (Ctrl+Enter to run):", font=("Arial", 12))\
+    #         .grid(row=1, column=0, sticky="w", padx=6)
+
+    #     self.query_text = tk.Text(frm, height=6, font=("Arial", 16))
+    #     self.query_text.grid(row=2, column=0, sticky="nsew", padx=6, pady=6)
+    #     self._enable_text_copy_paste(self.query_text)        
+    #     self.query_text.bind("<Control-Return>", lambda _e: self._run_query_threaded())
+
+    #     # # Enable standard clipboard shortcuts
+    #     # self.query_text.bind("<Control-c>", lambda e: self.query_text.event_generate("<<Copy>>"))
+    #     # self.query_text.bind("<Control-v>", lambda e: self.query_text.event_generate("<<Paste>>"))
+    #     # self.query_text.bind("<Control-x>", lambda e: self.query_text.event_generate("<<Cut>>"))
+
+    #     # # Also support Cmd on macOS (safe on Windows)
+    #     # self.query_text.bind("<Command-c>", lambda e: self.query_text.event_generate("<<Copy>>"))
+    #     # self.query_text.bind("<Command-v>", lambda e: self.query_text.event_generate("<<Paste>>"))
+    #     # self.query_text.bind("<Command-x>", lambda e: self.query_text.event_generate("<<Cut>>"))
+
+
     def _build_tab_query(self):
         frm = self.tab_query
         frm.columnconfigure(0, weight=1)
-        frm.rowconfigure(2, weight=1)
+
+        # Layout:
+        #   row 0 = buttons
+        #   row 1 = chat (grows)
+        #   row 2 = input label
+        #   row 3 = input box
+        frm.rowconfigure(1, weight=1)
 
         btns = tk.Frame(frm)
         btns.grid(row=0, column=0, sticky="ew", pady=(6, 10))
-        btns.columnconfigure((0, 1, 2, 3), weight=1)
+        btns.columnconfigure((0, 1, 2), weight=1)
 
-        tk.Button(btns, text="Create Sample CSVs", command=self._create_sample_csvs_threaded)\
-            .grid(row=0, column=0, padx=5, sticky="ew")
-        tk.Button(btns, text="Build / Upsert Index (Qdrant)", command=self._confirm_and_build_index)\
-            .grid(row=0, column=1, padx=5, sticky="ew")
-        tk.Button(btns, text="Ping Qdrant", command=self._ping_qdrant_threaded)\
-            .grid(row=0, column=2, padx=5, sticky="ew")
-        tk.Button(btns, text="Run Query", command=self._run_query_threaded)\
-            .grid(row=0, column=3, padx=5, sticky="ew")
+        # tk.Button(btns, text="Create Sample CSVs", command=self._create_sample_csvs_threaded) \
+        #                .grid(row=0, column=0, padx=5, sticky="ew")
+        tk.Button(btns, text="Build / Upsert Index (Qdrant)", command=self._confirm_and_build_index)  \
+                       .grid(row=0, column=0, padx=5, sticky="ew")
+        tk.Button(btns, text="Ping Qdrant", command=self._ping_qdrant_threaded)    \
+                        .grid(row=0, column=1, padx=5, sticky="ew")
+        tk.Button(btns, text="Run Query", command=self._run_query_threaded)    \
+                        .grid(row=0, column=2, padx=5, sticky="ew")
+        # tk.Button(btns, text="Clear Chat", command=self._clear_chat_threadsafe)            .grid(row=0, column=4, padx=5, sticky="ew")
 
-        tk.Label(frm, text="Enter your query (Ctrl+Enter to run):", font=("Arial", 12))\
-            .grid(row=1, column=0, sticky="w", padx=6)
+        # Chat view (Query + Answer like a chatbot)
+        self.chat_text = scrolledtext.ScrolledText(frm, font=("Arial", 13), wrap=tk.WORD)
+        self.chat_text.grid(row=1, column=0, sticky="nsew", padx=6, pady=(0, 8))
+        self._enable_text_copy_paste(self.chat_text)
 
-        self.query_text = tk.Text(frm, height=6, font=("Arial", 16))
-        self.query_text.grid(row=2, column=0, sticky="nsew", padx=6, pady=6)
-        self._enable_text_copy_paste(self.query_text)        
+        # Tags for nicer formatting
+        self.chat_text.tag_configure("user_hdr", font=("Arial", 12, "bold"))
+        self.chat_text.tag_configure("assistant_hdr", font=("Arial", 12, "bold"))
+        self.chat_text.tag_configure("user_msg", font=("Arial", 13))
+        self.chat_text.tag_configure("assistant_msg", font=("Arial", 13))
+
+        self.chat_text.configure(state="disabled")
+
+        tk.Label(frm, text="Enter your query (Ctrl+Enter to run):", font=("Arial", 12))            .grid(row=2, column=0, sticky="w", padx=6)
+
+        self.query_text = tk.Text(frm, height=4, font=("Arial", 16))
+        self.query_text.grid(row=3, column=0, sticky="ew", padx=6, pady=(0, 6))
+        self._enable_text_copy_paste(self.query_text)
         self.query_text.bind("<Control-Return>", lambda _e: self._run_query_threaded())
 
-        # # Enable standard clipboard shortcuts
-        # self.query_text.bind("<Control-c>", lambda e: self.query_text.event_generate("<<Copy>>"))
-        # self.query_text.bind("<Control-v>", lambda e: self.query_text.event_generate("<<Paste>>"))
-        # self.query_text.bind("<Control-x>", lambda e: self.query_text.event_generate("<<Cut>>"))
-
-        # # Also support Cmd on macOS (safe on Windows)
-        # self.query_text.bind("<Command-c>", lambda e: self.query_text.event_generate("<<Copy>>"))
-        # self.query_text.bind("<Command-v>", lambda e: self.query_text.event_generate("<<Paste>>"))
-        # self.query_text.bind("<Command-x>", lambda e: self.query_text.event_generate("<<Cut>>"))
 
     def _build_tab_results(self):
         frm = self.tab_results
@@ -2016,6 +2063,25 @@ class RAGAppGUI:
     def _ui_put(self, action: str, payload: Any = None):
         self.ui_queue.put((action, payload))
 
+    # def _pump_ui_queue1(self):
+    #     try:
+    #         while True:
+    #             action, payload = self.ui_queue.get_nowait()
+    #             if action == "title":
+    #                 self.root.title(str(payload))
+    #             elif action == "log":
+    #                 self._append_log(str(payload))
+    #             elif action == "results":
+    #                 self._set_results(str(payload))
+    #             elif action == "warn":
+    #                 messagebox.showwarning("Warning", str(payload))
+    #             elif action == "info":
+    #                 messagebox.showinfo("Info", str(payload))
+    #     except queue.Empty:
+    #         pass
+    #     self.root.after(50, self._pump_ui_queue)
+
+
     def _pump_ui_queue(self):
         try:
             while True:
@@ -2026,6 +2092,17 @@ class RAGAppGUI:
                     self._append_log(str(payload))
                 elif action == "results":
                     self._set_results(str(payload))
+                elif action == "chat_append":
+                    # payload: {"role": "user"|"assistant", "text": "..."}
+                    if isinstance(payload, dict):
+                        self._chat_append(str(payload.get("role", "")), str(payload.get("text", "")))
+                elif action == "chat_clear":
+                    self._chat_clear()
+                elif action == "query_clear":
+                    try:
+                        self.query_text.delete("1.0", tk.END)
+                    except Exception:
+                        pass
                 elif action == "warn":
                     messagebox.showwarning("Warning", str(payload))
                 elif action == "info":
@@ -2076,13 +2153,38 @@ class RAGAppGUI:
         # Safe from any thread (your UI queue pump will render it)
         self._ui_put("log", msg)
 
+    def _clear_chat_threadsafe(self) -> None:
+        # Safe from any thread
+        self._ui_put("chat_clear")
+
+    def _chat_clear(self) -> None:
+        if not getattr(self, "chat_text", None):
+            return
+        self.chat_text.configure(state="normal")
+        self.chat_text.delete("1.0", tk.END)
+        self.chat_text.configure(state="disabled")
+
+    def _chat_append(self, role: str, text: str) -> None:
+        if not getattr(self, "chat_text", None):
+            return
+        role_norm = (role or "").strip().lower()
+        hdr = "You" if role_norm in ("user", "human") else "Assistant"
+        hdr_tag = "user_hdr" if hdr == "You" else "assistant_hdr"
+        msg_tag = "user_msg" if hdr == "You" else "assistant_msg"
+
+        ts = time.strftime("%H:%M:%S")
+        self.chat_text.configure(state="normal")
+        self.chat_text.insert(tk.END, f"{hdr} [{ts}]:\n", hdr_tag)
+        self.chat_text.insert(tk.END, (text or "").rstrip() + "\n\n", msg_tag)
+        self.chat_text.see(tk.END)
+        self.chat_text.configure(state="disabled")
 
     def _set_results(self, text: str):
         ts = time.strftime("%Y-%m-%d %H:%M:%S")
         self.results_text.insert(tk.END, f"\n{'='*80}\n[{ts}] New Result\n{'='*80}\n")
         self.results_text.insert(tk.END, text + "\n")
         self.results_text.see(tk.END)
-        self.nb.select(self.tab_results)
+        # self.nb.select(self.tab_results) # Switch to results tab
 
     # ---------- Settings helper methods ----------
     def _load_settings_file(self) -> Dict[str, Any]:
@@ -2958,7 +3060,7 @@ class RAGAppGUI:
         finally:
             self._ui_put("title", APP_TITLE)
 
-    def _run_query(self):
+    def _run_query1(self):
         query = self.query_text.get("1.0", tk.END).strip()
         if not query:
             self._ui_put("warn", "Please enter a query.")
@@ -3038,6 +3140,102 @@ class RAGAppGUI:
                 f"[RAG] selected_indices={selected}",
                 f"[RAG] hits_count={len(hits)} latency={latency:.3f}s history_used={history_used}",
             ]))
+
+            self._ui_put("results", "\n".join(lines))
+
+        except Exception as e:
+            self._ui_put("log", f"[ERROR] run_query: {e}")
+            self._ui_put("warn", f"Query failed: {e}")
+        finally:
+            self._ui_put("title", APP_TITLE)
+
+
+    def _run_query(self):
+        query = self.query_text.get("1.0", tk.END).strip()
+        if not query:
+            self._ui_put("warn", "Please enter a query.")
+            return
+
+        self._ui_put("title", APP_TITLE + " : run_query ...")
+        try:
+            self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
+
+            topk_retrieve = int(self.topk_retrieve.get())
+            topk_use = int(self.topk_use.get())
+            enable_rerank = bool(self.enable_rerank.get())
+
+            # Chat-like view in Query tab
+            self._ui_put("chat_append", {"role": "user", "text": query})
+            self._ui_put("query_clear")
+
+            # original_query = query
+            payload = self.api.query(
+                query=query,
+                topk_retrieve=topk_retrieve,
+                topk_use=topk_use,
+                enable_rerank=enable_rerank,
+                app_id=self.app_id_var.get(),
+                session_id=self.session_id_var.get(),
+                user_id=self.user_id_var.get(),
+                history_turns=int(self.history_turns_var.get()),
+                history_max_turns=int(self.history_max_turns_var.get()),
+                history_ttl_seconds=int(self.history_ttl_seconds_var.get()),
+            )
+
+            result = payload.get("result", {}) or {}
+            hits = result.get("hits", []) or []
+            selected = result.get("selected", []) or []
+            context = result.get("context", "") or ""
+            answer = result.get("answer", "") or ""
+            latency = float(result.get("latency", 0.0) or 0.0)
+            collection = result.get("collection", "") or ""
+            history_used = int(payload.get("history_used", 0) or 0)
+            query_for_display = payload.get("query") or query
+
+            # Build a clean, production-style report   orginal_query if query != orginal_query else c
+            lines = []
+            # lines.append(f"Query: {query} {'' if query == orginal_query else f'/n(modified from original:/n {orginal_query})'}")
+            # lines.append(
+            #     f"Query: {query}" 
+            #     f"{'' if query == orginal_query else f'\n(modified from original:\n{orginal_query})'}"
+            # )
+            lines.append(str(query_for_display))
+            lines.append("")
+            lines.append("Answer:")
+            lines.append(answer)
+            lines.append("")            
+            lines.append(f"Collection: {collection}")
+            lines.append(f"Provider: main={self.main_provider_var.get()} | embedding={self.embedding_provider_var.get()} | translate={self.translate_provider_var.get()} | rewrite={self.rewrite_provider_var.get()}")
+            lines.append(f"Models: main={self.main_model} | embedding={self.embedding_model} | translate={self.translate_model} | rewrite={self.rewrite_model}")
+            lines.append(f"structured_csv: enable_structured_csv_lookup={payload.get('enable_structured_csv_lookup', False)}, enable_exact_filter_first= {payload.get('enable_exact_filter_first', False)}")
+            lines.append(f"enable_auto_rewrite_query: {payload.get('enable_auto_rewrite', False)}")
+            lines.append(f"rewrite_query: {payload.get('rewrite_query', '')}")
+            lines.append(f"Retrieve top_k={topk_retrieve} | Use top_k={topk_use} | Rerank={enable_rerank}")
+            lines.append(f"Ids: App_id={self.app_id_var.get()} | Session_id={self.session_id_var.get()} | User_id={self.user_id_var.get()}")
+            lines.append(f"Latency: {latency:.3f} seconds")
+            lines.append("")
+            lines.append("Selected Context:")
+            lines.append(context or "(empty)")
+            lines.append("")
+            lines.append("history_block: From Redis History Store : for rewrite prompt context")
+            lines.append(f"(managed by API/Redis; turns used in prompt: {history_used})")
+            if(payload.get("needs_history", False)):
+                lines.append(payload.get("history_block", ""))
+            else:
+                lines.append("(not_need_history)")
+            # lines.append("")            
+            # lines.append("Answer:")
+            # lines.append(answer)
+
+            # Show all hits in logs for debugging
+            self._ui_put("log", "\n---\n".join([
+                f"[Query] {query}",
+                f"[RAG] via API={self.api.base_url} collection={collection} retrieve={topk_retrieve} use={topk_use} rerank={enable_rerank}",
+                f"[RAG] selected_indices={selected}",
+                f"[RAG] hits_count={len(hits)} latency={latency:.3f}s history_used={history_used}",
+            ]))
+            # Also append answer to chat view
+            self._ui_put("chat_append", {"role": "assistant", "text": answer})
 
             self._ui_put("results", "\n".join(lines))
 
