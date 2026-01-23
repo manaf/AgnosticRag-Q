@@ -36,7 +36,7 @@
   "redis_prefix": "rag",
   "app_id": "rag_api",
   "session_id": "default",
-  "user_id": "local_userEyad1",
+  "user_id": "local_userEyad12",
   "history_turns": 5,
   "history_max_turns": 2000,
   "history_ttl_seconds": 604800
