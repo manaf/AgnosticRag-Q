@@ -839,7 +839,7 @@ class RAGAppGUI:
     #     # self.query_text.bind("<Command-x>", lambda e: self.query_text.event_generate("<<Cut>>"))
 
 
-    def _build_tab_query(self):
+    def _build_tab_query1(self):
         frm = self.tab_query
         frm.columnconfigure(0, weight=1)
 
@@ -884,6 +884,138 @@ class RAGAppGUI:
         self._enable_text_copy_paste(self.query_text)
         self.query_text.bind("<Control-Return>", lambda _e: self._run_query_threaded())
 
+
+    def _build_tab_query2(self):
+        frm = self.tab_query
+        frm.columnconfigure(0, weight=1)
+
+        # Layout:
+        #   row 0 = buttons
+        #   row 1 = chat (grows)
+        #   row 2 = input label
+        #   row 3 = input box
+        frm.rowconfigure(1, weight=1)
+
+        btns = tk.Frame(frm)
+        btns.grid(row=0, column=0, sticky="ew", pady=(6, 10))
+        btns.columnconfigure((0, 1, 2), weight=1)
+
+        # tk.Button(btns, text="Create Sample CSVs", command=self._create_sample_csvs_threaded) \
+        #                .grid(row=0, column=0, padx=5, sticky="ew")
+        tk.Button(btns, text="Build / Upsert Index (Qdrant)", command=self._confirm_and_build_index)  \
+                       .grid(row=0, column=0, padx=5, sticky="ew")
+        tk.Button(btns, text="Ping Qdrant", command=self._ping_qdrant_threaded)    \
+                        .grid(row=0, column=1, padx=5, sticky="ew")
+        tk.Button(btns, text="Run Query", command=self._run_query_threaded)    \
+                        .grid(row=0, column=2, padx=5, sticky="ew")
+        # tk.Button(btns, text="Clear Chat", command=self._clear_chat_threadsafe)            .grid(row=0, column=4, padx=5, sticky="ew")
+
+        # container in column=1
+        prompts_container = tk.Frame(frm, height=10)
+        prompts_container.grid(row=1, column=1, sticky="nsew", padx=6, pady=6)
+
+        # IMPORTANT: allow this row/column to expand
+        frm.grid_columnconfigure(1, weight=1)
+        frm.grid_rowconfigure(1, weight=1)
+        prompts_container.grid_rowconfigure(0, weight=1)
+        prompts_container.grid_columnconfigure(0, weight=1)
+
+        # PanedWindow (vertical splitter)
+        paned = tk.PanedWindow(prompts_container, orient=tk.VERTICAL, sashwidth=6, sashrelief="raised")
+        paned.grid(row=0, column=0, sticky="nsew")
+
+        # --- chat_text panel ---
+        chat_text_pane = tk.Frame(paned)
+        chat_text_pane.grid_columnconfigure(0, weight=1)
+                
+        # Chat view (Query + Answer like a chatbot)
+        self.chat_text = scrolledtext.ScrolledText(chat_text_pane, font=("Arial", 13), wrap=tk.WORD)
+        self.chat_text.grid(row=1, column=0, sticky="nsew", padx=6, pady=(0, 8))
+        self._enable_text_copy_paste(self.chat_text)
+
+        # Tags for nicer formatting
+        self.chat_text.tag_configure("user_hdr", font=("Arial", 12, "bold"))
+        self.chat_text.tag_configure("assistant_hdr", font=("Arial", 12, "bold"))
+        self.chat_text.tag_configure("user_msg", font=("Arial", 13))
+        self.chat_text.tag_configure("assistant_msg", font=("Arial", 13))
+
+        self.chat_text.configure(state="disabled")
+
+        # --- query_text panel ---
+        query_text_pane = tk.Frame(paned)
+        query_text_pane.grid_columnconfigure(0, weight=1)
+
+        tk.Label(query_text_pane, text="Enter your query (Ctrl+Enter to run):", font=("Arial", 12))            .grid(row=2, column=0, sticky="w", padx=6)
+
+        self.query_text = tk.Text(query_text_pane, height=4, font=("Arial", 16))
+        self.query_text.grid(row=3, column=0, sticky="ew", padx=6, pady=(0, 6))
+        self._enable_text_copy_paste(self.query_text)
+        self.query_text.bind("<Control-Return>", lambda _e: self._run_query_threaded())
+
+        # Add both panes (minsize keeps them usable)
+        paned.add(chat_text_pane, minsize=120)
+
+    def _build_tab_query(self):
+        frm = self.tab_query
+
+        # main grid
+        frm.columnconfigure(0, weight=1)
+        frm.rowconfigure(1, weight=1)  # area under buttons grows
+
+        # ---------------- Buttons row ----------------
+        btns = tk.Frame(frm)
+        btns.grid(row=0, column=0, sticky="ew", pady=(6, 10), padx=6)
+        btns.columnconfigure((0, 1, 2), weight=1)
+
+        tk.Button(btns, text="Build / Upsert Index (Qdrant)", command=self._confirm_and_build_index)\
+            .grid(row=0, column=0, padx=5, sticky="ew")
+        tk.Button(btns, text="Ping Qdrant", command=self._ping_qdrant_threaded)\
+            .grid(row=0, column=1, padx=5, sticky="ew")
+        tk.Button(btns, text="Run Query", command=self._run_query_threaded)\
+            .grid(row=0, column=2, padx=5, sticky="ew")
+
+        # ---------------- Main container (PanedWindow) ----------------
+        container = tk.Frame(frm)
+        container.grid(row=1, column=0, sticky="nsew", padx=6, pady=6)
+        container.rowconfigure(0, weight=1)
+        container.columnconfigure(0, weight=1)
+
+        paned = tk.PanedWindow(container, orient=tk.VERTICAL, sashwidth=6, sashrelief="raised")
+        paned.grid(row=0, column=0, sticky="nsew")
+
+        # ===================== Chat pane =====================
+        chat_text_pane = tk.Frame(paned)
+        chat_text_pane.rowconfigure(0, weight=1)
+        chat_text_pane.columnconfigure(0, weight=1)
+
+        self.chat_text = scrolledtext.ScrolledText(chat_text_pane, font=("Arial", 13), wrap=tk.WORD)
+        self.chat_text.grid(row=0, column=0, sticky="nsew", padx=6, pady=6)
+        self._enable_text_copy_paste(self.chat_text)
+
+        # Tags for nicer formatting
+        self.chat_text.tag_configure("user_hdr", font=("Arial", 12, "bold"))
+        self.chat_text.tag_configure("assistant_hdr", font=("Arial", 12, "bold"))
+        self.chat_text.tag_configure("user_msg", font=("Arial", 13))
+        self.chat_text.tag_configure("assistant_msg", font=("Arial", 13))
+        self.chat_text.configure(state="disabled")
+
+        # ===================== Query input pane =====================
+        query_text_pane = tk.Frame(paned)
+        query_text_pane.rowconfigure(1, weight=1)   # input grows
+        query_text_pane.columnconfigure(0, weight=1)
+
+        tk.Label(query_text_pane, text="Enter your query (Ctrl+Enter to run):", font=("Arial", 12))\
+            .grid(row=0, column=0, sticky="w", padx=6, pady=(6, 2))
+
+        # Scrollable + auto-size input (like Prompts in Settings)
+        self.query_text = scrolledtext.ScrolledText(query_text_pane, font=("Arial", 16), wrap=tk.WORD)
+        self.query_text.grid(row=1, column=0, sticky="nsew", padx=6, pady=(0, 6))
+        self._enable_text_copy_paste(self.query_text)
+        self.query_text.bind("<Control-Return>", lambda _e: self._run_query_threaded())
+
+        # Add both panes to the splitter
+        paned.add(chat_text_pane, minsize=150)
+        paned.add(query_text_pane, minsize=100)
 
     def _build_tab_results(self):
         frm = self.tab_results
