@@ -23,7 +23,7 @@ from default_config import (
     DEFAULT_COLLECTION_PREFIX,
     DEFAULT_DOCS_DIR,
     DEFAULT_ENABLE_AUTO_TRANSLATE,
-    DEFAULT_ENABLE_AUTO_REWRITE,
+    DEFAULT_ENABLE_REWRITE,
     DEFAULT_ENABLE_RERANK,
     DEFAULT_ENV_PATH,
     DEFAULT_HISTORY_MAX_TURNS,
@@ -358,7 +358,7 @@ class RAGAppGUI:
         self._set_or_create_var("translate_prompt_var", tk.StringVar, loaded.get("translate_prompt_template", DEFAULT_TRANSLATE_PROMPT_TEMPLATE))
         self._set_or_create_var("rewrite_prompt_var", tk.StringVar, loaded.get("rewrite_prompt_template", DEFAULT_REWRITE_PROMPT_TEMPLATE))
         self._set_or_create_var("enable_auto_translate_var", tk.BooleanVar, safe_bool(loaded.get("enable_auto_translate", DEFAULT_ENABLE_AUTO_TRANSLATE), DEFAULT_ENABLE_AUTO_TRANSLATE))
-        self._set_or_create_var("enable_auto_rewrite_var", tk.BooleanVar, safe_bool(loaded.get("enable_auto_rewrite", DEFAULT_ENABLE_AUTO_REWRITE), DEFAULT_ENABLE_AUTO_REWRITE))
+        self._set_or_create_var("enable_rewrite_var", tk.BooleanVar, safe_bool(loaded.get("enable_rewrite", DEFAULT_ENABLE_REWRITE), DEFAULT_ENABLE_REWRITE))
 
         # providers + env + base url
         self._set_or_create_var("main_provider_var", tk.StringVar, loaded.get("main_provider", DEFAULT_PROVIDER))
@@ -1684,7 +1684,7 @@ class RAGAppGUI:
             rewrite_pane = tk.Frame(paned)
             rewrite_pane.grid_columnconfigure(0, weight=1)
 
-            tk.Checkbutton(rewrite_pane, text="Enable Auto Rewrite", variable=self.enable_auto_rewrite_var)\
+            tk.Checkbutton(rewrite_pane, text="Enable Rewrite", variable=self.enable_rewrite_var)\
                 .grid(row=0, column=1, sticky="w", padx=6, pady=6)
             
             tk.Label(rewrite_pane, text="Rewrite Prompt Template:").grid(row=0, column=0, sticky="w", padx=4, pady=(4, 2))
@@ -2614,7 +2614,7 @@ class RAGAppGUI:
             "translate_prompt_template": self.translate_prompt_var.get(),
             "rewrite_prompt_template": self.rewrite_prompt_var.get(),
             "enable_auto_translate": bool(self.enable_auto_translate_var.get()),
-            "enable_auto_rewrite": bool(self.enable_auto_rewrite_var.get()),
+            "enable_rewrite": bool(self.enable_rewrite_var.get()),
 
             "embedding_model": self.embedding_model,
             "main_model": self.main_model,
@@ -3246,7 +3246,7 @@ class RAGAppGUI:
             lines.append(f"Provider: main={self.main_provider_var.get()} | embedding={self.embedding_provider_var.get()} | translate={self.translate_provider_var.get()} | rewrite={self.rewrite_provider_var.get()}")
             lines.append(f"Models: main={self.main_model} | embedding={self.embedding_model} | translate={self.translate_model} | rewrite={self.rewrite_model}")
             lines.append(f"structured_csv: enable_structured_csv_lookup={payload.get('enable_structured_csv_lookup', False)}, enable_exact_filter_first= {payload.get('enable_exact_filter_first', False)}")
-            lines.append(f"enable_auto_rewrite_query: {payload.get('enable_auto_rewrite', False)}")
+            lines.append(f"enable_rewrite_query: {payload.get('enable_rewrite', False)}")
             lines.append(f"rewrite_query: {payload.get('rewrite_query', '')}")
             lines.append(f"Retrieve top_k={topk_retrieve} | Use top_k={topk_use} | Rerank={enable_rerank}")
             lines.append(f"Ids: App_id={self.app_id_var.get()} | Session_id={self.session_id_var.get()} | User_id={self.user_id_var.get()}")
@@ -3340,7 +3340,7 @@ class RAGAppGUI:
             lines.append(f"Provider: main={self.main_provider_var.get()} | embedding={self.embedding_provider_var.get()} | translate={self.translate_provider_var.get()} | rewrite={self.rewrite_provider_var.get()}")
             lines.append(f"Models: main={self.main_model} | embedding={self.embedding_model} | translate={self.translate_model} | rewrite={self.rewrite_model}")
             lines.append(f"structured_csv: enable_structured_csv_lookup={payload.get('enable_structured_csv_lookup', False)}, enable_exact_filter_first= {payload.get('enable_exact_filter_first', False)}")
-            lines.append(f"enable_auto_rewrite_query: {payload.get('enable_auto_rewrite', False)}")
+            lines.append(f"enable_rewrite_query: {payload.get('enable_rewrite', False)}")
             lines.append(f"rewrite_query: {payload.get('rewrite_query', '')}")
             lines.append(f"Retrieve top_k={topk_retrieve} | Use top_k={topk_use} | Rerank={enable_rerank}")
             lines.append(f"Ids: App_id={self.app_id_var.get()} | Session_id={self.session_id_var.get()} | User_id={self.user_id_var.get()}")

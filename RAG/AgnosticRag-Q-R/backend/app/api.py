@@ -120,7 +120,7 @@ class SettingsIn(BaseModel):
     translate_prompt_template: Optional[str] = None
     rewrite_prompt_template: Optional[str] = None
     enable_auto_translate: Optional[bool] = None
-    enable_auto_rewrite: Optional[bool] = None
+    enable_rewrite: Optional[bool] = None
     main_provider: Optional[str] = None
     embedding_provider: Optional[str] = None
     translate_provider: Optional[str] = None
@@ -467,7 +467,7 @@ async def run_query(body: QueryIn, request: Request):
             "Ids": Ids,            
             "result": result,
             "enable_auto_translate": eng.enable_auto_translate,
-            "enable_auto_rewrite": eng.enable_auto_rewrite,
+            "enable_rewrite": eng.enable_rewrite,
             "rewrite_query": retrieval_query,
             "history_used": history_used,
             "history_block": history_block,

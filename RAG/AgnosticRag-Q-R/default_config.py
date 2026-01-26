@@ -187,7 +187,7 @@ DEFAULT_TRANSLATE_PROMPT_TEMPLATE = (
     """.strip()
 )
 
-DEFAULT_ENABLE_AUTO_REWRITE = False
+DEFAULT_ENABLE_REWRITE = False
 
 DEFAULT_REWRITE_PROMPT_TEMPLATE = (
          """
@@ -243,7 +243,7 @@ def default_settings() -> Dict[str, Any]:
         "translate_prompt_template": DEFAULT_TRANSLATE_PROMPT_TEMPLATE,
         "enable_auto_translate": DEFAULT_ENABLE_AUTO_TRANSLATE,
         "rewrite_prompt_template": DEFAULT_REWRITE_PROMPT_TEMPLATE,
-        "enable_auto_rewrite": DEFAULT_ENABLE_AUTO_REWRITE,        
+        "enable_rewrite": DEFAULT_ENABLE_REWRITE,        
         "embedding_model": EMBEDDING_MODEL,
         "main_model": DEFAULT_MODEL,
         "translate_model": DEFAULT_MODEL,

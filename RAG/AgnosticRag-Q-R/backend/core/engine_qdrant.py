@@ -42,7 +42,7 @@ class RAGEngineQdrant:
         translate_prompt_template: str,
         rewrite_prompt_template: str,
         enable_auto_translate: bool,
-        enable_auto_rewrite: bool,
+        enable_rewrite: bool,
     ):
         self.qdrant_url = qdrant_url
         self.qdrant_api_key = qdrant_api_key or None
@@ -68,7 +68,7 @@ class RAGEngineQdrant:
         self.translate_prompt_template = translate_prompt_template
         self.rewrite_prompt_template = rewrite_prompt_template
         self.enable_auto_translate = enable_auto_translate
-        self.enable_auto_rewrite = enable_auto_rewrite
+        self.enable_rewrite = enable_rewrite
         self.needs_history = "{history}" in self.answer_prompt_template
 
     # Normalize string values for payload fields : for csv columns
@@ -663,7 +663,7 @@ class RAGEngineQdrant:
         if not q:
             return ""
 
-        if not self.enable_auto_rewrite or not history_block:
+        if not self.enable_rewrite or not history_block:
             return q
 
         try:
@@ -688,7 +688,7 @@ class RAGEngineQdrant:
 
         # Optional rewrite step (used ONLY for retrieval)
         rewrite_query = query
-        if self.enable_auto_rewrite:
+        if self.enable_rewrite:
             rewrite_query = self.rewrite_query_for_retrieval(query, history_block=history_block)
 
         hits = self.search(rewrite_query, top_k=int(top_k_retrieve), enable_exact_filter_first=enable_exact_filter_first)
