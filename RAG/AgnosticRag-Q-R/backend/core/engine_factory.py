@@ -33,5 +33,5 @@ def make_engine(project_root: Path, s: Dict[str, Any]) -> RAGEngineQdrant:
         translate_prompt_template=s["translate_prompt_template"],
         rewrite_prompt_template=s["rewrite_prompt_template"],
         enable_auto_translate=s["enable_auto_translate"],
-        enable_auto_rewrite=s["enable_auto_rewrite"],
+        enable_rewrite=s["enable_rewrite"],
     )
