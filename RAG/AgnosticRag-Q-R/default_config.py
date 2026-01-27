@@ -75,6 +75,10 @@ ENABLE_EXACT_FILTER_FIRST = False # True to do exact filter search first (in sea
 DEFAULT_REDIS_URL = "redis://localhost:6379"
 DEFAULT_HISTORY_TURNS = 5
 
+## Number of recent turns to include for query-rewrite step.
+## Must always be <= history_turns.
+DEFAULT_HISTORY_REWRITE_TURNS = DEFAULT_HISTORY_TURNS - 3
+
 DEFAULT_APP_ID = "rag_api"
 DEFAULT_SESSION_ID = "default"
 DEFAULT_USER_ID = "local_user"
@@ -260,6 +264,7 @@ def default_settings() -> Dict[str, Any]:
         "session_id": DEFAULT_SESSION_ID,
         "user_id": DEFAULT_USER_ID,
         "history_turns": DEFAULT_HISTORY_TURNS,
+        "history_rewrite_turns": DEFAULT_HISTORY_REWRITE_TURNS,
         "history_max_turns": DEFAULT_HISTORY_MAX_TURNS,
         "history_ttl_seconds": DEFAULT_HISTORY_TTL_SECONDS,       
         # Providers (separate main/embedding)
