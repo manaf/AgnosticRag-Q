@@ -1,0 +1,274 @@
+{
+  "info": {
+    "_postman_id": "b955f1ae-aeba-4512-a3ab-65c213bea0a4",
+    "name": "AgnosticRag",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "30859484",
+    "_collection_link": "https://go.postman.co/collection/30859484-b955f1ae-aeba-4512-a3ab-65c213bea0a4?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "RagQdrantFastApi",
+      "item": [
+        {
+          "name": "GET /",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8000/",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /settings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8000/settings",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "settings"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /history",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8000/history",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "history"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /settings",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"qdrant_url\": \"http://localhost:6333\",\r\n    \"collection_prefix\": \"csv_rag\",\r\n    \"topk_retrieve\": 10,\r\n    \"topk_use\": 3,\r\n    \"enable_rerank\": false,\r\n    \"text_group_lines\": 1,\r\n    \"embedding_model\": \"all-minilm:latest\",\r\n    \"main_model\": \"gemini-2.0-flash\",\r\n    \"docs_dir\": \"D:\\\\LLM\\\\LLM_Tests\\\\LLMs_Tests\\\\RAG\\\\rag_data\\\\my_csvs\\\\docs\",\r\n    \"txt_chunk_chars\": 900,\r\n    \"txt_overlap\": 120,\r\n    \"batch_size\": 64,\r\n    \"rerank_prompt_template\": \"You are a retrieval re-ranker.\\nGiven a user question and a list of candidate contexts, select the most relevant items.\\nRules:\\n- Choose exactly {choose_k} distinct indices.\\n- Prefer contexts that directly contain facts needed to answer.\\n- Avoid redundant/duplicate contexts.\\n- Output ONLY valid JSON, no extra text.\\n\\nReturn JSON format:\\n{{\\n  \\\"selected_indices\\\": [0, 2, 5],\\n  \\\"reasons\\\": [\\\"short reason 1\\\", \\\"short reason 2\\\", \\\"short reason 3\\\"]\\n}}\\n\\nQuestion:\\n{query}\\n\\nCandidates:\\n{candidates}\\n\",\r\n  \"answer_prompt_template\": \"You are a hybrid RAG assistant.\\n\\nDecision rules:\\n1) If the Context contains information that directly answers the Question, answer using ONLY the Context.\\n2) If the Question is a general knowledge question and the Context is irrelevant or unrelated, ignore the Context and answer normally.\\n\\nContext:\\\\n{context}\\n\\nQuestion: {query}\\n\\nAnswer:\\\"\",\r\n    \"main_provider\": \"gemini\",\r\n    \"embedding_provider\": \"ollama\",\r\n    \"env_path\": \"D:\\\\LLM\\\\LLM_Tests\\\\keys.env\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8000/settings",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "settings"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /settings Copy",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"qdrant_url\": \"http://localhost:6333\",\r\n    \"collection_prefix\": \"csv_rag_claim300\",\r\n    \"topk_retrieve\": 5,\r\n    \"topk_use\": 5,\r\n    \"enable_rerank\": false,\r\n    \"text_group_lines\": 1,\r\n    \"embedding_model\": \"all-minilm:latest\",\r\n    \"main_model\": \"gemini-2.0-flash\",\r\n    \"docs_dir\": \"D:\\\\LLM\\\\LLM_Tests\\\\LLMs_Tests\\\\RAG\\\\rag_data\\\\my_csvs\\\\docs\",\r\n    \"txt_chunk_chars\": 900,\r\n    \"txt_overlap\": 120,\r\n    \"batch_size\": 64,\r\n    \"rerank_prompt_template\": \"You are a retrieval re-ranker.\\nGiven a user question and a list of candidate contexts, select the most relevant items.\\nRules:\\n- Choose exactly {choose_k} distinct indices.\\n- Prefer contexts that directly contain facts needed to answer.\\n- Avoid redundant/duplicate contexts.\\n- Output ONLY valid JSON, no extra text.\\n\\nReturn JSON format:\\n{{\\n  \\\"selected_indices\\\": [0, 2, 5],\\n  \\\"reasons\\\": [\\\"short reason 1\\\", \\\"short reason 2\\\", \\\"short reason 3\\\"]\\n}}\\n\\nQuestion:\\n{query}\\n\\nCandidates:\\n{candidates}\\n\",\r\n   \"answer_prompt_template\": \"You are an assistant that answers using BOTH the retrieved context and the recent conversation history.\\nIMPORTANT RULES:\\n- Prefer the Context for factual answers.\\n- Use History only to keep continuity (follow-ups, pronouns).\\n- If neither History nor Context contains the answer, reply exactly: \\\"\\\"I don't know based on the provided context.\\\"\\n\\\"\\n- Keep the answer clear and concise.\\n\\nHistory (last turns):\\n{history}\\n\\nContext:\\n{context}\\n\\nQuestion: {query}\\n\\nAnswer:\",\r\n    \"main_provider\": \"gemini\",\r\n    \"embedding_provider\": \"ollama\",\r\n    \"env_path\": \"D:\\\\LLM\\\\LLM_Tests\\\\keys.env\",\r\n  \"redis_url\": \"redis://localhost:6379\",\r\n  \"history_turns\": 5,\r\n  \"app_id\": \"rag_api\",\r\n  \"session_id\": \"default\",\r\n  \"user_id\": \"local_user3\",\r\n  \"history_max_turns\": 2000,\r\n  \"history_ttl_seconds\": 604800\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8000/settings",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "settings"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /settings/reset",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"qdrant_url\": \"http://localhost:6333\",\r\n    \"collection_prefix\": \"csv_rag\",\r\n    \"topk_retrieve\": 10,\r\n    \"topk_use\": 3,\r\n    \"enable_rerank\": false,\r\n    \"text_group_lines\": 1,\r\n    \"embedding_model\": \"all-minilm:latest\",\r\n    \"main_model\": \"gemini-2.5-flash\",\r\n    \"docs_dir\": \"D:\\\\LLM\\\\LLM_Tests\\\\LLMs_Tests\\\\RAG\\\\rag_data\\\\my_csvs\\\\docs\",\r\n    \"txt_chunk_chars\": 900,\r\n    \"txt_overlap\": 120,\r\n    \"batch_size\": 64,\r\n    \"rerank_prompt_template\": \"You are a retrieval re-ranker.\\nGiven a user question and a list of candidate contexts, select the most relevant items.\\nRules:\\n- Choose exactly {choose_k} distinct indices.\\n- Prefer contexts that directly contain facts needed to answer.\\n- Avoid redundant/duplicate contexts.\\n- Output ONLY valid JSON, no extra text.\\n\\nReturn JSON format:\\n{{\\n  \\\"selected_indices\\\": [0, 2, 5],\\n  \\\"reasons\\\": [\\\"short reason 1\\\", \\\"short reason 2\\\", \\\"short reason 3\\\"]\\n}}\\n\\nQuestion:\\n{query}\\n\\nCandidates:\\n{candidates}\\n\",\r\n  \"answer_prompt_template\": \"You are a hybrid RAG assistant.\\n\\nDecision rules:\\n1) If the Context contains information that directly answers the Question, answer using ONLY the Context.\\n2) If the Question is a general knowledge question and the Context is irrelevant or unrelated, ignore the Context and answer normally.\\n\\nContext:\\\\n{context}\\n\\nQuestion: {query}\\n\\nAnswer:\\\"\",\r\n    \"main_provider\": \"gemini\",\r\n    \"embedding_provider\": \"ollama\",\r\n    \"env_path\": \"D:\\\\LLM\\\\LLM_Tests\\\\keys.env\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8000/settings/reset",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "settings",
+                "reset"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /ping/qdrant",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8000/ping/qdrant",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "ping",
+                "qdrant"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /logs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8000/logs",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "logs"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /ping/qdrantWithInfo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8000/ping/qdrantWithInfo",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "ping",
+                "qdrantWithInfo"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /index/build",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8000/index/build",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "index",
+                "build"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /query",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"query\":\"who is here Father?\",\r\n     \"user_id\": \"local_user88777\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8000/query",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "query"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

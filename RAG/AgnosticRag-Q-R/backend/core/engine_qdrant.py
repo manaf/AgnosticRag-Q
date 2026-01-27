@@ -678,7 +678,7 @@ class RAGEngineQdrant:
             return q
 
     def answer(self, query: str, top_k_retrieve: int, top_k_use: int, enable_rerank: bool, 
-               history_block: str = "", enable_exact_filter_first: bool = False) -> Dict[str, Any]:
+               history_block: str = "", history_rewrite_block: str = "", enable_exact_filter_first: bool = False) -> Dict[str, Any]:
         query = (query or "").strip()
         if not query:
             return {"answer": "", "context": "", "hits": [], "selected": [], "latency": 0.0}
@@ -689,7 +689,8 @@ class RAGEngineQdrant:
         # Optional rewrite step (used ONLY for retrieval)
         rewrite_query = query
         if self.enable_rewrite:
-            rewrite_query = self.rewrite_query_for_retrieval(query, history_block=history_block)
+            # Use a possibly shorter history window for rewrite, while keeping full history for answer.
+            rewrite_query = self.rewrite_query_for_retrieval(query, history_block=(history_rewrite_block or history_block))
 
         hits = self.search(rewrite_query, top_k=int(top_k_retrieve), enable_exact_filter_first=enable_exact_filter_first)
         if not hits:

@@ -27,6 +27,7 @@ from default_config import (
     DEFAULT_ENABLE_RERANK,
     DEFAULT_ENV_PATH,
     DEFAULT_HISTORY_MAX_TURNS,
+    DEFAULT_HISTORY_REWRITE_TURNS,
     DEFAULT_HISTORY_TTL_SECONDS,
     DEFAULT_HISTORY_TURNS,
     DEFAULT_INCLUDE_MARKER,
@@ -403,6 +404,7 @@ class RAGAppGUI:
 
         # history
         self._set_or_create_var("history_turns_var", tk.IntVar, safe_int(loaded.get("history_turns", DEFAULT_HISTORY_TURNS), DEFAULT_HISTORY_TURNS))
+        self._set_or_create_var("history_rewrite_turns_var", tk.IntVar, safe_int(loaded.get("history_rewrite_turns", DEFAULT_HISTORY_REWRITE_TURNS), DEFAULT_HISTORY_REWRITE_TURNS))
         self._set_or_create_var("history_max_turns_var", tk.IntVar, safe_int(loaded.get("history_max_turns", DEFAULT_HISTORY_MAX_TURNS), DEFAULT_HISTORY_MAX_TURNS))
         self._set_or_create_var("history_ttl_seconds_var", tk.IntVar, safe_int(loaded.get("history_ttl_seconds", DEFAULT_HISTORY_TTL_SECONDS), DEFAULT_HISTORY_TTL_SECONDS))
 
@@ -1674,7 +1676,7 @@ class RAGAppGUI:
                 .grid(row=0, column=1, sticky="w", padx=6, pady=6)
             # row += 1
 
-            tk.Label(translate_pane, text="translate Prompt Template:").grid(row=0, column=0, sticky="w", padx=4, pady=(4, 2))
+            tk.Label(translate_pane, text="Translate Prompt Template:").grid(row=0, column=0, sticky="w", padx=4, pady=(4, 2))
             self.translate_prompt_text = scrolledtext.ScrolledText(translate_pane, font=("Consolas", 13), wrap="word")
             self.translate_prompt_text.grid(row=1, column=0, columnspan=2, sticky="nsew", padx=4, pady=(0, 4))
             translate_pane.grid_rowconfigure(1, weight=1)
@@ -1684,12 +1686,15 @@ class RAGAppGUI:
             rewrite_pane = tk.Frame(paned)
             rewrite_pane.grid_columnconfigure(0, weight=1)
 
+            ttk.Label(rewrite_pane, text="History Rewrite Turns").grid(row=0, column=1, sticky="w")
+            ttk.Entry(rewrite_pane, textvariable=self.history_rewrite_turns_var, width=6).grid(row=0, column=2, padx=(4, 12), sticky="w")
+
             tk.Checkbutton(rewrite_pane, text="Enable Rewrite", variable=self.enable_rewrite_var)\
-                .grid(row=0, column=1, sticky="w", padx=6, pady=6)
+                .grid(row=0, column=3, sticky="w", padx=6, pady=6)
             
             tk.Label(rewrite_pane, text="Rewrite Prompt Template:").grid(row=0, column=0, sticky="w", padx=4, pady=(4, 2))
             self.rewrite_prompt_text = scrolledtext.ScrolledText(rewrite_pane, font=("Consolas", 13), wrap="word")
-            self.rewrite_prompt_text.grid(row=1, column=0, columnspan=2, sticky="nsew", padx=4, pady=(0, 4))
+            self.rewrite_prompt_text.grid(row=1, column=0, columnspan=4, sticky="nsew", padx=4, pady=(0, 4))
             rewrite_pane.grid_rowconfigure(1, weight=1)
             self.rewrite_prompt_text.insert("1.0", self.rewrite_prompt_var.get())
 
@@ -2587,6 +2592,15 @@ class RAGAppGUI:
         if hasattr(self, "rewrite_prompt_text"):
             self.rewrite_prompt_var.set(self.rewrite_prompt_text.get("1.0", tk.END).rstrip())
 
+        ht = int(self.history_turns_var.get())
+        hrt = int(self.history_rewrite_turns_var.get()) if hasattr(self, "history_rewrite_turns_var") else ht
+        if hrt > ht:
+            hrt = ht
+            try:
+                self.history_rewrite_turns_var.set(hrt)
+            except Exception:
+                pass
+
         return {
             "qdrant_url": self.qdrant_url.get(),
             "collection_prefix": self.collection_prefix.get(),
@@ -2636,7 +2650,8 @@ class RAGAppGUI:
             "session_id": self.session_id_var.get(),
             "user_id": self.user_id_var.get(),
 
-            "history_turns": int(self.history_turns_var.get()),
+            "history_turns": ht,
+            "history_rewrite_turns": hrt,
             "history_max_turns": int(self.history_max_turns_var.get()),
             "history_ttl_seconds": int(self.history_ttl_seconds_var.get()),
         }
@@ -3322,6 +3337,7 @@ class RAGAppGUI:
             latency = float(result.get("latency", 0.0) or 0.0)
             collection = result.get("collection", "") or ""
             history_used = int(payload.get("history_used", 0) or 0)
+            history_rewrite_used = int(payload.get("history_rewrite_used", 0) or 0)
             query_for_display = payload.get("query") or query
 
             # Build a clean, production-style report   orginal_query if query != orginal_query else c
@@ -3339,9 +3355,9 @@ class RAGAppGUI:
             lines.append(f"Collection: {collection}")
             lines.append(f"Provider: main={self.main_provider_var.get()} | embedding={self.embedding_provider_var.get()} | translate={self.translate_provider_var.get()} | rewrite={self.rewrite_provider_var.get()}")
             lines.append(f"Models: main={self.main_model} | embedding={self.embedding_model} | translate={self.translate_model} | rewrite={self.rewrite_model}")
-            lines.append(f"structured_csv: enable_structured_csv_lookup={payload.get('enable_structured_csv_lookup', False)}, enable_exact_filter_first= {payload.get('enable_exact_filter_first', False)}")
-            lines.append(f"enable_rewrite_query: {payload.get('enable_rewrite', False)}")
-            lines.append(f"rewrite_query: {payload.get('rewrite_query', '')}")
+            lines.append(f"Structured_csv: enable_structured_csv_lookup={payload.get('enable_structured_csv_lookup', False)}, enable_exact_filter_first= {payload.get('enable_exact_filter_first', False)}")
+            lines.append(f"Enable_Rewrite_Query: {payload.get('enable_rewrite', False)}")
+            lines.append(f"Rewrite_Query: {payload.get('rewrite_query', '')}")
             lines.append(f"Retrieve top_k={topk_retrieve} | Use top_k={topk_use} | Rerank={enable_rerank}")
             lines.append(f"Ids: App_id={self.app_id_var.get()} | Session_id={self.session_id_var.get()} | User_id={self.user_id_var.get()}")
             lines.append(f"Latency: {latency:.3f} seconds")
@@ -3349,10 +3365,13 @@ class RAGAppGUI:
             lines.append("Selected Context:")
             lines.append(context or "(empty)")
             lines.append("")
-            lines.append("history_block: From Redis History Store : for rewrite prompt context")
-            lines.append(f"(managed by API/Redis; turns used in prompt: {history_used})")
+            lines.append("History_Block: From Redis History Store : for rewrite prompt context")
+            lines.append(f"(Managed by API/Redis; turns used in prompt: {history_used})")
             if(payload.get("needs_history", False)):
                 lines.append(payload.get("history_block", ""))
+                lines.append("")                
+                lines.append(f"(history_rewrite_block; turns used in prompt: {history_rewrite_used})")
+                lines.append(payload.get("history_rewrite_block", ""))
             else:
                 lines.append("(not_need_history)")
             # lines.append("")            

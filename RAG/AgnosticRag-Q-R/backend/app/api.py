@@ -133,6 +133,7 @@ class SettingsIn(BaseModel):
     user_id: Optional[str] = None
     session_id: Optional[str] = None
     history_turns: Optional[int] = None
+    history_rewrite_turns: Optional[int] = None
     history_max_turns: Optional[int] = None
     history_ttl_seconds: Optional[int] = None
     is_paragraph_enable: Optional[bool] = None
@@ -154,6 +155,7 @@ class QueryIn(BaseModel):
 
     # History controls (optional per-request overrides)
     history_turns: Optional[int] = Field(None, ge=0, le=50, description="How many recent turns to include in the prompt")
+    history_rewrite_turns: Optional[int] = Field(None, ge=0, le=50, description="How many recent turns to include ONLY for rewrite_query (must be <= history_turns)",    )
     history_max_turns: Optional[int] = Field(None, ge=0, le=50000, description="Max turns to keep in Redis per session")
     history_ttl_seconds: Optional[int] = Field(None, ge=0, le=31536000, description="History TTL in seconds")
 
@@ -418,12 +420,14 @@ async def run_query(body: QueryIn, request: Request):
         # redis_store = getattr(request.app.state, DEFAULT_REDIS_STORE, None)
         redis_store = get_redis(request)
 
-        app_id, session_id, user_id, history_turns, history_ttl, max_turns = _resolve_ids_and_history(
+        app_id, session_id, user_id, history_turns, history_rewrite_turns, history_ttl, max_turns = _resolve_ids_and_history(
             body=body, settings=s
         )
 
         history_block = ""
+        history_rewrite_block = ""
         history_used = 0
+        history_rewrite_used = 0
         if eng.needs_history and redis_store is not None and history_turns > 0:
             turns = await redis_store.get_last_turns(
                 app_id=app_id,
@@ -433,11 +437,35 @@ async def run_query(body: QueryIn, request: Request):
             )
             history_block = format_history_for_prompt(turns)
             history_used = len(turns)
+
+            # Use a shorter slice for rewrite, if configured
+            if history_rewrite_turns > 0:
+                rewrite_turns = turns[:history_rewrite_turns] #turns[-history_rewrite_turns:] #turns[-history_rewrite_turns:]
+                history_rewrite_block = format_history_for_prompt(rewrite_turns)
+                history_rewrite_used = len(rewrite_turns)
+                # print("------------------")
+                # print("turns:", turns)
+                # print("------------------")
+                # print("-rewrite_turns:", rewrite_turns)
+                # print("------------------")
+                # rewrite_turns2 = turns[history_rewrite_turns:]
+                # print("rewrite_turns2:", rewrite_turns2)
+                # print("------------------")
+# turns[:N]   → first N items
+# turns[-N:]  → last N items
+# turns[N:]   → everything except first N items
+# turns[:-N]  → everything except last N items
+# turns[2:5]  → items with index 2, 3, and 4
+
+
+
             await redis_store.add_log(f"[RAG] history_used={history_used}")
+            await redis_store.add_log(f"[RAG] history_rewrite_used={history_rewrite_used}")
 
         original_query = body.query
         result, body.query, answerStr, retrieval_query = eng.answer(
             history_block=history_block,
+            history_rewrite_block=history_rewrite_block,
             query=body.query,
             top_k_retrieve=topk_retrieve,
             top_k_use=topk_use,
@@ -470,7 +498,9 @@ async def run_query(body: QueryIn, request: Request):
             "enable_rewrite": eng.enable_rewrite,
             "rewrite_query": retrieval_query,
             "history_used": history_used,
+            "history_rewrite_used": history_rewrite_used,
             "history_block": history_block,
+            "history_rewrite_block": history_rewrite_block,
             "needs_history" : eng.needs_history,
             "text_paragraph": {"is_enable": is_paragraph_enable, "paragraph_end_str": paragraph_end_str, "include_marker": include_marker, "marker_contains":marker_contains},
             "enable_structured_csv_lookup": enable_structured_csv_lookup,
@@ -492,7 +522,7 @@ async def run_query(body: QueryIn, request: Request):
             except Exception as e:
                 await redis_store.add_log(f"[Redis] append_turn failed: {e}")
 
-        redis_store.add_result(payload)
+        await redis_store.add_result(payload)
         return payload
 
     except Exception as e:
@@ -614,6 +644,13 @@ def _resolve_ids_and_history(body: QueryIn, settings: Dict[str, Any]): # -> Dict
         history_turns = int(settings.get("history_turns", 5))
     history_turns = max(0, min(int(history_turns), 50))
 
+    # Rewrite history controls (must be <= history_turns)
+    history_rewrite_turns = body.history_rewrite_turns
+    if history_rewrite_turns is None:
+        # Default to using the same history size as the answer prompt.
+        history_rewrite_turns = int(settings.get("history_rewrite_turns", history_turns))
+    history_rewrite_turns = max(0, min(int(history_rewrite_turns), history_turns))
+
     history_max_turns = body.history_max_turns
     if history_max_turns is None:
         history_max_turns = int(settings.get("history_max_turns", 2000))
@@ -632,8 +669,16 @@ def _resolve_ids_and_history(body: QueryIn, settings: Dict[str, Any]): # -> Dict
     #     "history_max_turns": history_max_turns,
     #     "history_ttl_seconds": history_ttl_seconds,
     # }
-    return app_id, session_id, user_id, history_turns, history_ttl_seconds, history_max_turns
-
+    # return app_id, session_id, user_id, history_turns, history_ttl_seconds, history_max_turns
+    return (
+        app_id,
+        session_id,
+        user_id,
+        history_turns,
+        history_rewrite_turns,
+        history_ttl_seconds,
+        history_max_turns,
+    )
 
 
 

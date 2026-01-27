@@ -7,7 +7,7 @@ REM Base destination
 set DEST_BASE=D:\LLM\LLM_Tests\LLMs_Tests\.temp
 
 REM Get timestamp (YYYYMMDD_HHMMSS)
-for /f %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd_HHmmss"') do set TS=%%i
+for /f %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyy_MM_dd__HH_mm_ss"') do set TS=%%i
 
 REM Final destination folder
 set DEST=%DEST_BASE%\temp_%TS%\AgnosticRag-Q-R
