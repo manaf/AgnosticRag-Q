@@ -23,6 +23,22 @@ go inside the my-chat-ui folder, run the command 'docker-compose up' or 'docker 
 
 * Export : README.md to pdf
 -- Priview -> popup menu -> Export -> HTML -> HTML offline (Save to pdf)
+
+* Agent :
+-- select any collection of qdrant: based on query (Mediacl collection or learn collection)
+
+* ragflow : does sipport any vector storage (graph)
+            does support any LLM (LLM Multimodal - ollama - huggingface - cloud)  
+            AsilEyad : query
+            Any MCP Support (PostgreSQL or SalesForce)
+
+graph DB indexing
+data images indexing (Qdrant support images)
+data indexing : CSV / txt / PostgreSQL
+RagToSql give me a sql: PostgreSQL - MCP give me the answer of my question in BD
+qdrant MCP
+PostgreSQL MCP
+SalesForce MCP
 ----------------
 * Option 1 (Best choice): PostgreSQL as RAG memory
 Use PostgreSQL to store:
