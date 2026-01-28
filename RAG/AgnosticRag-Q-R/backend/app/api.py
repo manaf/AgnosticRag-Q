@@ -10,16 +10,17 @@ from pydantic import BaseModel, Field
 
 
 # from default_config import REDIS_REBUILD_KEYS
-# from requests import request
+# from requests import request 
 
 # from app.main import PROJECT_ROOT_API
 # from app.project_root import PROJECT_ROOT_API
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
-from backend.app.app_state import _get_engine, _get_state_settings, _rebuild_engine, get_redis, rebuild_and_bind_redis_store
+# sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+# from backend.app.app_state import _get_engine, _get_state_settings, _rebuild_engine, get_redis, rebuild_and_bind_redis_store
 # from backend.core.redis_store import RedisStore
 # from default_config import DEFAULT_REDIS_STORE
 
 from app.project_root import PROJECT_ROOT_API
+from app.app_state import _get_engine, _get_state_settings, _rebuild_engine, get_redis, rebuild_and_bind_redis_store
 from core.settings_store import load_settings, save_settings, reset_settings
 from core.engine_factory import make_engine
 # from core.memory_store import RedisStore, log, add_result, get_logs_async, clear_logs, get_results_async, clear_results_async

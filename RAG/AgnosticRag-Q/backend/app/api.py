@@ -190,7 +190,7 @@ def get_settings():
 
 @router.post("/settings")
 async def update_settings(body: SettingsIn, request: Request):
-    redis_store = get_redis(request)
+   # redis_store = get_redis(request)
     current = load_settings(PROJECT_ROOT_API)
     upd = {k: v for k, v in body.model_dump().items() if v is not None}
     merged = save_settings(PROJECT_ROOT_API, {**current, **upd})
@@ -198,7 +198,7 @@ async def update_settings(body: SettingsIn, request: Request):
     _rebuild_engine(request, merged)    
     if any(k in upd for k in REDIS_REBUILD_KEYS):
         await rebuild_and_bind_redis_store(request.app, merged)    
-    await redis_store.add_log("Settings saved.")
+   # await redis_store.add_log("Settings saved.")
     return merged
 
 
@@ -261,7 +261,7 @@ async def ping_qdrantWithInfo(request: Request):
         # cols = eng.client.get_collections()
         # log(f"Qdrant OK. collections={len(cols.collections)}")
         # return {"ok": True, "collections_count": len(cols.collections)} #
-        redis_store = get_redis(request)
+        # redis_store = get_redis(request)
         # eng = make_engine(PROJECT_ROOT_API, s)
         eng = _get_engine(request)
         cols = eng.client.get_collections()
@@ -287,7 +287,7 @@ async def ping_qdrantWithInfo(request: Request):
         )
         return {"ok": True, "collections_info" : msg}
     except Exception as e:
-        await redis_store.add_log(f"Qdrant ping failed: {e}", "ERROR")
+        # await redis_store.add_log(f"Qdrant ping failed: {e}", "ERROR")
         raise HTTPException(status_code=503, detail=f"Qdrant not reachable: {e}")
     
 @router.get("/ping/qdrant")

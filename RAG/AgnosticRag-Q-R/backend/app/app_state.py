@@ -2,10 +2,10 @@
 # Cached settings/engine helpers
 # ------------------------------
 from fastapi import Request
-from backend.app.project_root import PROJECT_ROOT_API
-from backend.core.engine_factory import make_engine
-from backend.core.redis_store import RedisStore, build_redis_store
-from backend.core.settings_store import load_settings
+from app.project_root import PROJECT_ROOT_API
+from core.engine_factory import make_engine
+from core.redis_store import RedisStore, build_redis_store
+from core.settings_store import load_settings
 from default_config import DEFAULT_REDIS_STORE, REDIS_ATTR_PREFIX
 
 

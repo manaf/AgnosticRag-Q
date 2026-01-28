@@ -31,6 +31,7 @@ CHAT_MODELS_OLLAMA = [
     "gemma3:270m",
     "gemma3:1b-it-qat",
     "qwen3:8b",
+    "gemma3:1b",
     # DEFAULT_MODEL_GEMINI, # Gemini 2.5 Flash need key, cloud access
     # DEFAULT_MODEL_OPENAI, # OpenAI gpt-4o-mini need key, cloud access
 ]
