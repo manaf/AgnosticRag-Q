@@ -72,7 +72,7 @@ ENABLE_STRUCTURED_CSV_LOOKUP = False  # True to store CSV fields in payload
 ENABLE_EXACT_FILTER_FIRST = False # True to do exact filter search first (in search query)
 # ENABLE_STRUCTURED_CSV_LOOKUP = ENABLE_PAYLOAD_FIELDS
 
-DEFAULT_REDIS_URL = "redis://localhost:6379"
+DEFAULT_REDIS_URL = "redis://localhost:6381" #6379
 DEFAULT_HISTORY_TURNS = 5
 
 ## Number of recent turns to include for query-rewrite step.
