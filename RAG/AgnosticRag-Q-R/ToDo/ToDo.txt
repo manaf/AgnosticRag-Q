@@ -726,7 +726,7 @@ docker rag
 ----------------
 docker run -d ^
   --name redis ^
-  -p 6379:6379 ^
+  -p 6381:6381 ^
   redis:7
 
 docker exec -it redis redis-cli ping

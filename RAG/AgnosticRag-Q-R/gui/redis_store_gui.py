@@ -33,7 +33,7 @@ def make_history_key(app_id: str, user_id: str, session_id: str) -> str:
 
 @dataclass
 class RedisStoreConfig:
-    redis_url: str = "redis://localhost:6379"
+    redis_url: str = "redis://localhost:6379" # 6381
     app_id: str = "rag_gui"
     user_id: str = "local_user"
     session_id: str = "default"
