@@ -1,5 +1,6 @@
 from __future__ import annotations
 import os
+from typing import Iterable
 import numpy as np
 from openai import OpenAI
 from .base import EmbeddingProvider, ChatProvider
@@ -32,3 +33,31 @@ class OpenAIChat(ChatProvider):
                 messages=[{"role": "user", "content": prompt}],
             )
             return r.choices[0].message.content or ""
+
+    # Streaming via OpenAI Responses API (fallback-safe)
+    def stream_chat(self, prompt: str) -> Iterable[str]:
+        try:
+            stream = self.client.responses.create(
+                model=self.model,
+                input=prompt,
+                stream=True,
+            )
+            for event in stream:
+                if getattr(event, "type", "").endswith(".delta"):
+                    delta = getattr(event, "delta", None)
+                    if delta:
+                        yield delta
+            return
+        except Exception:
+            pass
+
+        # Fallback: stream via Chat Completions
+        stream = self.client.chat.completions.create(
+            model=self.model,
+            messages=[{"role": "user", "content": prompt}],
+            stream=True,
+        )
+        for chunk in stream:
+            delta = chunk.choices[0].delta.content
+            if delta:
+                yield delta

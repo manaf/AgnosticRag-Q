@@ -841,121 +841,122 @@ class RAGAppGUI:
     #     # self.query_text.bind("<Command-x>", lambda e: self.query_text.event_generate("<<Cut>>"))
 
 
-    def _build_tab_query1(self):
-        frm = self.tab_query
-        frm.columnconfigure(0, weight=1)
+    # def _build_tab_query1(self):
+    #     frm = self.tab_query
+    #     frm.columnconfigure(0, weight=1)
 
-        # Layout:
-        #   row 0 = buttons
-        #   row 1 = chat (grows)
-        #   row 2 = input label
-        #   row 3 = input box
-        frm.rowconfigure(1, weight=1)
+    #     # Layout:
+    #     #   row 0 = buttons
+    #     #   row 1 = chat (grows)
+    #     #   row 2 = input label
+    #     #   row 3 = input box
+    #     frm.rowconfigure(1, weight=1)
 
-        btns = tk.Frame(frm)
-        btns.grid(row=0, column=0, sticky="ew", pady=(6, 10))
-        btns.columnconfigure((0, 1, 2), weight=1)
+    #     btns = tk.Frame(frm)
+    #     btns.grid(row=0, column=0, sticky="ew", pady=(6, 10))
+    #     btns.columnconfigure((0, 1, 2), weight=1)
 
-        # tk.Button(btns, text="Create Sample CSVs", command=self._create_sample_csvs_threaded) \
-        #                .grid(row=0, column=0, padx=5, sticky="ew")
-        tk.Button(btns, text="Build / Upsert Index (Qdrant)", command=self._confirm_and_build_index)  \
-                       .grid(row=0, column=0, padx=5, sticky="ew")
-        tk.Button(btns, text="Ping Qdrant", command=self._ping_qdrant_threaded)    \
-                        .grid(row=0, column=1, padx=5, sticky="ew")
-        tk.Button(btns, text="Run Query", command=self._run_query_threaded)    \
-                        .grid(row=0, column=2, padx=5, sticky="ew")
-        # tk.Button(btns, text="Clear Chat", command=self._clear_chat_threadsafe)            .grid(row=0, column=4, padx=5, sticky="ew")
+    #     # tk.Button(btns, text="Create Sample CSVs", command=self._create_sample_csvs_threaded) \
+    #     #                .grid(row=0, column=0, padx=5, sticky="ew")
+    #     tk.Button(btns, text="Build / Upsert Index (Qdrant)", command=self._confirm_and_build_index)  \
+    #                    .grid(row=0, column=0, padx=5, sticky="ew")
+    #     tk.Button(btns, text="Ping Qdrant", command=self._ping_qdrant_threaded)    \
+    #                     .grid(row=0, column=1, padx=5, sticky="ew")
+    #     tk.Button(btns, text="Run Query", command=self._run_query_threaded)    \
+    #                     .grid(row=0, column=2, padx=5, sticky="ew")
+    #     # tk.Button(btns, text="Clear Chat", command=self._clear_chat_threadsafe)            .grid(row=0, column=4, padx=5, sticky="ew")
 
-        # Chat view (Query + Answer like a chatbot)
-        self.chat_text = scrolledtext.ScrolledText(frm, font=("Arial", 13), wrap=tk.WORD)
-        self.chat_text.grid(row=1, column=0, sticky="nsew", padx=6, pady=(0, 8))
-        self._enable_text_copy_paste(self.chat_text)
+    #     # Chat view (Query + Answer like a chatbot)
+    #     self.chat_text = scrolledtext.ScrolledText(frm, font=("Arial", 13), wrap=tk.WORD)
+    #     self.chat_text.grid(row=1, column=0, sticky="nsew", padx=6, pady=(0, 8))
+    #     self._enable_text_copy_paste(self.chat_text)
 
-        # Tags for nicer formatting
-        self.chat_text.tag_configure("user_hdr", font=("Arial", 12, "bold"))
-        self.chat_text.tag_configure("assistant_hdr", font=("Arial", 12, "bold"))
-        self.chat_text.tag_configure("user_msg", font=("Arial", 13))
-        self.chat_text.tag_configure("assistant_msg", font=("Arial", 13))
+    #     # Tags for nicer formatting
+    #     self.chat_text.tag_configure("user_hdr", font=("Arial", 12, "bold"))
+    #     self.chat_text.tag_configure("assistant_hdr", font=("Arial", 12, "bold"))
+    #     self.chat_text.tag_configure("user_msg", font=("Arial", 13))
+    #     self.chat_text.tag_configure("assistant_msg", font=("Arial", 13))
 
-        self.chat_text.configure(state="disabled")
+    #     self.chat_text.configure(state="disabled")
 
-        tk.Label(frm, text="Enter your query (Ctrl+Enter to run):", font=("Arial", 12))            .grid(row=2, column=0, sticky="w", padx=6)
+    #     tk.Label(frm, text="Enter your query (Ctrl+Enter to run):", font=("Arial", 12))            .grid(row=2, column=0, sticky="w", padx=6)
 
-        self.query_text = tk.Text(frm, height=4, font=("Arial", 16))
-        self.query_text.grid(row=3, column=0, sticky="ew", padx=6, pady=(0, 6))
-        self._enable_text_copy_paste(self.query_text)
-        self.query_text.bind("<Control-Return>", lambda _e: self._run_query_threaded())
+    #     self.query_text = tk.Text(frm, height=4, font=("Arial", 16))
+    #     self.query_text.grid(row=3, column=0, sticky="ew", padx=6, pady=(0, 6))
+    #     self._enable_text_copy_paste(self.query_text)
+    #     self.query_text.bind("<Control-Return>", lambda _e: self._run_query_threaded())
 
 
-    def _build_tab_query2(self):
-        frm = self.tab_query
-        frm.columnconfigure(0, weight=1)
+    # def _build_tab_query2(self):
+    #     frm = self.tab_query
+    #     frm.columnconfigure(0, weight=1)
 
-        # Layout:
-        #   row 0 = buttons
-        #   row 1 = chat (grows)
-        #   row 2 = input label
-        #   row 3 = input box
-        frm.rowconfigure(1, weight=1)
+    #     # Layout:
+    #     #   row 0 = buttons
+    #     #   row 1 = chat (grows)
+    #     #   row 2 = input label
+    #     #   row 3 = input box
+    #     frm.rowconfigure(1, weight=1)
 
-        btns = tk.Frame(frm)
-        btns.grid(row=0, column=0, sticky="ew", pady=(6, 10))
-        btns.columnconfigure((0, 1, 2), weight=1)
+    #     btns = tk.Frame(frm)
+    #     btns.grid(row=0, column=0, sticky="ew", pady=(6, 10))
+    #     btns.columnconfigure((0, 1, 2), weight=1)
 
-        # tk.Button(btns, text="Create Sample CSVs", command=self._create_sample_csvs_threaded) \
-        #                .grid(row=0, column=0, padx=5, sticky="ew")
-        tk.Button(btns, text="Build / Upsert Index (Qdrant)", command=self._confirm_and_build_index)  \
-                       .grid(row=0, column=0, padx=5, sticky="ew")
-        tk.Button(btns, text="Ping Qdrant", command=self._ping_qdrant_threaded)    \
-                        .grid(row=0, column=1, padx=5, sticky="ew")
-        tk.Button(btns, text="Run Query", command=self._run_query_threaded)    \
-                        .grid(row=0, column=2, padx=5, sticky="ew")
-        # tk.Button(btns, text="Clear Chat", command=self._clear_chat_threadsafe)            .grid(row=0, column=4, padx=5, sticky="ew")
+    #     # tk.Button(btns, text="Create Sample CSVs", command=self._create_sample_csvs_threaded) \
+    #     #                .grid(row=0, column=0, padx=5, sticky="ew")
+    #     tk.Button(btns, text="Build / Upsert Index (Qdrant)", command=self._confirm_and_build_index)  \
+    #                    .grid(row=0, column=0, padx=5, sticky="ew")
+    #     tk.Button(btns, text="Ping Qdrant", command=self._ping_qdrant_threaded)    \
+    #                     .grid(row=0, column=1, padx=5, sticky="ew")
+    #     tk.Button(btns, text="Run Query", command=self._run_query_threaded)    \
+    #                     .grid(row=0, column=2, padx=5, sticky="ew")
+    #     # tk.Button(btns, text="Clear Chat", command=self._clear_chat_threadsafe)            .grid(row=0, column=4, padx=5, sticky="ew")
 
-        # container in column=1
-        prompts_container = tk.Frame(frm, height=10)
-        prompts_container.grid(row=1, column=1, sticky="nsew", padx=6, pady=6)
+    #     # container in column=1
+    #     prompts_container = tk.Frame(frm, height=10)
+    #     prompts_container.grid(row=1, column=1, sticky="nsew", padx=6, pady=6)
 
-        # IMPORTANT: allow this row/column to expand
-        frm.grid_columnconfigure(1, weight=1)
-        frm.grid_rowconfigure(1, weight=1)
-        prompts_container.grid_rowconfigure(0, weight=1)
-        prompts_container.grid_columnconfigure(0, weight=1)
+    #     # IMPORTANT: allow this row/column to expand
+    #     frm.grid_columnconfigure(1, weight=1)
+    #     frm.grid_rowconfigure(1, weight=1)
+    #     prompts_container.grid_rowconfigure(0, weight=1)
+    #     prompts_container.grid_columnconfigure(0, weight=1)
 
-        # PanedWindow (vertical splitter)
-        paned = tk.PanedWindow(prompts_container, orient=tk.VERTICAL, sashwidth=6, sashrelief="raised")
-        paned.grid(row=0, column=0, sticky="nsew")
+    #     # PanedWindow (vertical splitter)
+    #     paned = tk.PanedWindow(prompts_container, orient=tk.VERTICAL, sashwidth=6, sashrelief="raised")
+    #     paned.grid(row=0, column=0, sticky="nsew")
 
-        # --- chat_text panel ---
-        chat_text_pane = tk.Frame(paned)
-        chat_text_pane.grid_columnconfigure(0, weight=1)
+    #     # --- chat_text panel ---
+    #     chat_text_pane = tk.Frame(paned)
+    #     chat_text_pane.grid_columnconfigure(0, weight=1)
                 
-        # Chat view (Query + Answer like a chatbot)
-        self.chat_text = scrolledtext.ScrolledText(chat_text_pane, font=("Arial", 13), wrap=tk.WORD)
-        self.chat_text.grid(row=1, column=0, sticky="nsew", padx=6, pady=(0, 8))
-        self._enable_text_copy_paste(self.chat_text)
+    #     # Chat view (Query + Answer like a chatbot)
+    #     self.chat_text = scrolledtext.ScrolledText(chat_text_pane, font=("Arial", 13), wrap=tk.WORD)
+    #     self.chat_text.grid(row=1, column=0, sticky="nsew", padx=6, pady=(0, 8))
+    #     self._enable_text_copy_paste(self.chat_text)
 
-        # Tags for nicer formatting
-        self.chat_text.tag_configure("user_hdr", font=("Arial", 12, "bold"))
-        self.chat_text.tag_configure("assistant_hdr", font=("Arial", 12, "bold"))
-        self.chat_text.tag_configure("user_msg", font=("Arial", 13))
-        self.chat_text.tag_configure("assistant_msg", font=("Arial", 13))
+    #     # Tags for nicer formatting
+    #     self.chat_text.tag_configure("user_hdr", font=("Arial", 12, "bold"))
+    #     self.chat_text.tag_configure("assistant_hdr", font=("Arial", 12, "bold"))
+    #     self.chat_text.tag_configure("user_msg", font=("Arial", 13))
+    #     self.chat_text.tag_configure("assistant_msg", font=("Arial", 13))
 
-        self.chat_text.configure(state="disabled")
+    #     self.chat_text.configure(state="disabled")
 
-        # --- query_text panel ---
-        query_text_pane = tk.Frame(paned)
-        query_text_pane.grid_columnconfigure(0, weight=1)
+    #     # --- query_text panel ---
+    #     query_text_pane = tk.Frame(paned)
+    #     query_text_pane.grid_columnconfigure(0, weight=1)
 
-        tk.Label(query_text_pane, text="Enter your query (Ctrl+Enter to run):", font=("Arial", 12))            .grid(row=2, column=0, sticky="w", padx=6)
+    #     tk.Label(query_text_pane, text="Enter your query (Ctrl+Enter to run):", font=("Arial", 12))            .grid(row=2, column=0, sticky="w", padx=6)
 
-        self.query_text = tk.Text(query_text_pane, height=4, font=("Arial", 16))
-        self.query_text.grid(row=3, column=0, sticky="ew", padx=6, pady=(0, 6))
-        self._enable_text_copy_paste(self.query_text)
-        self.query_text.bind("<Control-Return>", lambda _e: self._run_query_threaded())
+    #     self.query_text = tk.Text(query_text_pane, height=4, font=("Arial", 16))
+    #     self.query_text.grid(row=3, column=0, sticky="ew", padx=6, pady=(0, 6))
+    #     self._enable_text_copy_paste(self.query_text)
+    #     self.query_text.bind("<Control-Return>", lambda _e: self._run_query_threaded())
 
-        # Add both panes (minsize keeps them usable)
-        paned.add(chat_text_pane, minsize=120)
+    #     # Add both panes (minsize keeps them usable)
+    #     paned.add(chat_text_pane, minsize=120)
+
 
     def _build_tab_query(self):
         frm = self.tab_query
@@ -967,7 +968,7 @@ class RAGAppGUI:
         # ---------------- Buttons row ----------------
         btns = tk.Frame(frm)
         btns.grid(row=0, column=0, sticky="ew", pady=(6, 10), padx=6)
-        btns.columnconfigure((0, 1, 2), weight=1)
+        btns.columnconfigure((0, 1, 2, 3), weight=1)
 
         tk.Button(btns, text="Build / Upsert Index (Qdrant)", command=self._confirm_and_build_index)\
             .grid(row=0, column=0, padx=5, sticky="ew")
@@ -975,6 +976,10 @@ class RAGAppGUI:
             .grid(row=0, column=1, padx=5, sticky="ew")
         tk.Button(btns, text="Run Query", command=self._run_query_threaded)\
             .grid(row=0, column=2, padx=5, sticky="ew")
+
+        # NEW button: uses /query_stream (does not change existing Run Query)
+        tk.Button(btns, text="Run Query (Stream)", command=self._run_query_stream_threaded)\
+            .grid(row=0, column=3, padx=5, sticky="ew")
 
         # ---------------- Main container (PanedWindow) ----------------
         container = tk.Frame(frm)
@@ -2244,6 +2249,15 @@ class RAGAppGUI:
                     messagebox.showwarning("Warning", str(payload))
                 elif action == "info":
                     messagebox.showinfo("Info", str(payload))
+                elif action == "chat_stream_begin":
+                    # self._append_log("[UI] chat_stream_begin received")
+                    self._chat_stream_begin()
+                elif action == "chat_stream_chunk":
+                    # self._append_log(f"[UI] chat_stream_chunk received: {len(str(payload))} chars")
+                    self._chat_stream_chunk(str(payload))
+                elif action == "chat_stream_end":
+                    # self._append_log("[UI] chat_stream_end received")
+                    self._chat_stream_end()                   
         except queue.Empty:
             pass
         self.root.after(50, self._pump_ui_queue)
@@ -2299,6 +2313,67 @@ class RAGAppGUI:
             return
         self.chat_text.configure(state="normal")
         self.chat_text.delete("1.0", tk.END)
+        self.chat_text.configure(state="disabled")
+
+    # def _chat_stream_begin(self) -> None:
+    #     if not getattr(self, "chat_text", None):
+    #         return
+    #     ts = time.strftime("%H:%M:%S")
+    #     self.chat_text.configure(state="normal")
+    #     self.chat_text.insert(tk.END, f"Assistant [{ts}]:\n", "assistant_hdr")
+    #     self.chat_text.configure(state="disabled")
+
+    # def _chat_stream_chunk(self, chunk: str) -> None:
+    #     if not getattr(self, "chat_text", None):
+    #         return
+    #     self.chat_text.configure(state="normal")
+    #     self.chat_text.insert(tk.END, chunk, "assistant_msg")
+    #     self.chat_text.see(tk.END)
+    #     self.chat_text.configure(state="disabled")
+
+    # def _chat_stream_end(self) -> None:
+    #     if not getattr(self, "chat_text", None):
+    #         return
+    #     self.chat_text.configure(state="normal")
+    #     self.chat_text.insert(tk.END, "\n\n", "assistant_msg")
+    #     self.chat_text.see(tk.END)
+    #     self.chat_text.configure(state="disabled")
+
+    def _chat_stream_begin(self) -> None:
+        # self._ui_put("log", "[UI] chat_stream_begin called")  # proof
+        if not getattr(self, "chat_text", None):
+            return
+        ts = time.strftime("%H:%M:%S")
+        self.chat_text.configure(state="normal")
+        self.chat_text.insert(tk.END, f"Assistant [{ts}]:\n", "assistant_hdr")
+        self.chat_text.configure(state="disabled")
+
+
+    # def _chat_stream_chunk(self, chunk: str) -> None:
+    #     self._ui_put("log", f"[UI] chat_stream_chunk: {len(chunk)} chars")  # proof
+    #     if not getattr(self, "chat_text", None):
+    #         return
+    #     self.chat_text.configure(state="normal")
+    #     self.chat_text.insert(tk.END, chunk, "assistant_msg")
+    #     self.chat_text.see(tk.END)
+    #     self.chat_text.configure(state="disabled")
+
+    def _chat_stream_chunk(self, chunk: str) -> None:
+        if not getattr(self, "chat_text", None):
+            return
+        self.chat_text.configure(state="normal")
+        self.chat_text.insert(tk.END, chunk, "assistant_msg")
+        self.chat_text.see(tk.END)
+        self.chat_text.configure(state="disabled")
+        self.root.update_idletasks()  # forces refresh during streaming
+
+    def _chat_stream_end(self) -> None:
+        # self._ui_put("log", "[UI] chat_stream_end called")  # proof
+        if not getattr(self, "chat_text", None):
+            return
+        self.chat_text.configure(state="normal")
+        self.chat_text.insert(tk.END, "\n\n", "assistant_msg")
+        self.chat_text.see(tk.END)
         self.chat_text.configure(state="disabled")
 
     def _chat_append(self, role: str, text: str) -> None:
@@ -3093,6 +3168,9 @@ class RAGAppGUI:
     def _run_query_threaded(self):
         threading.Thread(target=self._run_query, daemon=True).start()
 
+    def _run_query_stream_threaded(self):
+        threading.Thread(target=self._run_query_stream, daemon=True).start()
+
     # ---------- Workers ----------
     def _create_sample_csvs(self):
         self._ui_put("title", APP_TITLE + " : create_sample_csvs ...")
@@ -3207,188 +3285,568 @@ class RAGAppGUI:
         finally:
             self._ui_put("title", APP_TITLE)
 
-    def _run_query1(self):
+    # def _run_query1(self):
+    #     query = self.query_text.get("1.0", tk.END).strip()
+    #     if not query:
+    #         self._ui_put("warn", "Please enter a query.")
+    #         return
+
+    #     self._ui_put("title", APP_TITLE + " : run_query ...")
+    #     try:
+    #         self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
+
+    #         topk_retrieve = int(self.topk_retrieve.get())
+    #         topk_use = int(self.topk_use.get())
+    #         enable_rerank = bool(self.enable_rerank.get())
+
+    #         # original_query = query
+    #         payload = self.api.query(
+    #             query=query,
+    #             topk_retrieve=topk_retrieve,
+    #             topk_use=topk_use,
+    #             enable_rerank=enable_rerank,
+    #             app_id=self.app_id_var.get(),
+    #             session_id=self.session_id_var.get(),
+    #             user_id=self.user_id_var.get(),
+    #             history_turns=int(self.history_turns_var.get()),
+    #             history_max_turns=int(self.history_max_turns_var.get()),
+    #             history_ttl_seconds=int(self.history_ttl_seconds_var.get()),
+    #         )
+
+    #         result = payload.get("result", {}) or {}
+    #         hits = result.get("hits", []) or []
+    #         selected = result.get("selected", []) or []
+    #         context = result.get("context", "") or ""
+    #         answer = result.get("answer", "") or ""
+    #         latency = float(result.get("latency", 0.0) or 0.0)
+    #         collection = result.get("collection", "") or ""
+    #         history_used = int(payload.get("history_used", 0) or 0)
+    #         query_for_display = payload.get("query") or query
+
+    #         # Build a clean, production-style report   orginal_query if query != orginal_query else c
+    #         lines = []
+    #         # lines.append(f"Query: {query} {'' if query == orginal_query else f'/n(modified from original:/n {orginal_query})'}")
+    #         # lines.append(
+    #         #     f"Query: {query}" 
+    #         #     f"{'' if query == orginal_query else f'\n(modified from original:\n{orginal_query})'}"
+    #         # )
+    #         lines.append(str(query_for_display))
+    #         lines.append("")
+    #         lines.append("Answer:")
+    #         lines.append(answer)
+    #         lines.append("")            
+    #         lines.append(f"Collection: {collection}")
+    #         lines.append(f"Provider: main={self.main_provider_var.get()} | embedding={self.embedding_provider_var.get()} | translate={self.translate_provider_var.get()} | rewrite={self.rewrite_provider_var.get()}")
+    #         lines.append(f"Models: main={self.main_model} | embedding={self.embedding_model} | translate={self.translate_model} | rewrite={self.rewrite_model}")
+    #         lines.append(f"structured_csv: enable_structured_csv_lookup={payload.get('enable_structured_csv_lookup', False)}, enable_exact_filter_first= {payload.get('enable_exact_filter_first', False)}")
+    #         lines.append(f"enable_rewrite_query: {payload.get('enable_rewrite', False)}")
+    #         lines.append(f"rewrite_query: {payload.get('rewrite_query', '')}")
+    #         lines.append(f"Retrieve top_k={topk_retrieve} | Use top_k={topk_use} | Rerank={enable_rerank}")
+    #         lines.append(f"Ids: App_id={self.app_id_var.get()} | Session_id={self.session_id_var.get()} | User_id={self.user_id_var.get()}")
+    #         lines.append(f"Latency: {latency:.3f} seconds")
+    #         lines.append("")
+    #         lines.append("Selected Context:")
+    #         lines.append(context or "(empty)")
+    #         lines.append("")
+    #         lines.append("history_block: From Redis History Store : for rewrite prompt context")
+    #         lines.append(f"(managed by API/Redis; turns used in prompt: {history_used})")
+    #         if(payload.get("needs_history", False)):
+    #             lines.append(payload.get("history_block", ""))
+    #         else:
+    #             lines.append("(not_need_history)")
+    #         # lines.append("")            
+    #         # lines.append("Answer:")
+    #         # lines.append(answer)
+
+    #         # Show all hits in logs for debugging
+    #         self._ui_put("log", "\n---\n".join([
+    #             f"[Query] {query}",
+    #             f"[RAG] via API={self.api.base_url} collection={collection} retrieve={topk_retrieve} use={topk_use} rerank={enable_rerank}",
+    #             f"[RAG] selected_indices={selected}",
+    #             f"[RAG] hits_count={len(hits)} latency={latency:.3f}s history_used={history_used}",
+    #         ]))
+
+    #         self._ui_put("results", "\n".join(lines))
+
+    #     except Exception as e:
+    #         self._ui_put("log", f"[ERROR] run_query: {e}")
+    #         self._ui_put("warn", f"Query failed: {e}")
+    #     finally:
+    #         self._ui_put("title", APP_TITLE)
+
+    # def _run_query_stream(self):
+    #     query = self.query_text.get("1.0", tk.END).strip()
+    #     if not query:
+    #         self._ui_put("warn", "Please enter a query.")
+    #         return
+
+    #     self._ui_put("title", APP_TITLE + " : run_query_stream ...")
+    #     try:
+    #         self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
+
+    #         topk_retrieve = int(self.topk_retrieve.get())
+    #         topk_use = int(self.topk_use.get())
+    #         enable_rerank = bool(self.enable_rerank.get())
+
+    #         # show user message same as normal query
+    #         self._ui_put("chat_append", {"role": "user", "text": query})
+    #         self._ui_put("query_clear")
+
+    #         # streaming begins
+    #         started = False
+    #         answer_parts = []
+    #         final_payload = None
+
+    #         for ev, data in self.api.query_stream(
+    #             query=query,
+    #             topk_retrieve=topk_retrieve,
+    #             topk_use=topk_use,
+    #             enable_rerank=enable_rerank,
+    #             app_id=self.app_id_var.get(),
+    #             session_id=self.session_id_var.get(),
+    #             user_id=self.user_id_var.get(),
+    #             history_turns=int(self.history_turns_var.get()),
+    #             history_max_turns=int(self.history_max_turns_var.get()),
+    #             history_ttl_seconds=int(self.history_ttl_seconds_var.get()),
+    #         ):
+    #             self._ui_put("log", f"[Stream] event={ev}")  # proof
+    #             if ev == "token":
+    #                 if not started:
+    #                     started = True
+    #                     self._ui_put("chat_stream_begin", None)
+    #                 t = data.get("t", "") if isinstance(data, dict) else str(data)
+    #                 if t:
+    #                     answer_parts.append(t)
+    #                     self._ui_put("chat_stream_chunk", t)
+
+    #                     # # break into smaller UI chunks for smoother typing feel
+    #                     # step = 2  # try 1..5 chars; 2 is a good start
+    #                     # for i in range(0, len(t), step):
+    #                     #     self._ui_put("chat_stream_chunk", t[i:i+step])
+    #                     #     time.sleep(0.01)  # tiny delay so user sees streaming                        
+
+    #                     # step = 20  # 10..30 is safe
+    #                     # for i in range(0, len(t), step):
+    #                     #     self._ui_put("chat_stream_chunk", t[i:i+step])
+
+    #             elif ev == "done":
+    #                 final_payload = data
+    #                 break
+
+    #         if started:
+    #             self._ui_put("chat_stream_end", None)
+
+    #         # Build results/logs similar to _run_query()
+    #         if final_payload is None:
+    #             answerStr = "".join(answer_parts)
+    #             self._ui_put("log", "[Stream] done event not received (connection closed early).")
+    #             self._ui_put("chat_append", {"role": "assistant", "text": answerStr})
+    #             return
+
+    #         result = final_payload.get("result", {}) or {}
+    #         hits = result.get("hits", []) or []
+    #         selected = result.get("selected", []) or []
+    #         context = result.get("context", "") or ""
+    #         answer = result.get("answer", "") or "".join(answer_parts)
+    #         latency = float(result.get("latency", 0.0) or 0.0)
+    #         collection = result.get("collection", "") or ""
+    #         history_used = int(final_payload.get("history_used", 0) or 0)
+    #         history_rewrite_used = int(final_payload.get("history_rewrite_used", 0) or 0)
+    #         query_for_display = final_payload.get("query") or query
+
+    #         lines = []
+    #         lines.append(str(query_for_display))
+    #         lines.append("")
+    #         lines.append("Answer:")
+    #         lines.append(answer)
+    #         lines.append("")
+    #         lines.append(f"Collection: {collection}")
+    #         lines.append(f"Provider: main={self.main_provider_var.get()} | embedding={self.embedding_provider_var.get()} | translate={self.translate_provider_var.get()} | rewrite={self.rewrite_provider_var.get()}")
+    #         lines.append(f"Models: main={self.main_model} | embedding={self.embedding_model} | translate={self.translate_model} | rewrite={self.rewrite_model}")
+    #         lines.append(f"Structured_csv: enable_structured_csv_lookup={final_payload.get('enable_structured_csv_lookup', False)}, enable_exact_filter_first= {final_payload.get('enable_exact_filter_first', False)}")
+    #         lines.append(f"Enable_Rewrite_Query: {final_payload.get('enable_rewrite', False)}")
+    #         lines.append(f"Rewrite_Query: {final_payload.get('rewrite_query', '')}")
+    #         lines.append(f"Retrieve top_k={topk_retrieve} | Use top_k={topk_use} | Rerank={enable_rerank}")
+    #         lines.append(f"Ids: App_id={self.app_id_var.get()} | Session_id={self.session_id_var.get()} | User_id={self.user_id_var.get()}")
+    #         lines.append(f"Latency: {latency:.3f} seconds")
+    #         lines.append("")
+    #         lines.append("Selected Context:")
+    #         lines.append(context or "(empty)")
+    #         lines.append("")
+    #         lines.append("History_Block: From Redis History Store : for rewrite prompt context")
+    #         lines.append(f"(Managed by API/Redis; turns used in prompt: {history_used})")
+    #         if final_payload.get("needs_history", False):
+    #             lines.append(final_payload.get("history_block", ""))
+    #             lines.append("")
+    #             lines.append(f"(history_rewrite_block; turns used in prompt: {history_rewrite_used})")
+    #             lines.append(final_payload.get("history_rewrite_block", ""))
+    #         else:
+    #             lines.append("(not_need_history)")
+
+    #         self._ui_put("log", "\n---\n".join([
+    #             f"[Query(Stream)] {query}",
+    #             f"[RAG] via API={self.api.base_url} collection={collection} retrieve={topk_retrieve} use={topk_use} rerank={enable_rerank}",
+    #             f"[RAG] selected_indices={selected}",
+    #             f"[RAG] hits_count={len(hits)} latency={latency:.3f}s history_used={history_used}",
+    #         ]))
+
+    #         self._ui_put("results", "\n".join(lines))
+
+    #     except Exception as e:
+    #         self._ui_put("log", f"[ERROR] run_query_stream: {e}")
+    #         self._ui_put("warn", f"Streaming query failed: {e}")
+    #     finally:
+    #         self._ui_put("title", APP_TITLE)
+
+    # def _run_query(self):
+    #     query = self.query_text.get("1.0", tk.END).strip()
+    #     if not query:
+    #         self._ui_put("warn", "Please enter a query.")
+    #         return
+
+    #     self._ui_put("title", APP_TITLE + " : run_query ...")
+    #     try:
+    #         self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
+
+    #         topk_retrieve = int(self.topk_retrieve.get())
+    #         topk_use = int(self.topk_use.get())
+    #         enable_rerank = bool(self.enable_rerank.get())
+
+    #         # Chat-like view in Query tab
+    #         self._ui_put("chat_append", {"role": "user", "text": query})
+    #         self._ui_put("query_clear")
+
+    #         # original_query = query
+    #         payload = self.api.query(
+    #             query=query,
+    #             topk_retrieve=topk_retrieve,
+    #             topk_use=topk_use,
+    #             enable_rerank=enable_rerank,
+    #             app_id=self.app_id_var.get(),
+    #             session_id=self.session_id_var.get(),
+    #             user_id=self.user_id_var.get(),
+    #             history_turns=int(self.history_turns_var.get()),
+    #             history_max_turns=int(self.history_max_turns_var.get()),
+    #             history_ttl_seconds=int(self.history_ttl_seconds_var.get()),
+    #         )
+
+    #         result = payload.get("result", {}) or {}
+    #         hits = result.get("hits", []) or []
+    #         selected = result.get("selected", []) or []
+    #         context = result.get("context", "") or ""
+    #         answer = result.get("answer", "") or ""
+    #         latency = float(result.get("latency", 0.0) or 0.0)
+    #         collection = result.get("collection", "") or ""
+    #         history_used = int(payload.get("history_used", 0) or 0)
+    #         history_rewrite_used = int(payload.get("history_rewrite_used", 0) or 0)
+    #         query_for_display = payload.get("query") or query
+
+    #         # Build a clean, production-style report   orginal_query if query != orginal_query else c
+    #         lines = []
+    #         # lines.append(f"Query: {query} {'' if query == orginal_query else f'/n(modified from original:/n {orginal_query})'}")
+    #         # lines.append(
+    #         #     f"Query: {query}" 
+    #         #     f"{'' if query == orginal_query else f'\n(modified from original:\n{orginal_query})'}"
+    #         # )
+    #         lines.append(str(query_for_display))
+    #         lines.append("")
+    #         lines.append("Answer:")
+    #         lines.append(answer)
+    #         lines.append("")            
+    #         lines.append(f"Collection: {collection}")
+    #         lines.append(f"Provider: main={self.main_provider_var.get()} | embedding={self.embedding_provider_var.get()} | translate={self.translate_provider_var.get()} | rewrite={self.rewrite_provider_var.get()}")
+    #         lines.append(f"Models: main={self.main_model} | embedding={self.embedding_model} | translate={self.translate_model} | rewrite={self.rewrite_model}")
+    #         lines.append(f"Structured_csv: enable_structured_csv_lookup={payload.get('enable_structured_csv_lookup', False)}, enable_exact_filter_first= {payload.get('enable_exact_filter_first', False)}")
+    #         lines.append(f"Enable_Rewrite_Query: {payload.get('enable_rewrite', False)}")
+    #         lines.append(f"Rewrite_Query: {payload.get('rewrite_query', '')}")
+    #         lines.append(f"Retrieve top_k={topk_retrieve} | Use top_k={topk_use} | Rerank={enable_rerank}")
+    #         lines.append(f"Ids: App_id={self.app_id_var.get()} | Session_id={self.session_id_var.get()} | User_id={self.user_id_var.get()}")
+    #         lines.append(f"Latency: {latency:.3f} seconds")
+    #         lines.append("")
+    #         lines.append("Selected Context:")
+    #         lines.append(context or "(empty)")
+    #         lines.append("")
+    #         lines.append("History_Block: From Redis History Store : for rewrite prompt context")
+    #         lines.append(f"(Managed by API/Redis; turns used in prompt: {history_used})")
+    #         if(payload.get("needs_history", False)):
+    #             lines.append(payload.get("history_block", ""))
+    #             lines.append("")                
+    #             lines.append(f"(history_rewrite_block; turns used in prompt: {history_rewrite_used})")
+    #             lines.append(payload.get("history_rewrite_block", ""))
+    #         else:
+    #             lines.append("(not_need_history)")
+    #         # lines.append("")            
+    #         # lines.append("Answer:")
+    #         # lines.append(answer)
+
+    #         # Show all hits in logs for debugging
+    #         self._ui_put("log", "\n---\n".join([
+    #             f"[Query] {query}",
+    #             f"[RAG] via API={self.api.base_url} collection={collection} retrieve={topk_retrieve} use={topk_use} rerank={enable_rerank}",
+    #             f"[RAG] selected_indices={selected}",
+    #             f"[RAG] hits_count={len(hits)} latency={latency:.3f}s history_used={history_used}",
+    #         ]))
+    #         # Also append answer to chat view
+    #         self._ui_put("chat_append", {"role": "assistant", "text": answer})
+
+    #         self._ui_put("results", "\n".join(lines))
+
+    #     except Exception as e:
+    #         self._ui_put("log", f"[ERROR] run_query: {e}")
+    #         self._ui_put("warn", f"Query failed: {e}")
+    #     finally:
+    #         self._ui_put("title", APP_TITLE)
+
+
+# =========================
+# Shared helpers (add these inside your GUI class, e.g. RagGuiApp)
+# =========================
+
+    def _get_query_inputs(self):
         query = self.query_text.get("1.0", tk.END).strip()
         if not query:
-            self._ui_put("warn", "Please enter a query.")
-            return
+            raise ValueError("Please enter a query.")
 
-        self._ui_put("title", APP_TITLE + " : run_query ...")
-        try:
-            self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
+        self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
 
-            topk_retrieve = int(self.topk_retrieve.get())
-            topk_use = int(self.topk_use.get())
-            enable_rerank = bool(self.enable_rerank.get())
+        topk_retrieve = int(self.topk_retrieve.get())
+        topk_use = int(self.topk_use.get())
+        enable_rerank = bool(self.enable_rerank.get())
 
-            # original_query = query
-            payload = self.api.query(
-                query=query,
-                topk_retrieve=topk_retrieve,
-                topk_use=topk_use,
-                enable_rerank=enable_rerank,
-                app_id=self.app_id_var.get(),
-                session_id=self.session_id_var.get(),
-                user_id=self.user_id_var.get(),
-                history_turns=int(self.history_turns_var.get()),
-                history_max_turns=int(self.history_max_turns_var.get()),
-                history_ttl_seconds=int(self.history_ttl_seconds_var.get()),
-            )
+        ids = {
+            "app_id": self.app_id_var.get(),
+            "session_id": self.session_id_var.get(),
+            "user_id": self.user_id_var.get(),
+        }
 
-            result = payload.get("result", {}) or {}
-            hits = result.get("hits", []) or []
-            selected = result.get("selected", []) or []
-            context = result.get("context", "") or ""
-            answer = result.get("answer", "") or ""
-            latency = float(result.get("latency", 0.0) or 0.0)
-            collection = result.get("collection", "") or ""
-            history_used = int(payload.get("history_used", 0) or 0)
-            query_for_display = payload.get("query") or query
+        history = {
+            "history_turns": int(self.history_turns_var.get()),
+            "history_max_turns": int(self.history_max_turns_var.get()),
+            "history_ttl_seconds": int(self.history_ttl_seconds_var.get()),
+        }
 
-            # Build a clean, production-style report   orginal_query if query != orginal_query else c
-            lines = []
-            # lines.append(f"Query: {query} {'' if query == orginal_query else f'/n(modified from original:/n {orginal_query})'}")
-            # lines.append(
-            #     f"Query: {query}" 
-            #     f"{'' if query == orginal_query else f'\n(modified from original:\n{orginal_query})'}"
-            # )
-            lines.append(str(query_for_display))
+        return query, topk_retrieve, topk_use, enable_rerank, ids, history
+
+
+    def _start_query_ui(self, title_suffix: str, query: str):
+        self._ui_put("title", f"{APP_TITLE} : {title_suffix} ...")
+        self._ui_put("chat_append", {"role": "user", "text": query})
+        self._ui_put("query_clear")
+
+
+    def _extract_payload_fields(self, payload: dict, fallback_query: str, fallback_answer: str):
+        result = payload.get("result", {}) or {}
+        hits = result.get("hits", []) or []
+        selected = result.get("selected", []) or []
+        context = result.get("context", "") or ""
+        answer = result.get("answer", "") or fallback_answer
+        latency = float(result.get("latency", 0.0) or 0.0)
+        collection = result.get("collection", "") or ""
+        history_used = int(payload.get("history_used", 0) or 0)
+        history_rewrite_used = int(payload.get("history_rewrite_used", 0) or 0)
+        query_for_display = payload.get("query") or fallback_query
+
+        return {
+            "result": result,
+            "hits": hits,
+            "selected": selected,
+            "context": context,
+            "answer": answer,
+            "latency": latency,
+            "collection": collection,
+            "history_used": history_used,
+            "history_rewrite_used": history_rewrite_used,
+            "query_for_display": query_for_display,
+            "needs_history": bool(payload.get("needs_history", False)),
+            "history_block": payload.get("history_block", ""),
+            "history_rewrite_block": payload.get("history_rewrite_block", ""),
+            "enable_structured_csv_lookup": payload.get("enable_structured_csv_lookup", False),
+            "enable_exact_filter_first": payload.get("enable_exact_filter_first", False),
+            "enable_rewrite": payload.get("enable_rewrite", False),
+            "rewrite_query": payload.get("rewrite_query", ""),
+        }
+
+
+    def _build_results_report_lines(
+        self,
+        *,
+        fields: dict,
+        topk_retrieve: int,
+        topk_use: int,
+        enable_rerank: bool,
+        ids: dict,
+    ):
+        lines = []
+        lines.append(str(fields["query_for_display"]))
+        lines.append("")
+        lines.append("Answer:")
+        lines.append(fields["answer"])
+        lines.append("")
+        lines.append(f"Collection: {fields['collection']}")
+        lines.append(
+            f"Provider: main={self.main_provider_var.get()} | embedding={self.embedding_provider_var.get()} "
+            f"| translate={self.translate_provider_var.get()} | rewrite={self.rewrite_provider_var.get()}"
+        )
+        lines.append(
+            f"Models: main={self.main_model} | embedding={self.embedding_model} "
+            f"| translate={self.translate_model} | rewrite={self.rewrite_model}"
+        )
+        lines.append(
+            f"Structured_csv: enable_structured_csv_lookup={fields['enable_structured_csv_lookup']}, "
+            f"enable_exact_filter_first= {fields['enable_exact_filter_first']}"
+        )
+        lines.append(f"Enable_Rewrite_Query: {fields['enable_rewrite']}")
+        lines.append(f"Rewrite_Query: {fields['rewrite_query']}")
+        lines.append(f"Retrieve top_k={topk_retrieve} | Use top_k={topk_use} | Rerank={enable_rerank}")
+        lines.append(
+            f"Ids: App_id={ids['app_id']} | Session_id={ids['session_id']} | User_id={ids['user_id']}"
+        )
+        lines.append(f"Latency: {fields['latency']:.3f} seconds")
+        lines.append("")
+        lines.append("Selected Context:")
+        lines.append(fields["context"] or "(empty)")
+        lines.append("")
+        lines.append("History_Block: From Redis History Store : for rewrite prompt context")
+        lines.append(f"(Managed by API/Redis; turns used in prompt: {fields['history_used']})")
+
+        if fields["needs_history"]:
+            lines.append(fields["history_block"])
             lines.append("")
-            lines.append("Answer:")
-            lines.append(answer)
-            lines.append("")            
-            lines.append(f"Collection: {collection}")
-            lines.append(f"Provider: main={self.main_provider_var.get()} | embedding={self.embedding_provider_var.get()} | translate={self.translate_provider_var.get()} | rewrite={self.rewrite_provider_var.get()}")
-            lines.append(f"Models: main={self.main_model} | embedding={self.embedding_model} | translate={self.translate_model} | rewrite={self.rewrite_model}")
-            lines.append(f"structured_csv: enable_structured_csv_lookup={payload.get('enable_structured_csv_lookup', False)}, enable_exact_filter_first= {payload.get('enable_exact_filter_first', False)}")
-            lines.append(f"enable_rewrite_query: {payload.get('enable_rewrite', False)}")
-            lines.append(f"rewrite_query: {payload.get('rewrite_query', '')}")
-            lines.append(f"Retrieve top_k={topk_retrieve} | Use top_k={topk_use} | Rerank={enable_rerank}")
-            lines.append(f"Ids: App_id={self.app_id_var.get()} | Session_id={self.session_id_var.get()} | User_id={self.user_id_var.get()}")
-            lines.append(f"Latency: {latency:.3f} seconds")
-            lines.append("")
-            lines.append("Selected Context:")
-            lines.append(context or "(empty)")
-            lines.append("")
-            lines.append("history_block: From Redis History Store : for rewrite prompt context")
-            lines.append(f"(managed by API/Redis; turns used in prompt: {history_used})")
-            if(payload.get("needs_history", False)):
-                lines.append(payload.get("history_block", ""))
-            else:
-                lines.append("(not_need_history)")
-            # lines.append("")            
-            # lines.append("Answer:")
-            # lines.append(answer)
+            lines.append(f"(history_rewrite_block; turns used in prompt: {fields['history_rewrite_used']})")
+            lines.append(fields["history_rewrite_block"])
+        else:
+            lines.append("(not_need_history)")
 
-            # Show all hits in logs for debugging
-            self._ui_put("log", "\n---\n".join([
-                f"[Query] {query}",
-                f"[RAG] via API={self.api.base_url} collection={collection} retrieve={topk_retrieve} use={topk_use} rerank={enable_rerank}",
-                f"[RAG] selected_indices={selected}",
-                f"[RAG] hits_count={len(hits)} latency={latency:.3f}s history_used={history_used}",
-            ]))
+        return lines
 
-            self._ui_put("results", "\n".join(lines))
 
-        except Exception as e:
-            self._ui_put("log", f"[ERROR] run_query: {e}")
-            self._ui_put("warn", f"Query failed: {e}")
-        finally:
-            self._ui_put("title", APP_TITLE)
+    def _log_rag_summary(
+        self,
+        *,
+        mode: str,
+        query: str,
+        collection: str,
+        topk_retrieve: int,
+        topk_use: int,
+        enable_rerank: bool,
+        selected: list,
+        hits_count: int,
+        latency: float,
+        history_used: int,
+    ):
+        self._ui_put(
+            "log",
+            "\n---\n".join(
+                [
+                    f"[Query({mode})] {query}",
+                    f"[RAG] via API={self.api.base_url} collection={collection} retrieve={topk_retrieve} use={topk_use} rerank={enable_rerank}",
+                    f"[RAG] selected_indices={selected}",
+                    f"[RAG] hits_count={hits_count} latency={latency:.3f}s history_used={history_used}",
+                ]
+            ),
+        )
 
+
+    # def _finish_query_ui_ok(self, *, fields: dict, topk_retrieve: int, topk_use: int, enable_rerank: bool, ids: dict, mode: str):
+    #     # assistant message
+    #     self._ui_put("chat_append", {"role": "assistant", "text": fields["answer"]})
+
+    #     # logs + results
+    #     self._log_rag_summary(
+    #         mode=mode,
+    #         query=str(fields["query_for_display"]),
+    #         collection=str(fields["collection"]),
+    #         topk_retrieve=topk_retrieve,
+    #         topk_use=topk_use,
+    #         enable_rerank=enable_rerank,
+    #         selected=fields["selected"],
+    #         hits_count=len(fields["hits"]),
+    #         latency=fields["latency"],
+    #         history_used=fields["history_used"],
+    #     )
+
+    #     lines = self._build_results_report_lines(
+    #         fields=fields,
+    #         topk_retrieve=topk_retrieve,
+    #         topk_use=topk_use,
+    #         enable_rerank=enable_rerank,
+    #         ids=ids,
+    #     )
+    #     self._ui_put("results", "\n".join(lines))
+
+    def _finish_query_ui_ok(
+        self,
+        *,
+        fields: dict,
+        topk_retrieve: int,
+        topk_use: int,
+        enable_rerank: bool,
+        ids: dict,
+        mode: str,
+        append_chat_answer: bool = True,
+    ):
+        # For streaming mode, the answer is already printed token-by-token
+        if append_chat_answer:
+            self._ui_put("chat_append", {"role": "assistant", "text": fields["answer"]})
+
+        self._log_rag_summary(
+            mode=mode,
+            query=str(fields["query_for_display"]),
+            collection=str(fields["collection"]),
+            topk_retrieve=topk_retrieve,
+            topk_use=topk_use,
+            enable_rerank=enable_rerank,
+            selected=fields["selected"],
+            hits_count=len(fields["hits"]),
+            latency=fields["latency"],
+            history_used=fields["history_used"],
+        )
+
+        lines = self._build_results_report_lines(
+            fields=fields,
+            topk_retrieve=topk_retrieve,
+            topk_use=topk_use,
+            enable_rerank=enable_rerank,
+            ids=ids,
+        )
+        self._ui_put("results", "\n".join(lines))
+
+    # =========================
+    # Refactored endpoints (methods)
+    # =========================
 
     def _run_query(self):
-        query = self.query_text.get("1.0", tk.END).strip()
-        if not query:
-            self._ui_put("warn", "Please enter a query.")
+        try:
+            query, topk_retrieve, topk_use, enable_rerank, ids, history = self._get_query_inputs()
+        except Exception as e:
+            self._ui_put("warn", str(e))
             return
 
-        self._ui_put("title", APP_TITLE + " : run_query ...")
+        self._start_query_ui("run_query", query)
+
         try:
-            self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
-
-            topk_retrieve = int(self.topk_retrieve.get())
-            topk_use = int(self.topk_use.get())
-            enable_rerank = bool(self.enable_rerank.get())
-
-            # Chat-like view in Query tab
-            self._ui_put("chat_append", {"role": "user", "text": query})
-            self._ui_put("query_clear")
-
-            # original_query = query
             payload = self.api.query(
                 query=query,
                 topk_retrieve=topk_retrieve,
                 topk_use=topk_use,
                 enable_rerank=enable_rerank,
-                app_id=self.app_id_var.get(),
-                session_id=self.session_id_var.get(),
-                user_id=self.user_id_var.get(),
-                history_turns=int(self.history_turns_var.get()),
-                history_max_turns=int(self.history_max_turns_var.get()),
-                history_ttl_seconds=int(self.history_ttl_seconds_var.get()),
+                app_id=ids["app_id"],
+                session_id=ids["session_id"],
+                user_id=ids["user_id"],
+                history_turns=history["history_turns"],
+                history_max_turns=history["history_max_turns"],
+                history_ttl_seconds=history["history_ttl_seconds"],
             )
 
-            result = payload.get("result", {}) or {}
-            hits = result.get("hits", []) or []
-            selected = result.get("selected", []) or []
-            context = result.get("context", "") or ""
-            answer = result.get("answer", "") or ""
-            latency = float(result.get("latency", 0.0) or 0.0)
-            collection = result.get("collection", "") or ""
-            history_used = int(payload.get("history_used", 0) or 0)
-            history_rewrite_used = int(payload.get("history_rewrite_used", 0) or 0)
-            query_for_display = payload.get("query") or query
-
-            # Build a clean, production-style report   orginal_query if query != orginal_query else c
-            lines = []
-            # lines.append(f"Query: {query} {'' if query == orginal_query else f'/n(modified from original:/n {orginal_query})'}")
-            # lines.append(
-            #     f"Query: {query}" 
-            #     f"{'' if query == orginal_query else f'\n(modified from original:\n{orginal_query})'}"
-            # )
-            lines.append(str(query_for_display))
-            lines.append("")
-            lines.append("Answer:")
-            lines.append(answer)
-            lines.append("")            
-            lines.append(f"Collection: {collection}")
-            lines.append(f"Provider: main={self.main_provider_var.get()} | embedding={self.embedding_provider_var.get()} | translate={self.translate_provider_var.get()} | rewrite={self.rewrite_provider_var.get()}")
-            lines.append(f"Models: main={self.main_model} | embedding={self.embedding_model} | translate={self.translate_model} | rewrite={self.rewrite_model}")
-            lines.append(f"Structured_csv: enable_structured_csv_lookup={payload.get('enable_structured_csv_lookup', False)}, enable_exact_filter_first= {payload.get('enable_exact_filter_first', False)}")
-            lines.append(f"Enable_Rewrite_Query: {payload.get('enable_rewrite', False)}")
-            lines.append(f"Rewrite_Query: {payload.get('rewrite_query', '')}")
-            lines.append(f"Retrieve top_k={topk_retrieve} | Use top_k={topk_use} | Rerank={enable_rerank}")
-            lines.append(f"Ids: App_id={self.app_id_var.get()} | Session_id={self.session_id_var.get()} | User_id={self.user_id_var.get()}")
-            lines.append(f"Latency: {latency:.3f} seconds")
-            lines.append("")
-            lines.append("Selected Context:")
-            lines.append(context or "(empty)")
-            lines.append("")
-            lines.append("History_Block: From Redis History Store : for rewrite prompt context")
-            lines.append(f"(Managed by API/Redis; turns used in prompt: {history_used})")
-            if(payload.get("needs_history", False)):
-                lines.append(payload.get("history_block", ""))
-                lines.append("")                
-                lines.append(f"(history_rewrite_block; turns used in prompt: {history_rewrite_used})")
-                lines.append(payload.get("history_rewrite_block", ""))
-            else:
-                lines.append("(not_need_history)")
-            # lines.append("")            
-            # lines.append("Answer:")
-            # lines.append(answer)
-
-            # Show all hits in logs for debugging
-            self._ui_put("log", "\n---\n".join([
-                f"[Query] {query}",
-                f"[RAG] via API={self.api.base_url} collection={collection} retrieve={topk_retrieve} use={topk_use} rerank={enable_rerank}",
-                f"[RAG] selected_indices={selected}",
-                f"[RAG] hits_count={len(hits)} latency={latency:.3f}s history_used={history_used}",
-            ]))
-            # Also append answer to chat view
-            self._ui_put("chat_append", {"role": "assistant", "text": answer})
-
-            self._ui_put("results", "\n".join(lines))
+            fields = self._extract_payload_fields(payload, fallback_query=query, fallback_answer="")
+            self._finish_query_ui_ok(
+                fields=fields,
+                topk_retrieve=topk_retrieve,
+                topk_use=topk_use,
+                enable_rerank=enable_rerank,
+                ids=ids,
+                mode="Sync",
+            )
 
         except Exception as e:
             self._ui_put("log", f"[ERROR] run_query: {e}")
@@ -3396,6 +3854,88 @@ class RAGAppGUI:
         finally:
             self._ui_put("title", APP_TITLE)
 
+
+    def _run_query_stream(self):
+        try:
+            query, topk_retrieve, topk_use, enable_rerank, ids, history = self._get_query_inputs()
+        except Exception as e:
+            self._ui_put("warn", str(e))
+            return
+
+        self._start_query_ui("run_query_stream", query)
+
+        try:
+            started = False
+            answer_parts = []
+            final_payload = None
+
+            for ev, data in self.api.query_stream(
+                query=query,
+                topk_retrieve=topk_retrieve,
+                topk_use=topk_use,
+                enable_rerank=enable_rerank,
+                app_id=ids["app_id"],
+                session_id=ids["session_id"],
+                user_id=ids["user_id"],
+                history_turns=history["history_turns"],
+                history_max_turns=history["history_max_turns"],
+                history_ttl_seconds=history["history_ttl_seconds"],
+            ):
+                self._ui_put("log", f"[Stream] event={ev}")
+
+                if ev == "token":
+                    if not started:
+                        started = True
+                        self._ui_put("chat_stream_begin", None)
+
+                    t = data.get("t", "") if isinstance(data, dict) else str(data)
+                    if t:
+                        answer_parts.append(t)
+                        self._ui_put("chat_stream_chunk", t)
+
+                elif ev == "done":
+                    final_payload = data
+                    break
+
+            if started:
+                self._ui_put("chat_stream_end", None)
+
+            if final_payload is None:
+                answerStr = "".join(answer_parts)
+                self._ui_put("log", "[Stream] done event not received (connection closed early).")
+                self._ui_put("chat_append", {"role": "assistant", "text": answerStr})
+                return
+
+            fields = self._extract_payload_fields(
+                final_payload,
+                fallback_query=query,
+                fallback_answer="".join(answer_parts),
+            )
+
+            # self._finish_query_ui_ok(
+            #     fields=fields,
+            #     topk_retrieve=topk_retrieve,
+            #     topk_use=topk_use,
+            #     enable_rerank=enable_rerank,
+            #     ids=ids,
+            #     mode="Stream",
+            # )
+
+            self._finish_query_ui_ok(
+                fields=fields,
+                topk_retrieve=topk_retrieve,
+                topk_use=topk_use,
+                enable_rerank=enable_rerank,
+                ids=ids,
+                mode="Stream",
+                append_chat_answer=False,   # IMPORTANT
+            )
+
+        except Exception as e:
+            self._ui_put("log", f"[ERROR] run_query_stream: {e}")
+            self._ui_put("warn", f"Streaming query failed: {e}")
+        finally:
+            self._ui_put("title", APP_TITLE)
 
 def run() -> None:
     root = tk.Tk()

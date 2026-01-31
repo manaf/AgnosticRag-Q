@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Dict, Optional
+import json
+from typing import Any, Dict, Iterator, Optional, Tuple
 
 import requests
 
@@ -122,6 +123,79 @@ class RAGApiClient:
             if v is not None:
                 payload[k] = v
         return self._request("POST", "/query", json=payload)
+
+    def query_stream(
+        self,
+        *,
+        query: str,
+        topk_retrieve: Optional[int] = None,
+        topk_use: Optional[int] = None,
+        enable_rerank: Optional[bool] = None,
+        app_id: Optional[str] = None,
+        session_id: Optional[str] = None,
+        user_id: Optional[str] = None,
+        history_turns: Optional[int] = None,
+        history_max_turns: Optional[int] = None,
+        history_ttl_seconds: Optional[int] = None,
+    ) -> Iterator[Tuple[str, Any]]:
+        """
+        Streaming call to /query_stream using SSE.
+        Yields tuples: (event_name, data)
+        - ("token", {"t": "..."})
+        - ("done",  payload_dict)
+        """
+        payload: Dict[str, Any] = {"query": query}
+        for k, v in {
+            "topk_retrieve": topk_retrieve,
+            "topk_use": topk_use,
+            "enable_rerank": enable_rerank,
+            "app_id": app_id,
+            "session_id": session_id,
+            "user_id": user_id,
+            "history_turns": history_turns,
+            "history_max_turns": history_max_turns,
+            "history_ttl_seconds": history_ttl_seconds,
+        }.items():
+            if v is not None:
+                payload[k] = v
+
+        url = self._url("/query_stream")
+
+        with requests.post(
+            url,
+            json=payload,
+            stream=True,
+            timeout=(3, self.timeout_seconds),
+            headers={"Accept": "text/event-stream"},
+        ) as resp:
+            if resp.status_code >= 400:
+                try:
+                    detail = resp.json()
+                except Exception:
+                    detail = resp.text
+                raise RuntimeError(f"HTTP {resp.status_code} POST /query_stream: {detail}")
+
+            current_event = None
+            for raw in resp.iter_lines(decode_unicode=True):
+                if not raw:
+                    continue
+
+                line = raw.strip()
+
+                if line.startswith("event:"):
+                    current_event = line[len("event:") :].strip()
+                    continue
+
+                if line.startswith("data:"):
+                    data_str = line[len("data:") :].strip()
+                    try:
+                        data = json.loads(data_str)
+                    except Exception:
+                        data = data_str
+
+                    ev = current_event or "message"
+                    yield (ev, data)
+                    current_event = None
 
     # -------- optional: GUI tabs --------
     def get_logs(self, *, limit: int = 200, offset: int = 0) -> Any:

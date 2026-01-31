@@ -114,6 +114,87 @@ class RAGEngineQdrant:
     def _embed(self, text: str) -> np.ndarray:
         return self.embedding_client.embed(text)
 
+    def build_answer_plan(
+        self,
+        query: str,
+        top_k_retrieve: int,
+        top_k_use: int,
+        enable_rerank: bool,
+        history_block: str = "",
+        history_rewrite_block: str = "",
+        enable_exact_filter_first: bool = False,
+    ) -> Dict[str, Any]:
+        # Prepares prompt/context/hits before streaming starts
+        query = (query or "").strip()
+        if not query:
+            return {
+                "query": "",
+                "rewrite_query": "",
+                "prompt": "",
+                "context": "",
+                "hits": [],
+                "selected": [],
+                "collection": self.collection_name,
+                "no_hits": True,
+            }
+
+        if self.enable_auto_translate:
+            query = self.translate_to_english(query)
+
+        rewrite_query = query
+        if self.enable_rewrite:
+            rewrite_query = self.rewrite_query_for_retrieval(
+                query,
+                history_block=(history_rewrite_block or history_block),
+            )
+
+        hits = self.search(
+            rewrite_query,
+            top_k=int(top_k_retrieve),
+            enable_exact_filter_first=enable_exact_filter_first,
+        )
+
+        if not hits:
+            return {
+                "query": query,
+                "rewrite_query": rewrite_query,
+                "prompt": "",
+                "context": "",
+                "hits": [],
+                "selected": [],
+                "collection": self.collection_name,
+                "no_hits": True,
+            }
+
+        if enable_rerank:
+            selected = self.rerank_with_llm(query, hits, choose_k=int(top_k_use))
+        else:
+            selected = list(range(min(int(top_k_use), len(hits))))
+
+        context = self.build_context(hits, selected)
+        prompt = self.answer_prompt_template.format(
+            context=context,
+            query=query,
+            history=history_block or "",
+        )
+
+        return {
+            "query": query,
+            "rewrite_query": rewrite_query,
+            "prompt": prompt,
+            "context": context,
+            "hits": hits,
+            "selected": selected,
+            "collection": self.collection_name,
+            "no_hits": False,
+        }
+
+    def chat_stream(self, prompt: str):
+        """
+        Stream answer tokens from the configured chat provider.
+        """
+        return self.chat_client.stream_chat(prompt)
+
     def _chat(self, prompt: str) -> str:
         return self.chat_client.chat(prompt)
 
