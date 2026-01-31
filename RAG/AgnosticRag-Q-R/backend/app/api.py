@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+import asyncio
+import json
 from pathlib import Path
 import sys
 import time
 from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, HTTPException, Body, Request
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 
@@ -21,6 +24,7 @@ from pydantic import BaseModel, Field
 
 from app.project_root import PROJECT_ROOT_API
 from app.app_state import _get_engine, _get_state_settings, _rebuild_engine, get_redis, rebuild_and_bind_redis_store
+from backend.core.engine_qdrant import RAGEngineQdrant
 from core.settings_store import load_settings, save_settings, reset_settings
 from core.engine_factory import make_engine
 # from core.memory_store import RedisStore, log, add_result, get_logs_async, clear_logs, get_results_async, clear_results_async
@@ -398,9 +402,312 @@ def build_index_async(body: BuildIndexIn | None = Body(default=None)):
     return create_job("build_index", task ) #, log_fn=log)
 
 
-@router.post("/query")
-async def run_query(body: QueryIn, request: Request):
-    # s = load_settings(PROJECT_ROOT_API)
+# @router.post("/query1")
+# async def run_query1(body: QueryIn, request: Request):
+#     # s = load_settings(PROJECT_ROOT_API)
+#     s = _get_state_settings(request)
+
+#     topk_retrieve = body.topk_retrieve if body.topk_retrieve is not None else _safe_int(s.get("topk_retrieve", 10), 10)
+#     topk_use = body.topk_use if body.topk_use is not None else _safe_int(s.get("topk_use", 3), 3)
+#     enable_rerank = body.enable_rerank if body.enable_rerank is not None else _safe_bool(s.get("enable_rerank", False), False)
+
+#     is_paragraph_enable = body.is_paragraph_enable or _safe_bool(s.get("is_paragraph_enable", False), False)
+#     marker_contains = body.marker_contains or _safe_bool(s.get("marker_contains", False), False)
+#     include_marker = body.include_marker or _safe_bool(s.get("include_marker", False), False)
+#     paragraph_end_str = body.paragraph_end_str or s.get("paragraph_end_str")
+#     enable_structured_csv_lookup = body.enable_structured_csv_lookup or _safe_bool(s.get("enable_structured_csv_lookup", False), False)
+#     enable_exact_filter_first = body.enable_exact_filter_first or _safe_bool(s.get("enable_exact_filter_first", False), False)
+
+#     try:
+#         # eng = make_engine(PROJECT_ROOT_API, s)
+#         eng = _get_engine(request)
+
+#         # redis_store = getattr(request.app.state, DEFAULT_REDIS_STORE, None)
+#         redis_store = get_redis(request)
+
+#         app_id, session_id, user_id, history_turns, history_rewrite_turns, history_ttl, max_turns = _resolve_ids_and_history(
+#             body=body, settings=s
+#         )
+
+#         history_block = ""
+#         history_rewrite_block = ""
+#         history_used = 0
+#         history_rewrite_used = 0
+#         if eng.needs_history and redis_store is not None and history_turns > 0:
+#             turns = await redis_store.get_last_turns(
+#                 app_id=app_id,
+#                 user_id=user_id,
+#                 session_id=session_id,
+#                 n=history_turns,
+#             )
+#             history_block = format_history_for_prompt(turns)
+#             history_used = len(turns)
+
+#             # Use a shorter slice for rewrite, if configured
+#             if history_rewrite_turns > 0:
+#                 rewrite_turns = turns[:history_rewrite_turns] #turns[-history_rewrite_turns:] #turns[-history_rewrite_turns:]
+#                 history_rewrite_block = format_history_for_prompt(rewrite_turns)
+#                 history_rewrite_used = len(rewrite_turns)
+#                 # print("------------------")
+#                 # print("turns:", turns)
+#                 # print("------------------")
+#                 # print("-rewrite_turns:", rewrite_turns)
+#                 # print("------------------")
+#                 # rewrite_turns2 = turns[history_rewrite_turns:]
+#                 # print("rewrite_turns2:", rewrite_turns2)
+#                 # print("------------------")
+# # turns[:N]   → first N items
+# # turns[-N:]  → last N items
+# # turns[N:]   → everything except first N items
+# # turns[:-N]  → everything except last N items
+# # turns[2:5]  → items with index 2, 3, and 4
+
+
+
+#             await redis_store.add_log(f"[RAG] history_used={history_used}")
+#             await redis_store.add_log(f"[RAG] history_rewrite_used={history_rewrite_used}")
+
+#         original_query = body.query
+#         result, body.query, answerStr, retrieval_query = eng.answer(
+#             history_block=history_block,
+#             history_rewrite_block=history_rewrite_block,
+#             query=body.query,
+#             top_k_retrieve=topk_retrieve,
+#             top_k_use=topk_use,
+#             enable_rerank=enable_rerank,
+#             enable_exact_filter_first=enable_exact_filter_first,
+#         )
+
+#         Ids = {
+#             "app_id": app_id,
+#             "user_id": user_id,
+#             "session_id": session_id
+#         }
+
+#         queryStr = "".join([
+#                     f"Query: {body.query}",
+#                     "" if body.query == original_query else
+#                     f"\n(modified from original:\n{original_query})"
+#                 ])
+#         payload = {
+#             "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
+#             # "query": body.query,
+#             "query": queryStr,
+#             "answer": answerStr,
+#             "settings": {"topk_retrieve": topk_retrieve, "topk_use": topk_use, "enable_rerank": enable_rerank},
+#             "provider": {"main": s.get("main_provider"), "embedding": s.get("embedding_provider"), "translate": s.get("translate_provider"), "rewrite": s.get("rewrite_provider")},
+#             "models": {"main": s.get("main_model"), "embedding": s.get("embedding_model"), "translate": s.get("translate_model"), "rewrite": s.get("rewrite_model")},
+#             "Ids": Ids,            
+#             "result": result,
+#             "enable_auto_translate": eng.enable_auto_translate,
+#             "enable_rewrite": eng.enable_rewrite,
+#             "rewrite_query": retrieval_query,
+#             "history_used": history_used,
+#             "history_rewrite_used": history_rewrite_used,
+#             "history_block": history_block,
+#             "history_rewrite_block": history_rewrite_block,
+#             "needs_history" : eng.needs_history,
+#             "text_paragraph": {"is_enable": is_paragraph_enable, "paragraph_end_str": paragraph_end_str, "include_marker": include_marker, "marker_contains":marker_contains},
+#             "enable_structured_csv_lookup": enable_structured_csv_lookup,
+#             "enable_exact_filter_first": enable_exact_filter_first,
+#         }
+        
+#         # append to redis history after answer
+#         if redis_store is not None:
+#             try:
+#                 await redis_store.append_turn(
+#                     app_id=app_id,
+#                     user_id=user_id,
+#                     session_id=session_id,
+#                     question=body.query,
+#                     answer=str(result.get("answer", "")),
+#                     # ttl_seconds=history_ttl,
+#                     # max_turns=max_turns
+#                 )
+#             except Exception as e:
+#                 await redis_store.add_log(f"[Redis] append_turn failed: {e}")
+
+#         await redis_store.add_result(payload)
+#         return payload
+
+#     except Exception as e:
+#         await redis_store.add_log(f"[ERROR] query: {e}")
+#         raise HTTPException(status_code=500, detail=str(e))
+
+# @router.post("/query_stream1")
+# async def run_query_stream1(body: QueryIn, request: Request):
+#     s = _get_state_settings(request)
+
+#     topk_retrieve = body.topk_retrieve if body.topk_retrieve is not None else _safe_int(s.get("topk_retrieve", 10), 10)
+#     topk_use = body.topk_use if body.topk_use is not None else _safe_int(s.get("topk_use", 3), 3)
+#     enable_rerank = body.enable_rerank if body.enable_rerank is not None else _safe_bool(s.get("enable_rerank", False), False)
+
+#     is_paragraph_enable = body.is_paragraph_enable or _safe_bool(s.get("is_paragraph_enable", False), False)
+#     marker_contains = body.marker_contains or _safe_bool(s.get("marker_contains", False), False)
+#     include_marker = body.include_marker or _safe_bool(s.get("include_marker", False), False)
+#     paragraph_end_str = body.paragraph_end_str or s.get("paragraph_end_str")
+#     enable_structured_csv_lookup = body.enable_structured_csv_lookup or _safe_bool(s.get("enable_structured_csv_lookup", False), False)
+#     enable_exact_filter_first = body.enable_exact_filter_first or _safe_bool(s.get("enable_exact_filter_first", False), False)
+
+#     eng = _get_engine(request)
+#     redis_store = get_redis(request)
+
+#     app_id, session_id, user_id, history_turns, history_rewrite_turns, history_ttl, max_turns = _resolve_ids_and_history(
+#         body=body, settings=s
+#     )
+
+#     history_block = ""
+#     history_rewrite_block = ""
+#     history_used = 0
+#     history_rewrite_used = 0
+
+#     if eng.needs_history and redis_store is not None and history_turns > 0:
+#         turns = await redis_store.get_last_turns(
+#             app_id=app_id,
+#             user_id=user_id,
+#             session_id=session_id,
+#             n=history_turns,
+#         )
+#         history_block = format_history_for_prompt(turns)
+#         history_used = len(turns)
+
+#         if history_rewrite_turns > 0:
+#             rewrite_turns = turns[:history_rewrite_turns]
+#             history_rewrite_block = format_history_for_prompt(rewrite_turns)
+#             history_rewrite_used = len(rewrite_turns)
+
+#         await redis_store.add_log(f"[RAG] history_used={history_used}")
+#         await redis_store.add_log(f"[RAG] history_rewrite_used={history_rewrite_used}")
+
+#     original_query = body.query
+
+#     plan = eng.build_answer_plan(
+#         history_block=history_block,
+#         history_rewrite_block=history_rewrite_block,
+#         query=body.query,
+#         top_k_retrieve=topk_retrieve,
+#         top_k_use=topk_use,
+#         enable_rerank=enable_rerank,
+#         enable_exact_filter_first=enable_exact_filter_first,
+#     )
+
+#     async def event_gen():
+#         answer_parts = []
+
+#         if plan.get("no_hits"):
+#             answerStr = "No retrieved data. Build the index first."
+
+#             Ids = {"app_id": app_id, "user_id": user_id, "session_id": session_id}
+#             queryStr = "".join([
+#                 f"Query: {plan.get('query','')}",
+#                 "" if plan.get("query","") == original_query else f"\n(modified from original:\n{original_query})"
+#             ])
+
+#             payload = {
+#                 "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
+#                 "query": queryStr,
+#                 "answer": answerStr,
+#                 "settings": {"topk_retrieve": topk_retrieve, "topk_use": topk_use, "enable_rerank": enable_rerank},
+#                 "provider": {"main": s.get("main_provider"), "embedding": s.get("embedding_provider"), "translate": s.get("translate_provider"), "rewrite": s.get("rewrite_provider")},
+#                 "models": {"main": s.get("main_model"), "embedding": s.get("embedding_model"), "translate": s.get("translate_model"), "rewrite": s.get("rewrite_model")},
+#                 "Ids": Ids,
+#                 "result": {"answer": answerStr, "context": "", "hits": [], "selected": [], "latency": 0.0},
+#                 "enable_auto_translate": eng.enable_auto_translate,
+#                 "enable_rewrite": eng.enable_rewrite,
+#                 "rewrite_query": plan.get("rewrite_query", ""),
+#                 "history_used": history_used,
+#                 "history_rewrite_used": history_rewrite_used,
+#                 "history_block": history_block,
+#                 "history_rewrite_block": history_rewrite_block,
+#                 "needs_history": eng.needs_history,
+#                 "text_paragraph": {"is_enable": is_paragraph_enable, "paragraph_end_str": paragraph_end_str, "include_marker": include_marker, "marker_contains": marker_contains},
+#                 "enable_structured_csv_lookup": enable_structured_csv_lookup,
+#                 "enable_exact_filter_first": enable_exact_filter_first,
+#             }
+
+#             yield f"event: token\ndata: {json.dumps({'t': answerStr})}\n\n"
+#             yield f"event: done\ndata: {json.dumps(payload)}\n\n"
+
+#             if redis_store is not None:
+#                 await redis_store.add_result(payload)
+#             return
+
+#         prompt = plan["prompt"]
+
+#         # Start streaming tokens
+#         for chunk in eng.chat_stream(prompt):
+#             if await request.is_disconnected():
+#                 break
+#             answer_parts.append(chunk)
+#             yield f"event: token\ndata: {json.dumps({'t': chunk})}\n\n"
+#             await asyncio.sleep(0)
+
+#         answerStr = "".join(answer_parts)
+
+#         result = {
+#             "answer": answerStr,
+#             "context": plan.get("context", ""),
+#             "hits": plan.get("hits", []),
+#             "selected": plan.get("selected", []),
+#             "latency": 0.0,
+#             "collection": plan.get("collection"),
+#             "rewrite_query": plan.get("rewrite_query", ""),
+#         }
+
+#         Ids = {"app_id": app_id, "user_id": user_id, "session_id": session_id}
+
+#         queryStr = "".join([
+#             f"Query: {plan.get('query','')}",
+#             "" if plan.get("query","") == original_query else f"\n(modified from original:\n{original_query})"
+#         ])
+
+#         payload = {
+#             "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
+#             "query": queryStr,
+#             "answer": answerStr,
+#             "settings": {"topk_retrieve": topk_retrieve, "topk_use": topk_use, "enable_rerank": enable_rerank},
+#             "provider": {"main": s.get("main_provider"), "embedding": s.get("embedding_provider"), "translate": s.get("translate_provider"), "rewrite": s.get("rewrite_provider")},
+#             "models": {"main": s.get("main_model"), "embedding": s.get("embedding_model"), "translate": s.get("translate_model"), "rewrite": s.get("rewrite_model")},
+#             "Ids": Ids,
+#             "result": result,
+#             "enable_auto_translate": eng.enable_auto_translate,
+#             "enable_rewrite": eng.enable_rewrite,
+#             "rewrite_query": plan.get("rewrite_query", ""),
+#             "history_used": history_used,
+#             "history_rewrite_used": history_rewrite_used,
+#             "history_block": history_block,
+#             "history_rewrite_block": history_rewrite_block,
+#             "needs_history": eng.needs_history,
+#             "text_paragraph": {"is_enable": is_paragraph_enable, "paragraph_end_str": paragraph_end_str, "include_marker": include_marker, "marker_contains": marker_contains},
+#             "enable_structured_csv_lookup": enable_structured_csv_lookup,
+#             "enable_exact_filter_first": enable_exact_filter_first,
+#         }
+
+#         # Save conversation after streaming ends
+#         if redis_store is not None:
+#             try:
+#                 await redis_store.append_turn(
+#                     app_id=app_id,
+#                     user_id=user_id,
+#                     session_id=session_id,
+#                     question=plan.get("query", ""),
+#                     answer=str(result.get("answer", "")),
+#                 )
+#             except Exception as e:
+#                 await redis_store.add_log(f"[Redis] append_turn failed: {e}")
+
+#             await redis_store.add_result(payload)
+
+#         yield f"event: done\ndata: {json.dumps(payload)}\n\n"
+
+#     return StreamingResponse(event_gen(), media_type="text/event-stream")
+
+# ---- shared helpers (place these above the endpoints in the same api.py) ----
+
+async def _prepare_query_context(body: QueryIn, request: Request):
+    """
+    Shared preparation for /query and /query_stream.
+    """
     s = _get_state_settings(request)
 
     topk_retrieve = body.topk_retrieve if body.topk_retrieve is not None else _safe_int(s.get("topk_retrieve", 10), 10)
@@ -414,122 +721,318 @@ async def run_query(body: QueryIn, request: Request):
     enable_structured_csv_lookup = body.enable_structured_csv_lookup or _safe_bool(s.get("enable_structured_csv_lookup", False), False)
     enable_exact_filter_first = body.enable_exact_filter_first or _safe_bool(s.get("enable_exact_filter_first", False), False)
 
+    eng = _get_engine(request)
+    redis_store = get_redis(request)
+
+    app_id, session_id, user_id, history_turns, history_rewrite_turns, history_ttl, max_turns = _resolve_ids_and_history(
+        body=body, settings=s
+    )
+
+    history_block = ""
+    history_rewrite_block = ""
+    history_used = 0
+    history_rewrite_used = 0
+
+    if eng.needs_history and redis_store is not None and history_turns > 0:
+        turns = await redis_store.get_last_turns(
+            app_id=app_id,
+            user_id=user_id,
+            session_id=session_id,
+            n=history_turns,
+        )
+        history_block = format_history_for_prompt(turns)
+        history_used = len(turns)
+
+        if history_rewrite_turns > 0:
+            rewrite_turns = turns[:history_rewrite_turns]
+            history_rewrite_block = format_history_for_prompt(rewrite_turns)
+            history_rewrite_used = len(rewrite_turns)
+
+        await redis_store.add_log(f"[RAG] history_used={history_used}")
+        await redis_store.add_log(f"[RAG] history_rewrite_used={history_rewrite_used}")
+
+    original_query = body.query
+
+    return {
+        "s": s,
+        "eng": eng,
+        "redis_store": redis_store,
+        "Ids": {"app_id": app_id, "user_id": user_id, "session_id": session_id},
+        "original_query": original_query,
+        "history_block": history_block,
+        "history_rewrite_block": history_rewrite_block,
+        "history_used": history_used,
+        "history_rewrite_used": history_rewrite_used,
+        "topk_retrieve": topk_retrieve,
+        "topk_use": topk_use,
+        "enable_rerank": enable_rerank,
+        "is_paragraph_enable": is_paragraph_enable,
+        "marker_contains": marker_contains,
+        "include_marker": include_marker,
+        "paragraph_end_str": paragraph_end_str,
+        "enable_structured_csv_lookup": enable_structured_csv_lookup,
+        "enable_exact_filter_first": enable_exact_filter_first,
+    }
+
+
+def _build_payload(
+    *,
+    s: dict,
+    eng,
+    Ids: dict,
+    original_query: str,
+    final_query: str,
+    answerStr: str,
+    result: dict,
+    rewrite_query: str,
+    history_used: int,
+    history_rewrite_used: int,
+    history_block: str,
+    history_rewrite_block: str,
+    topk_retrieve: int,
+    topk_use: int,
+    enable_rerank: bool,
+    is_paragraph_enable: bool,
+    paragraph_end_str: str,
+    include_marker: bool,
+    marker_contains: bool,
+    enable_structured_csv_lookup: bool,
+    enable_exact_filter_first: bool,
+):
+    queryStr = "".join([
+        f"Query: {final_query}",
+        "" if final_query == original_query else f"\n(modified from original:\n{original_query})"
+    ])
+
+    return {
+        "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "query": queryStr,
+        "answer": answerStr,
+        "settings": {"topk_retrieve": topk_retrieve, "topk_use": topk_use, "enable_rerank": enable_rerank},
+        "provider": {
+            "main": s.get("main_provider"),
+            "embedding": s.get("embedding_provider"),
+            "translate": s.get("translate_provider"),
+            "rewrite": s.get("rewrite_provider"),
+        },
+        "models": {
+            "main": s.get("main_model"),
+            "embedding": s.get("embedding_model"),
+            "translate": s.get("translate_model"),
+            "rewrite": s.get("rewrite_model"),
+        },
+        "Ids": Ids,
+        "result": result,
+        "enable_auto_translate": eng.enable_auto_translate,
+        "enable_rewrite": eng.enable_rewrite,
+        "rewrite_query": rewrite_query,
+        "history_used": history_used,
+        "history_rewrite_used": history_rewrite_used,
+        "history_block": history_block,
+        "history_rewrite_block": history_rewrite_block,
+        "needs_history": eng.needs_history,
+        "text_paragraph": {
+            "is_enable": is_paragraph_enable,
+            "paragraph_end_str": paragraph_end_str,
+            "include_marker": include_marker,
+            "marker_contains": marker_contains,
+        },
+        "enable_structured_csv_lookup": enable_structured_csv_lookup,
+        "enable_exact_filter_first": enable_exact_filter_first,
+    }
+
+
+# ---- endpoints (FULL) ----
+
+@router.post("/query")
+async def run_query(body: QueryIn, request: Request):
+    ctx = await _prepare_query_context(body, request)
+
+    s = ctx["s"]
+    eng: RAGEngineQdrant = ctx["eng"]
+    redis_store = ctx["redis_store"]
+    Ids = ctx["Ids"]
+    original_query = ctx["original_query"]
+
     try:
-        # eng = make_engine(PROJECT_ROOT_API, s)
-        eng = _get_engine(request)
-
-        # redis_store = getattr(request.app.state, DEFAULT_REDIS_STORE, None)
-        redis_store = get_redis(request)
-
-        app_id, session_id, user_id, history_turns, history_rewrite_turns, history_ttl, max_turns = _resolve_ids_and_history(
-            body=body, settings=s
-        )
-
-        history_block = ""
-        history_rewrite_block = ""
-        history_used = 0
-        history_rewrite_used = 0
-        if eng.needs_history and redis_store is not None and history_turns > 0:
-            turns = await redis_store.get_last_turns(
-                app_id=app_id,
-                user_id=user_id,
-                session_id=session_id,
-                n=history_turns,
-            )
-            history_block = format_history_for_prompt(turns)
-            history_used = len(turns)
-
-            # Use a shorter slice for rewrite, if configured
-            if history_rewrite_turns > 0:
-                rewrite_turns = turns[:history_rewrite_turns] #turns[-history_rewrite_turns:] #turns[-history_rewrite_turns:]
-                history_rewrite_block = format_history_for_prompt(rewrite_turns)
-                history_rewrite_used = len(rewrite_turns)
-                # print("------------------")
-                # print("turns:", turns)
-                # print("------------------")
-                # print("-rewrite_turns:", rewrite_turns)
-                # print("------------------")
-                # rewrite_turns2 = turns[history_rewrite_turns:]
-                # print("rewrite_turns2:", rewrite_turns2)
-                # print("------------------")
-# turns[:N]   → first N items
-# turns[-N:]  → last N items
-# turns[N:]   → everything except first N items
-# turns[:-N]  → everything except last N items
-# turns[2:5]  → items with index 2, 3, and 4
-
-
-
-            await redis_store.add_log(f"[RAG] history_used={history_used}")
-            await redis_store.add_log(f"[RAG] history_rewrite_used={history_rewrite_used}")
-
-        original_query = body.query
         result, body.query, answerStr, retrieval_query = eng.answer(
-            history_block=history_block,
-            history_rewrite_block=history_rewrite_block,
+            history_block=ctx["history_block"],
+            history_rewrite_block=ctx["history_rewrite_block"],
             query=body.query,
-            top_k_retrieve=topk_retrieve,
-            top_k_use=topk_use,
-            enable_rerank=enable_rerank,
-            enable_exact_filter_first=enable_exact_filter_first,
+            top_k_retrieve=ctx["topk_retrieve"],
+            top_k_use=ctx["topk_use"],
+            enable_rerank=ctx["enable_rerank"],
+            enable_exact_filter_first=ctx["enable_exact_filter_first"],
         )
 
-        Ids = {
-            "app_id": app_id,
-            "user_id": user_id,
-            "session_id": session_id
-        }
+        payload = _build_payload(
+            s=s,
+            eng=eng,
+            Ids=Ids,
+            original_query=original_query,
+            final_query=body.query,
+            answerStr=answerStr,
+            result=result,
+            rewrite_query=retrieval_query,
+            history_used=ctx["history_used"],
+            history_rewrite_used=ctx["history_rewrite_used"],
+            history_block=ctx["history_block"],
+            history_rewrite_block=ctx["history_rewrite_block"],
+            topk_retrieve=ctx["topk_retrieve"],
+            topk_use=ctx["topk_use"],
+            enable_rerank=ctx["enable_rerank"],
+            is_paragraph_enable=ctx["is_paragraph_enable"],
+            paragraph_end_str=ctx["paragraph_end_str"],
+            include_marker=ctx["include_marker"],
+            marker_contains=ctx["marker_contains"],
+            enable_structured_csv_lookup=ctx["enable_structured_csv_lookup"],
+            enable_exact_filter_first=ctx["enable_exact_filter_first"],
+        )
 
-        queryStr = "".join([
-                    f"Query: {body.query}",
-                    "" if body.query == original_query else
-                    f"\n(modified from original:\n{original_query})"
-                ])
-        payload = {
-            "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
-            # "query": body.query,
-            "query": queryStr,
-            "answer": answerStr,
-            "settings": {"topk_retrieve": topk_retrieve, "topk_use": topk_use, "enable_rerank": enable_rerank},
-            "provider": {"main": s.get("main_provider"), "embedding": s.get("embedding_provider"), "translate": s.get("translate_provider"), "rewrite": s.get("rewrite_provider")},
-            "models": {"main": s.get("main_model"), "embedding": s.get("embedding_model"), "translate": s.get("translate_model"), "rewrite": s.get("rewrite_model")},
-            "Ids": Ids,            
-            "result": result,
-            "enable_auto_translate": eng.enable_auto_translate,
-            "enable_rewrite": eng.enable_rewrite,
-            "rewrite_query": retrieval_query,
-            "history_used": history_used,
-            "history_rewrite_used": history_rewrite_used,
-            "history_block": history_block,
-            "history_rewrite_block": history_rewrite_block,
-            "needs_history" : eng.needs_history,
-            "text_paragraph": {"is_enable": is_paragraph_enable, "paragraph_end_str": paragraph_end_str, "include_marker": include_marker, "marker_contains":marker_contains},
-            "enable_structured_csv_lookup": enable_structured_csv_lookup,
-            "enable_exact_filter_first": enable_exact_filter_first,
-        }
-        
-        # append to redis history after answer
         if redis_store is not None:
             try:
                 await redis_store.append_turn(
-                    app_id=app_id,
-                    user_id=user_id,
-                    session_id=session_id,
+                    app_id=Ids["app_id"],
+                    user_id=Ids["user_id"],
+                    session_id=Ids["session_id"],
                     question=body.query,
                     answer=str(result.get("answer", "")),
-                    # ttl_seconds=history_ttl,
-                    # max_turns=max_turns
                 )
             except Exception as e:
                 await redis_store.add_log(f"[Redis] append_turn failed: {e}")
 
-        await redis_store.add_result(payload)
+            await redis_store.add_result(payload)
+
         return payload
 
     except Exception as e:
-        await redis_store.add_log(f"[ERROR] query: {e}")
+        if redis_store is not None:
+            await redis_store.add_log(f"[ERROR] query: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
+
+@router.post("/query_stream")
+async def run_query_stream(body: QueryIn, request: Request):
+    ctx = await _prepare_query_context(body, request)
+
+    s = ctx["s"]
+    eng: RAGEngineQdrant = ctx["eng"]
+    redis_store = ctx["redis_store"]
+    Ids = ctx["Ids"]
+    original_query = ctx["original_query"]
+
+    plan = eng.build_answer_plan(
+        history_block=ctx["history_block"],
+        history_rewrite_block=ctx["history_rewrite_block"],
+        query=body.query,
+        top_k_retrieve=ctx["topk_retrieve"],
+        top_k_use=ctx["topk_use"],
+        enable_rerank=ctx["enable_rerank"],
+        enable_exact_filter_first=ctx["enable_exact_filter_first"],
+    )
+
+    async def event_gen():
+        answer_parts = []
+
+        if plan.get("no_hits"):
+            answerStr = "No retrieved data. Build the index first."
+            result = {"answer": answerStr, "context": "", "hits": [], "selected": [], "latency": 0.0}
+
+            payload = _build_payload(
+                s=s,
+                eng=eng,
+                Ids=Ids,
+                original_query=original_query,
+                final_query=plan.get("query", ""),
+                answerStr=answerStr,
+                result=result,
+                rewrite_query=plan.get("rewrite_query", ""),
+                history_used=ctx["history_used"],
+                history_rewrite_used=ctx["history_rewrite_used"],
+                history_block=ctx["history_block"],
+                history_rewrite_block=ctx["history_rewrite_block"],
+                topk_retrieve=ctx["topk_retrieve"],
+                topk_use=ctx["topk_use"],
+                enable_rerank=ctx["enable_rerank"],
+                is_paragraph_enable=ctx["is_paragraph_enable"],
+                paragraph_end_str=ctx["paragraph_end_str"],
+                include_marker=ctx["include_marker"],
+                marker_contains=ctx["marker_contains"],
+                enable_structured_csv_lookup=ctx["enable_structured_csv_lookup"],
+                enable_exact_filter_first=ctx["enable_exact_filter_first"],
+            )
+
+            yield f"event: token\ndata: {json.dumps({'t': answerStr})}\n\n"
+            yield f"event: done\ndata: {json.dumps(payload)}\n\n"
+
+            if redis_store is not None:
+                await redis_store.add_result(payload)
+            return
+
+        prompt = plan["prompt"]
+
+        for chunk in eng.chat_stream(prompt):
+            if await request.is_disconnected():
+                break
+            answer_parts.append(chunk)
+            yield f"event: token\ndata: {json.dumps({'t': chunk})}\n\n"
+            await asyncio.sleep(0)
+
+        answerStr = "".join(answer_parts)
+
+        result = {
+            "answer": answerStr,
+            "context": plan.get("context", ""),
+            "hits": plan.get("hits", []),
+            "selected": plan.get("selected", []),
+            "latency": 0.0,
+            "collection": plan.get("collection"),
+            "rewrite_query": plan.get("rewrite_query", ""),
+        }
+
+        payload = _build_payload(
+            s=s,
+            eng=eng,
+            Ids=Ids,
+            original_query=original_query,
+            final_query=plan.get("query", ""),
+            answerStr=answerStr,
+            result=result,
+            rewrite_query=plan.get("rewrite_query", ""),
+            history_used=ctx["history_used"],
+            history_rewrite_used=ctx["history_rewrite_used"],
+            history_block=ctx["history_block"],
+            history_rewrite_block=ctx["history_rewrite_block"],
+            topk_retrieve=ctx["topk_retrieve"],
+            topk_use=ctx["topk_use"],
+            enable_rerank=ctx["enable_rerank"],
+            is_paragraph_enable=ctx["is_paragraph_enable"],
+            paragraph_end_str=ctx["paragraph_end_str"],
+            include_marker=ctx["include_marker"],
+            marker_contains=ctx["marker_contains"],
+            enable_structured_csv_lookup=ctx["enable_structured_csv_lookup"],
+            enable_exact_filter_first=ctx["enable_exact_filter_first"],
+        )
+
+        if redis_store is not None:
+            try:
+                await redis_store.append_turn(
+                    app_id=Ids["app_id"],
+                    user_id=Ids["user_id"],
+                    session_id=Ids["session_id"],
+                    question=plan.get("query", ""),
+                    answer=str(result.get("answer", "")),
+                )
+            except Exception as e:
+                await redis_store.add_log(f"[Redis] append_turn failed: {e}")
+
+            await redis_store.add_result(payload)
+
+        yield f"event: done\ndata: {json.dumps(payload)}\n\n"
+
+    return StreamingResponse(event_gen(), media_type="text/event-stream")
+
+    
 # def _resolve_ids_and_history(body: QueryIn, settings: dict):
 #     app_id = body.app_id or settings.get("app_id", "rag_api")
 #     session_id = body.session_id or settings.get("session_id", "default")

@@ -39,6 +39,12 @@ RagToSql give me a sql: PostgreSQL - MCP give me the answer of my question in BD
 qdrant MCP
 PostgreSQL MCP
 SalesForce MCP
+
+** to protect python code on the server 
+here is what gemini advice 
+https://gemini.google.com/share/4c3031df7c0c
+to translate python to C then compile and deploy and run !
+
 ----------------
 * Option 1 (Best choice): PostgreSQL as RAG memory
 Use PostgreSQL to store:

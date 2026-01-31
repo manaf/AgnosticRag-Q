@@ -2,6 +2,7 @@ from __future__ import annotations
 import os
 import numpy as np
 from google import genai
+from pyparsing import Iterable
 from .base import EmbeddingProvider, ChatProvider
 
 def _key(api_key: str | None) -> str:
@@ -32,3 +33,14 @@ class GeminiChat(ChatProvider):
     def chat(self, prompt: str) -> str:
         r = self.client.models.generate_content(model=self.model, contents=prompt)
         return getattr(r, "text", "") or ""
+
+    # Best-effort streaming (SDK dependent)
+    def stream_chat(self, prompt: str) -> Iterable[str]:
+        stream_fn = getattr(self.client.models, "generate_content_stream", None)
+        if callable(stream_fn):
+            for part in stream_fn(model=self.model, contents=prompt):
+                txt = getattr(part, "text", "")
+                if txt:
+                    yield txt
+        else:
+            yield self.chat(prompt)
