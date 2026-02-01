@@ -1,11 +1,12 @@
 from __future__ import annotations
 
+from collections import OrderedDict
 import json
 import re
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, Optional, List
+from typing import Any, Dict, Optional, List, Tuple
 
 import numpy as np
 import pandas as pd
@@ -481,6 +482,53 @@ class RAGEngineQdrant:
         self._ensure_collection(dim)
 
     # For CSV 
+    # Captures: Key = Value   (Value can include commas/spaces until | or newline)
+    PAIR_RE = re.compile(r"([A-Za-z_][A-Za-z0-9_ ]*)\s*=\s*([^|\n\r]+)")
+
+    # For CSV 
+    @staticmethod
+    def normalize_key(k: str) -> str:
+        k = k.strip().lower()
+        k = re.sub(r"[^a-z0-9]+", "", k)
+        return k
+
+    # For CSV 
+    @staticmethod
+    def dedupe_pairs_keep_last(pairs: List[Tuple[str, str]]) -> List[Tuple[str, str]]:
+        """
+        Dedupe by normalized key, keep the LAST value.
+        """
+        temp = OrderedDict()
+        for k, v in pairs:
+            nk = RAGEngineQdrant.normalize_key(k)
+            temp[nk] = (k, v)  # last wins
+        return list(temp.values())
+    
+    # For CSV 
+    @staticmethod
+    def extract_kv_pairs(user_text: str) -> List[Tuple[str, str]]:
+        pairs = []
+        for m in RAGEngineQdrant.PAIR_RE.finditer(user_text):
+            key = m.group(1).strip().replace(" ", "")
+            val = m.group(2).strip()
+            val = re.sub(r"\s+", " ", val).strip()
+            pairs.append((key, val))
+        return pairs
+
+    # For CSV : get only key=value pairs from human query
+    @staticmethod
+    def canonical_kv_only(user_text: str) -> str:
+        """
+        Extract ONLY key=value pairs from a human query.
+        Output format: Key=Value | Key=Value | ...
+        """
+        pairs = RAGEngineQdrant.extract_kv_pairs(user_text)
+        if not pairs:
+            return ""  # no key=value found
+        pairs = RAGEngineQdrant.dedupe_pairs_keep_last(pairs)
+        return " | ".join([f"{k}={v}" for k, v in pairs])
+    
+    # For CSV 
     @staticmethod
     def _parse_kv_query(query: str) -> Dict[str, str]:
         """
@@ -515,9 +563,13 @@ class RAGEngineQdrant:
             return []
         self._ensure_ready_for_query()
 
+        query_kv_only = query
         if enable_exact_filter_first:
             # 1) Exact filter search first (for structured key=value queries) : csv row to payload fields
-            kv = self._parse_kv_query(query)
+            # print(f"Qdrant: query... \n{query}")
+            # print(f"Qdrant: canonical_kv_only... \n{self.canonical_kv_only(query)}")
+            query_kv_only = self.canonical_kv_only(query)
+            kv = self._parse_kv_query(query_kv_only)
             if kv:
                 must_conditions = [
                     qmodels.FieldCondition(key=k, match=qmodels.MatchValue(value=v))
@@ -546,7 +598,7 @@ class RAGEngineQdrant:
                     return out
 
         # 2) Fallback to vector similarity        
-        qvec = self._embed(query).tolist()
+        qvec = self._embed(query_kv_only).tolist()
         res = self.client.query_points(
             collection_name=self.collection_name,
             query=qvec,
