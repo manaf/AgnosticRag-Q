@@ -45,6 +45,67 @@ here is what gemini advice
 https://gemini.google.com/share/4c3031df7c0c
 to translate python to C then compile and deploy and run !
 
+*** Qdrant as Hybrid Search : BM25 (sparse) + Dense embeddings
+    Qdrant setup is Hybrid Retrieval: semantic (dense vectors) + keyword (BM25 sparse), fused together.
+
+*** Rerank uses the same chat LLM
+----------------
+1) Allow rewrite even without history
+2) Hybrid Retrieval (Vector + Keyword) : semantic / Keyword
+3) Use a dedicated reranker (cross-encoder)
+4) Use MMR / diversity selection
+5) Stronger metadata-aware retrieval
+6) Add evaluation (very important for production)
+hybrid search
+
+🔧 Biggest quality gains:
+hybrid retrieval
+standalone rewrite
+better reranking
+MMR
+metadata-driven filtering
+design a hybrid retrieval flow
+
+1) Allow rewrite even without history
+---Use when: history == "" --rewrite prompt---
+
+You are a query rewriting assistant for a retrieval-augmented generation (RAG) system.
+
+Your task is to rewrite the user's question into a single, clear, standalone search query
+that can be used to retrieve relevant documents from a vector database.
+
+Rules:
+- Do NOT introduce new topics or assumptions.
+- Do NOT answer the user.
+- Do NOT add conversational or explanatory text.
+- Use concise, factual language suitable for search.
+- Output ONLY the rewritten search query.
+- If the user question is already clear and standalone, return it unchanged.
+
+User question:
+{query}
+---Use when: history != "" --rewrite prompt---
+
+You are a query rewriting assistant for a retrieval-augmented generation (RAG) system.
+
+Your task is to rewrite the user's current question into a single, clear, standalone search query
+that can be used to retrieve relevant documents from a vector database.
+
+Rules:
+- Use the conversation history ONLY to resolve references
+  (e.g., "it", "that", "the second one", "those settings").
+- Do NOT introduce new topics or assumptions.
+- Do NOT answer the user.
+- Do NOT include conversational or explanatory text.
+- Output ONLY the rewritten search query.
+- If the user question is already clear and standalone, return it unchanged.
+
+Conversation history:
+{history}
+
+Current user question:
+{query}
+---
 ----------------
 * Option 1 (Best choice): PostgreSQL as RAG memory
 Use PostgreSQL to store:

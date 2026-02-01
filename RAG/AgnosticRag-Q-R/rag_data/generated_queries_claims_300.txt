@@ -7,7 +7,7 @@ Initial_PlanName=Plan 366
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A00.00
 Initial_SecondaryDiagnosisCode=H54.10, H66.93, F01.21, C28.25
-The Initial_ActivityDenailCode is CODE-256
+The Initial_ActivityDenialCode is CODE-256
 #1
 
 ClaimType=OP
@@ -19,7 +19,7 @@ Initial_PlanName=Plan 441
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A00.01
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is ELIG-648
+The Initial_ActivityDenialCode is ELIG-648
 #2
 
 ClaimType=OP
@@ -31,7 +31,7 @@ Initial_PlanName=Plan 283
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A00.02
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is MNEC-430
+The Initial_ActivityDenialCode is MNEC-430
 #3
 
 ClaimType=OP
@@ -43,7 +43,7 @@ Initial_PlanName=Plan 203
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A00.03
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is MNEC-200
+The Initial_ActivityDenialCode is MNEC-200
 #4
 
 ClaimType=OP
@@ -55,7 +55,7 @@ Initial_PlanName=Gold Plan
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A00.04
 Initial_SecondaryDiagnosisCode=H86.04, A21.20, H09.45
-The Initial_ActivityDenailCode is AUTH-240
+The Initial_ActivityDenialCode is AUTH-240
 #5
 
 ClaimType=OP
@@ -67,7 +67,7 @@ Initial_PlanName=Plan 304
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A00.05
 Initial_SecondaryDiagnosisCode=D09.56, D51.52, C80.11, E25.81
-The Initial_ActivityDenailCode is ELIG-653
+The Initial_ActivityDenialCode is ELIG-653
 #6
 
 ClaimType=OP
@@ -79,7 +79,7 @@ Initial_PlanName=Plan 454
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A00.06
 Initial_SecondaryDiagnosisCode=J82.90, D87.36
-The Initial_ActivityDenailCode is MISS-167
+The Initial_ActivityDenialCode is MISS-167
 #7
 
 ClaimType=OP
@@ -91,7 +91,7 @@ Initial_PlanName=Plan 65
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A00.07
 Initial_SecondaryDiagnosisCode=E37.27C
-The Initial_ActivityDenailCode is CLAI-278
+The Initial_ActivityDenialCode is CLAI-278
 #8
 
 ClaimType=OP
@@ -103,7 +103,7 @@ Initial_PlanName=Plan 117
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A00.08
 Initial_SecondaryDiagnosisCode=D18.75, A30.53
-The Initial_ActivityDenailCode is PRCE-994
+The Initial_ActivityDenialCode is PRCE-994
 #9
 
 ClaimType=OP
@@ -115,7 +115,7 @@ Initial_PlanName=Plan 261
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A00.09
 Initial_SecondaryDiagnosisCode=C82.91, G43.51, B80.73
-The Initial_ActivityDenailCode is AUTH-971
+The Initial_ActivityDenialCode is AUTH-971
 #10
 
 ClaimType=OP
@@ -127,7 +127,7 @@ Initial_PlanName=Plan 264
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A00.10
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is CODE-876
+The Initial_ActivityDenialCode is CODE-876
 #11
 
 ClaimType=OP
@@ -139,7 +139,7 @@ Initial_PlanName=Plan 208
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A00.11
 Initial_SecondaryDiagnosisCode=C33.04, B05.80, J46.46, E68.26
-The Initial_ActivityDenailCode is COVR-108
+The Initial_ActivityDenialCode is COVR-108
 #12
 
 ClaimType=OP
@@ -151,7 +151,7 @@ Initial_PlanName=Plan 68
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A00.12
 Initial_SecondaryDiagnosisCode=G53.02
-The Initial_ActivityDenailCode is PRCE-335
+The Initial_ActivityDenialCode is PRCE-335
 #13
 
 ClaimType=OP
@@ -163,7 +163,7 @@ Initial_PlanName=Plan 239
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A00.13
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is ELIG-047
+The Initial_ActivityDenialCode is ELIG-047
 #14
 
 ClaimType=OP
@@ -175,7 +175,7 @@ Initial_PlanName=Plan 249
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A00.14
 Initial_SecondaryDiagnosisCode=G93.61, B50.01
-The Initial_ActivityDenailCode is AUTH-461
+The Initial_ActivityDenialCode is AUTH-461
 #15
 
 ClaimType=OP
@@ -187,7 +187,7 @@ Initial_PlanName=Plan 87
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A00.15
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is DUPL-262
+The Initial_ActivityDenialCode is DUPL-262
 #16
 
 ClaimType=OP
@@ -199,7 +199,7 @@ Initial_PlanName=Plan 302
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A00.16
 Initial_SecondaryDiagnosisCode=E12.51, C55.23, C57.36, H45.24
-The Initial_ActivityDenailCode is CODE-355
+The Initial_ActivityDenialCode is CODE-355
 #17
 
 ClaimType=OP
@@ -211,7 +211,7 @@ Initial_PlanName=Plan 433
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A00.17
 Initial_SecondaryDiagnosisCode=J76.73, I00.65, A70.08, A77.38
-The Initial_ActivityDenailCode is ELIG-893
+The Initial_ActivityDenialCode is ELIG-893
 #18
 
 ClaimType=OP
@@ -223,7 +223,7 @@ Initial_PlanName=Plan 38
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A00.18
 Initial_SecondaryDiagnosisCode=H36.41, F77.28, B29.22, C05.51
-The Initial_ActivityDenailCode is DUPL-881
+The Initial_ActivityDenialCode is DUPL-881
 #19
 
 ClaimType=OP
@@ -235,7 +235,7 @@ Initial_PlanName=Plan 34
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A00.19
 Initial_SecondaryDiagnosisCode=I01.35, B15.90, D30.92, D21.26
-The Initial_ActivityDenailCode is PRCE-063
+The Initial_ActivityDenialCode is PRCE-063
 #20
 
 ClaimType=OP
@@ -247,7 +247,7 @@ Initial_PlanName=Plan 281
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A00.20
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is CODE-573
+The Initial_ActivityDenialCode is CODE-573
 #21
 
 ClaimType=OP
@@ -259,7 +259,7 @@ Initial_PlanName=Plan 390
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A00.21
 Initial_SecondaryDiagnosisCode=A64.48C, H13.49
-The Initial_ActivityDenailCode is MNEC-382
+The Initial_ActivityDenialCode is MNEC-382
 #22
 
 ClaimType=OP
@@ -271,7 +271,7 @@ Initial_PlanName=Plan 45
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A00.22
 Initial_SecondaryDiagnosisCode=B93.47, D22.93, D40.87, J24.00
-The Initial_ActivityDenailCode is MISS-104
+The Initial_ActivityDenialCode is MISS-104
 #23
 
 ClaimType=OP
@@ -283,7 +283,7 @@ Initial_PlanName=Plan 472
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A00.23
 Initial_SecondaryDiagnosisCode=F92.05, I14.97
-The Initial_ActivityDenailCode is INVL-201
+The Initial_ActivityDenialCode is INVL-201
 #24
 
 ClaimType=OP
@@ -295,7 +295,7 @@ Initial_PlanName=Plan 235
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A00.24
 Initial_SecondaryDiagnosisCode=A08.61, A39.06, D52.76, H49.69
-The Initial_ActivityDenailCode is CODE-551
+The Initial_ActivityDenialCode is CODE-551
 #25
 
 ClaimType=OP
@@ -307,7 +307,7 @@ Initial_PlanName=Plan 47
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A00.25
 Initial_SecondaryDiagnosisCode=D46.54
-The Initial_ActivityDenailCode is PRCE-340
+The Initial_ActivityDenialCode is PRCE-340
 #26
 
 ClaimType=OP
@@ -319,7 +319,7 @@ Initial_PlanName=Plan 220
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A00.26
 Initial_SecondaryDiagnosisCode=D59.46, H29.71
-The Initial_ActivityDenailCode is INVL-367
+The Initial_ActivityDenialCode is INVL-367
 #27
 
 ClaimType=OP
@@ -331,7 +331,7 @@ Initial_PlanName=Plan 213
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A00.27
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is MISS-623
+The Initial_ActivityDenialCode is MISS-623
 #28
 
 ClaimType=OP
@@ -343,7 +343,7 @@ Initial_PlanName=Plan 191
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A00.28
 Initial_SecondaryDiagnosisCode=H03.19, I26.45, G45.45
-The Initial_ActivityDenailCode is AUTH-746
+The Initial_ActivityDenialCode is AUTH-746
 #29
 
 ClaimType=OP
@@ -355,7 +355,7 @@ Initial_PlanName=Plan 290
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A00.29
 Initial_SecondaryDiagnosisCode=H12.85, E18.06, D24.48
-The Initial_ActivityDenailCode is ELIG-688
+The Initial_ActivityDenialCode is ELIG-688
 #30
 
 ClaimType=OP
@@ -367,7 +367,7 @@ Initial_PlanName=Plan 119
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A00.30
 Initial_SecondaryDiagnosisCode=E76.25, F02.41, F13.46
-The Initial_ActivityDenailCode is CODE-170
+The Initial_ActivityDenialCode is CODE-170
 #31
 
 ClaimType=OP
@@ -379,7 +379,7 @@ Initial_PlanName=Plan 496
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A00.31
 Initial_SecondaryDiagnosisCode=B35.03, J02.37
-The Initial_ActivityDenailCode is AUTH-472
+The Initial_ActivityDenialCode is AUTH-472
 #32
 
 ClaimType=OP
@@ -391,7 +391,7 @@ Initial_PlanName=Plan 138
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A00.32
 Initial_SecondaryDiagnosisCode=H39.69, D83.83, F21.91
-The Initial_ActivityDenailCode is PRCE-161
+The Initial_ActivityDenialCode is PRCE-161
 #33
 
 ClaimType=OP
@@ -403,7 +403,7 @@ Initial_PlanName=Plan 432
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A00.33
 Initial_SecondaryDiagnosisCode=F89.12C, B97.27, D44.04
-The Initial_ActivityDenailCode is PRCE-169
+The Initial_ActivityDenialCode is PRCE-169
 #34
 
 ClaimType=OP
@@ -415,7 +415,7 @@ Initial_PlanName=Plan 409
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A00.34
 Initial_SecondaryDiagnosisCode=F44.73, J25.83, A50.15
-The Initial_ActivityDenailCode is AUTH-690
+The Initial_ActivityDenialCode is AUTH-690
 #35
 
 ClaimType=OP
@@ -427,7 +427,7 @@ Initial_PlanName=Plan 204
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A00.35
 Initial_SecondaryDiagnosisCode=E83.47, H70.66
-The Initial_ActivityDenailCode is INVL-872
+The Initial_ActivityDenialCode is INVL-872
 #36
 
 ClaimType=OP
@@ -439,7 +439,7 @@ Initial_PlanName=Plan 91
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A00.36
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is MNEC-279
+The Initial_ActivityDenialCode is MNEC-279
 #37
 
 ClaimType=OP
@@ -451,7 +451,7 @@ Initial_PlanName=Plan 484
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A00.37
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is CLAI-905
+The Initial_ActivityDenialCode is CLAI-905
 #38
 
 ClaimType=OP
@@ -463,7 +463,7 @@ Initial_PlanName=Plan 284
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A00.38
 Initial_SecondaryDiagnosisCode=A05.09, C99.65
-The Initial_ActivityDenailCode is CLAI-729
+The Initial_ActivityDenialCode is CLAI-729
 #39
 
 ClaimType=OP
@@ -475,7 +475,7 @@ Initial_PlanName=Plan 161
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A00.39
 Initial_SecondaryDiagnosisCode=E38.89
-The Initial_ActivityDenailCode is DUPL-557
+The Initial_ActivityDenialCode is DUPL-557
 #40
 
 ClaimType=OP
@@ -487,7 +487,7 @@ Initial_PlanName=Plan 70
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A00.40
 Initial_SecondaryDiagnosisCode=J84.08
-The Initial_ActivityDenailCode is CODE-960
+The Initial_ActivityDenialCode is CODE-960
 #41
 
 ClaimType=OP
@@ -499,7 +499,7 @@ Initial_PlanName=Plan 166
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A00.41
 Initial_SecondaryDiagnosisCode=B94.98, C89.14, C74.74
-The Initial_ActivityDenailCode is ELIG-034
+The Initial_ActivityDenialCode is ELIG-034
 #42
 
 ClaimType=OP
@@ -511,7 +511,7 @@ Initial_PlanName=Plan 324
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A00.42
 Initial_SecondaryDiagnosisCode=H21.87, I64.19
-The Initial_ActivityDenailCode is MISS-398
+The Initial_ActivityDenialCode is MISS-398
 #43
 
 ClaimType=OP
@@ -523,7 +523,7 @@ Initial_PlanName=Plan 250
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A00.43
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is AUTH-444
+The Initial_ActivityDenialCode is AUTH-444
 #44
 
 ClaimType=OP
@@ -535,7 +535,7 @@ Initial_PlanName=Plan 27
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A00.44
 Initial_SecondaryDiagnosisCode=F00.18, C16.67, D24.46, G31.74
-The Initial_ActivityDenailCode is CLAI-576
+The Initial_ActivityDenialCode is CLAI-576
 #45
 
 ClaimType=OP
@@ -547,7 +547,7 @@ Initial_PlanName=Plan 389
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A00.45
 Initial_SecondaryDiagnosisCode=E31.98, E98.21, D99.00, B68.97
-The Initial_ActivityDenailCode is CLAI-893
+The Initial_ActivityDenialCode is CLAI-893
 #46
 
 ClaimType=OP
@@ -559,7 +559,7 @@ Initial_PlanName=Plan 156
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A00.46
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is MISS-838
+The Initial_ActivityDenialCode is MISS-838
 #47
 
 ClaimType=OP
@@ -571,7 +571,7 @@ Initial_PlanName=Plan 91
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A00.47
 Initial_SecondaryDiagnosisCode=I88.46A
-The Initial_ActivityDenailCode is ELIG-360
+The Initial_ActivityDenialCode is ELIG-360
 #48
 
 ClaimType=OP
@@ -583,7 +583,7 @@ Initial_PlanName=Plan 348
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A00.48
 Initial_SecondaryDiagnosisCode=I21.27, D71.53
-The Initial_ActivityDenailCode is CODE-378
+The Initial_ActivityDenialCode is CODE-378
 #49
 
 ClaimType=OP
@@ -595,7 +595,7 @@ Initial_PlanName=Plan 370
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A00.49
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is AUTH-311
+The Initial_ActivityDenialCode is AUTH-311
 #50
 
 ClaimType=OP
@@ -607,7 +607,7 @@ Initial_PlanName=Plan 410
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A00.50
 Initial_SecondaryDiagnosisCode=E88.16
-The Initial_ActivityDenailCode is PRCE-975
+The Initial_ActivityDenialCode is PRCE-975
 #51
 
 ClaimType=OP
@@ -619,7 +619,7 @@ Initial_PlanName=Migration Plan
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A00.51
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is ELIG-239
+The Initial_ActivityDenialCode is ELIG-239
 #52
 
 ClaimType=OP
@@ -631,7 +631,7 @@ Initial_PlanName=Plan 190
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A00.52
 Initial_SecondaryDiagnosisCode=D90.57, G69.31, G77.02, G72.66
-The Initial_ActivityDenailCode is INVL-829
+The Initial_ActivityDenialCode is INVL-829
 #53
 
 ClaimType=OP
@@ -643,7 +643,7 @@ Initial_PlanName=Plan 127
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A00.53
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is MISS-408
+The Initial_ActivityDenialCode is MISS-408
 #54
 
 ClaimType=OP
@@ -655,7 +655,7 @@ Initial_PlanName=Plan 288
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A00.54
 Initial_SecondaryDiagnosisCode=E72.53
-The Initial_ActivityDenailCode is DUPL-075
+The Initial_ActivityDenialCode is DUPL-075
 #55
 
 ClaimType=OP
@@ -667,7 +667,7 @@ Initial_PlanName=Plan 488
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A00.55
 Initial_SecondaryDiagnosisCode=A43.32, D78.50, G01.25
-The Initial_ActivityDenailCode is PRCE-047
+The Initial_ActivityDenialCode is PRCE-047
 #56
 
 ClaimType=OP
@@ -679,7 +679,7 @@ Initial_PlanName=Plan 54
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A00.56
 Initial_SecondaryDiagnosisCode=H80.83, C89.74, A11.44, F26.56
-The Initial_ActivityDenailCode is AUTH-695
+The Initial_ActivityDenialCode is AUTH-695
 #57
 
 ClaimType=OP
@@ -691,7 +691,7 @@ Initial_PlanName=Plan 326
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A00.57
 Initial_SecondaryDiagnosisCode=A87.19, B19.38, I61.44
-The Initial_ActivityDenailCode is PRCE-466
+The Initial_ActivityDenialCode is PRCE-466
 #58
 
 ClaimType=OP
@@ -703,7 +703,7 @@ Initial_PlanName=Plan 219
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A00.58
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is ELIG-049
+The Initial_ActivityDenialCode is ELIG-049
 #59
 
 ClaimType=OP
@@ -715,7 +715,7 @@ Initial_PlanName=Plan 228
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A00.59
 Initial_SecondaryDiagnosisCode=H22.42, I89.76
-The Initial_ActivityDenailCode is PRCE-038
+The Initial_ActivityDenialCode is PRCE-038
 #60
 
 ClaimType=OP
@@ -727,7 +727,7 @@ Initial_PlanName=Plan 471
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A00.60
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is PRCE-018
+The Initial_ActivityDenialCode is PRCE-018
 #61
 
 ClaimType=OP
@@ -739,7 +739,7 @@ Initial_PlanName=Plan 365
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A00.61
 Initial_SecondaryDiagnosisCode=B82.49, G98.49, B61.52
-The Initial_ActivityDenailCode is CLAI-027
+The Initial_ActivityDenialCode is CLAI-027
 #62
 
 ClaimType=OP
@@ -751,7 +751,7 @@ Initial_PlanName=Plan 41
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A00.62
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is CLAI-464
+The Initial_ActivityDenialCode is CLAI-464
 #63
 
 ClaimType=OP
@@ -763,7 +763,7 @@ Initial_PlanName=Plan 214
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A00.63
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is MNEC-324
+The Initial_ActivityDenialCode is MNEC-324
 #64
 
 ClaimType=OP
@@ -775,7 +775,7 @@ Initial_PlanName=Plan 370
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A00.64
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is PRCE-552
+The Initial_ActivityDenialCode is PRCE-552
 #65
 
 ClaimType=OP
@@ -787,7 +787,7 @@ Initial_PlanName=Plan 48
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A00.65
 Initial_SecondaryDiagnosisCode=J60.88A, F15.22, D12.72, C73.07
-The Initial_ActivityDenailCode is INVL-676
+The Initial_ActivityDenialCode is INVL-676
 #66
 
 ClaimType=OP
@@ -799,7 +799,7 @@ Initial_PlanName=Plan 250
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A00.66
 Initial_SecondaryDiagnosisCode=I56.90B, I54.66, D20.27, E80.22
-The Initial_ActivityDenailCode is MNEC-402
+The Initial_ActivityDenialCode is MNEC-402
 #67
 
 ClaimType=OP
@@ -811,7 +811,7 @@ Initial_PlanName=Plan 246
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A00.67
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is CLAI-195
+The Initial_ActivityDenialCode is CLAI-195
 #68
 
 ClaimType=OP
@@ -823,7 +823,7 @@ Initial_PlanName=Plan 31
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A00.68
 Initial_SecondaryDiagnosisCode=E03.81, D33.26, E01.72
-The Initial_ActivityDenailCode is COVR-496
+The Initial_ActivityDenialCode is COVR-496
 #69
 
 ClaimType=OP
@@ -835,7 +835,7 @@ Initial_PlanName=Plan 478
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A00.69
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is CODE-313
+The Initial_ActivityDenialCode is CODE-313
 #70
 
 ClaimType=OP
@@ -847,7 +847,7 @@ Initial_PlanName=Plan 181
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A00.70
 Initial_SecondaryDiagnosisCode=E39.62, D15.75, J93.13, D17.40
-The Initial_ActivityDenailCode is CLAI-489
+The Initial_ActivityDenialCode is CLAI-489
 #71
 
 ClaimType=OP
@@ -859,7 +859,7 @@ Initial_PlanName=Plan 132
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A00.71
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is COVR-381
+The Initial_ActivityDenialCode is COVR-381
 #72
 
 ClaimType=OP
@@ -871,7 +871,7 @@ Initial_PlanName=Plan 39
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A00.72
 Initial_SecondaryDiagnosisCode=I33.14, D78.25, H65.43
-The Initial_ActivityDenailCode is CLAI-891
+The Initial_ActivityDenialCode is CLAI-891
 #73
 
 ClaimType=OP
@@ -883,7 +883,7 @@ Initial_PlanName=Plan 20
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A00.73
 Initial_SecondaryDiagnosisCode=A46.25, E87.83, B03.26, E67.15
-The Initial_ActivityDenailCode is MNEC-461
+The Initial_ActivityDenialCode is MNEC-461
 #74
 
 ClaimType=OP
@@ -895,7 +895,7 @@ Initial_PlanName=Plan 93
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A00.74
 Initial_SecondaryDiagnosisCode=I42.84, G59.62, J10.33, C50.59
-The Initial_ActivityDenailCode is MISS-567
+The Initial_ActivityDenialCode is MISS-567
 #75
 
 ClaimType=OP
@@ -907,7 +907,7 @@ Initial_PlanName=Plan 369
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A00.75
 Initial_SecondaryDiagnosisCode=J03.77, I81.92
-The Initial_ActivityDenailCode is COVR-523
+The Initial_ActivityDenialCode is COVR-523
 #76
 
 ClaimType=OP
@@ -919,7 +919,7 @@ Initial_PlanName=Plan 129
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A00.76
 Initial_SecondaryDiagnosisCode=B85.11, D75.44, E90.57, I26.05
-The Initial_ActivityDenailCode is PRCE-576
+The Initial_ActivityDenialCode is PRCE-576
 #77
 
 ClaimType=OP
@@ -931,7 +931,7 @@ Initial_PlanName=Plan 224
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A00.77
 Initial_SecondaryDiagnosisCode=J66.46, F13.16, E54.87
-The Initial_ActivityDenailCode is CODE-291
+The Initial_ActivityDenialCode is CODE-291
 #78
 
 ClaimType=OP
@@ -943,7 +943,7 @@ Initial_PlanName=Plan 329
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A00.78
 Initial_SecondaryDiagnosisCode=J65.59, A44.93, I78.19
-The Initial_ActivityDenailCode is MNEC-420
+The Initial_ActivityDenialCode is MNEC-420
 #79
 
 ClaimType=OP
@@ -955,7 +955,7 @@ Initial_PlanName=Plan 163
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A00.79
 Initial_SecondaryDiagnosisCode=G14.26, I27.38, F14.02
-The Initial_ActivityDenailCode is DUPL-372
+The Initial_ActivityDenialCode is DUPL-372
 #80
 
 ClaimType=OP
@@ -967,7 +967,7 @@ Initial_PlanName=Plan 200
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A00.80
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is INVL-163
+The Initial_ActivityDenialCode is INVL-163
 #81
 
 ClaimType=OP
@@ -979,7 +979,7 @@ Initial_PlanName=Plan 241
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A00.81
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is COVR-493
+The Initial_ActivityDenialCode is COVR-493
 #82
 
 ClaimType=OP
@@ -991,7 +991,7 @@ Initial_PlanName=Plan 452
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A00.82
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is PRCE-861
+The Initial_ActivityDenialCode is PRCE-861
 #83
 
 ClaimType=OP
@@ -1003,7 +1003,7 @@ Initial_PlanName=Plan 465
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A00.83
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is PRCE-741
+The Initial_ActivityDenialCode is PRCE-741
 #84
 
 ClaimType=OP
@@ -1015,7 +1015,7 @@ Initial_PlanName=Plan 140
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A00.84
 Initial_SecondaryDiagnosisCode=B70.74, F32.34
-The Initial_ActivityDenailCode is PRCE-980
+The Initial_ActivityDenialCode is PRCE-980
 #85
 
 ClaimType=OP
@@ -1027,7 +1027,7 @@ Initial_PlanName=Plan 120
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A00.85
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is INVL-415
+The Initial_ActivityDenialCode is INVL-415
 #86
 
 ClaimType=OP
@@ -1039,7 +1039,7 @@ Initial_PlanName=Plan 198
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A00.86
 Initial_SecondaryDiagnosisCode=C09.58
-The Initial_ActivityDenailCode is ELIG-282
+The Initial_ActivityDenialCode is ELIG-282
 #87
 
 ClaimType=OP
@@ -1051,7 +1051,7 @@ Initial_PlanName=Plan 95
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A00.87
 Initial_SecondaryDiagnosisCode=A02.44, A00.75, I03.51
-The Initial_ActivityDenailCode is CLAI-803
+The Initial_ActivityDenialCode is CLAI-803
 #88
 
 ClaimType=OP
@@ -1063,7 +1063,7 @@ Initial_PlanName=Plan 282
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A00.88
 Initial_SecondaryDiagnosisCode=H39.59
-The Initial_ActivityDenailCode is ELIG-540
+The Initial_ActivityDenialCode is ELIG-540
 #89
 
 ClaimType=OP
@@ -1075,7 +1075,7 @@ Initial_PlanName=Plan 264
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A00.89
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is PRCE-617
+The Initial_ActivityDenialCode is PRCE-617
 #90
 
 ClaimType=OP
@@ -1087,7 +1087,7 @@ Initial_PlanName=Plan 230
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A00.90
 Initial_SecondaryDiagnosisCode=F39.79B
-The Initial_ActivityDenailCode is MISS-527
+The Initial_ActivityDenialCode is MISS-527
 #91
 
 ClaimType=OP
@@ -1099,7 +1099,7 @@ Initial_PlanName=Plan 228
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A00.91
 Initial_SecondaryDiagnosisCode=F89.01, J18.13
-The Initial_ActivityDenailCode is ELIG-379
+The Initial_ActivityDenialCode is ELIG-379
 #92
 
 ClaimType=OP
@@ -1111,7 +1111,7 @@ Initial_PlanName=Plan 429
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A00.92
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is AUTH-003
+The Initial_ActivityDenialCode is AUTH-003
 #93
 
 ClaimType=OP
@@ -1123,7 +1123,7 @@ Initial_PlanName=Plan 69
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A00.93
 Initial_SecondaryDiagnosisCode=C13.58
-The Initial_ActivityDenailCode is AUTH-455
+The Initial_ActivityDenialCode is AUTH-455
 #94
 
 ClaimType=OP
@@ -1135,7 +1135,7 @@ Initial_PlanName=Plan 382
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A00.94
 Initial_SecondaryDiagnosisCode=I94.07, E44.63, I67.09, A53.72
-The Initial_ActivityDenailCode is COVR-392
+The Initial_ActivityDenialCode is COVR-392
 #95
 
 ClaimType=OP
@@ -1147,7 +1147,7 @@ Initial_PlanName=Plan 288
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A00.95
 Initial_SecondaryDiagnosisCode=A75.39, E23.24
-The Initial_ActivityDenailCode is ELIG-398
+The Initial_ActivityDenialCode is ELIG-398
 #96
 
 ClaimType=OP
@@ -1159,7 +1159,7 @@ Initial_PlanName=Plan 396
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A00.96
 Initial_SecondaryDiagnosisCode=J17.87, J80.69, J54.90, D24.07
-The Initial_ActivityDenailCode is PRCE-399
+The Initial_ActivityDenialCode is PRCE-399
 #97
 
 ClaimType=OP
@@ -1171,7 +1171,7 @@ Initial_PlanName=Plan 285
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A00.97
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is CODE-145
+The Initial_ActivityDenialCode is CODE-145
 #98
 
 ClaimType=OP
@@ -1183,7 +1183,7 @@ Initial_PlanName=Plan 384
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A00.98
 Initial_SecondaryDiagnosisCode=H01.93C, I88.90, I09.00, G79.34
-The Initial_ActivityDenailCode is CODE-191
+The Initial_ActivityDenialCode is CODE-191
 #99
 
 ClaimType=OP
@@ -1195,7 +1195,7 @@ Initial_PlanName=Plan 300
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A00.99
 Initial_SecondaryDiagnosisCode=D84.96, C81.09, I65.20, C12.32
-The Initial_ActivityDenailCode is AUTH-592
+The Initial_ActivityDenialCode is AUTH-592
 #100
 
 ClaimType=OP
@@ -1207,7 +1207,7 @@ Initial_PlanName=Plan 354
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A01.00
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is ELIG-261
+The Initial_ActivityDenialCode is ELIG-261
 #101
 
 ClaimType=OP
@@ -1219,7 +1219,7 @@ Initial_PlanName=Plan 203
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A01.01
 Initial_SecondaryDiagnosisCode=A86.36, I36.02, G91.04, C96.77
-The Initial_ActivityDenailCode is COVR-984
+The Initial_ActivityDenialCode is COVR-984
 #102
 
 ClaimType=OP
@@ -1231,7 +1231,7 @@ Initial_PlanName=Plan 447
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A01.02
 Initial_SecondaryDiagnosisCode=H51.74, C60.84
-The Initial_ActivityDenailCode is INVL-574
+The Initial_ActivityDenialCode is INVL-574
 #103
 
 ClaimType=OP
@@ -1243,7 +1243,7 @@ Initial_PlanName=Plan 141
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A01.03
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is COVR-473
+The Initial_ActivityDenialCode is COVR-473
 #104
 
 ClaimType=OP
@@ -1255,7 +1255,7 @@ Initial_PlanName=Plan 357
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A01.04
 Initial_SecondaryDiagnosisCode=E60.49, J60.89
-The Initial_ActivityDenailCode is COVR-019
+The Initial_ActivityDenialCode is COVR-019
 #105
 
 ClaimType=OP
@@ -1267,7 +1267,7 @@ Initial_PlanName=Plan 160
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A01.05
 Initial_SecondaryDiagnosisCode=G17.18, F61.63, H45.44, A76.42
-The Initial_ActivityDenailCode is CODE-042
+The Initial_ActivityDenialCode is CODE-042
 #106
 
 ClaimType=OP
@@ -1279,7 +1279,7 @@ Initial_PlanName=Plan 395
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A01.06
 Initial_SecondaryDiagnosisCode=E98.79, H57.15, I94.98
-The Initial_ActivityDenailCode is PRCE-426
+The Initial_ActivityDenialCode is PRCE-426
 #107
 
 ClaimType=OP
@@ -1291,7 +1291,7 @@ Initial_PlanName=Plan 417
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A01.07
 Initial_SecondaryDiagnosisCode=I62.86, B17.35
-The Initial_ActivityDenailCode is INVL-049
+The Initial_ActivityDenialCode is INVL-049
 #108
 
 ClaimType=OP
@@ -1303,7 +1303,7 @@ Initial_PlanName=Plan 87
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A01.08
 Initial_SecondaryDiagnosisCode=H47.41
-The Initial_ActivityDenailCode is CODE-406
+The Initial_ActivityDenialCode is CODE-406
 #109
 
 ClaimType=OP
@@ -1315,7 +1315,7 @@ Initial_PlanName=Plan 310
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A01.09
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is CODE-063
+The Initial_ActivityDenialCode is CODE-063
 #110
 
 ClaimType=OP
@@ -1327,7 +1327,7 @@ Initial_PlanName=Plan 261
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A01.10
 Initial_SecondaryDiagnosisCode=A13.98, G89.67, C09.17
-The Initial_ActivityDenailCode is AUTH-087
+The Initial_ActivityDenialCode is AUTH-087
 #111
 
 ClaimType=OP
@@ -1339,7 +1339,7 @@ Initial_PlanName=Plan 195
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A01.11
 Initial_SecondaryDiagnosisCode=G84.31
-The Initial_ActivityDenailCode is MISS-325
+The Initial_ActivityDenialCode is MISS-325
 #112
 
 ClaimType=OP
@@ -1351,7 +1351,7 @@ Initial_PlanName=Plan 135
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A01.12
 Initial_SecondaryDiagnosisCode=D49.45, E74.80, A74.27
-The Initial_ActivityDenailCode is MISS-616
+The Initial_ActivityDenialCode is MISS-616
 #113
 
 ClaimType=OP
@@ -1363,7 +1363,7 @@ Initial_PlanName=Plan 304
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A01.13
 Initial_SecondaryDiagnosisCode=F29.40, J64.49, B21.26
-The Initial_ActivityDenailCode is CLAI-730
+The Initial_ActivityDenialCode is CLAI-730
 #114
 
 ClaimType=OP
@@ -1375,7 +1375,7 @@ Initial_PlanName=Plan 411
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A01.14
 Initial_SecondaryDiagnosisCode=E73.83, J22.06, I54.62, B24.61
-The Initial_ActivityDenailCode is COVR-407
+The Initial_ActivityDenialCode is COVR-407
 #115
 
 ClaimType=OP
@@ -1387,7 +1387,7 @@ Initial_PlanName=Plan 171
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A01.15
 Initial_SecondaryDiagnosisCode=A56.68, B57.62, C63.61, H14.00
-The Initial_ActivityDenailCode is DUPL-698
+The Initial_ActivityDenialCode is DUPL-698
 #116
 
 ClaimType=OP
@@ -1399,7 +1399,7 @@ Initial_PlanName=Plan 163
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A01.16
 Initial_SecondaryDiagnosisCode=D54.08, G87.47, H15.90, G68.83
-The Initial_ActivityDenailCode is COVR-747
+The Initial_ActivityDenialCode is COVR-747
 #117
 
 ClaimType=OP
@@ -1411,7 +1411,7 @@ Initial_PlanName=Plan 431
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A01.17
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is ELIG-118
+The Initial_ActivityDenialCode is ELIG-118
 #118
 
 ClaimType=OP
@@ -1423,7 +1423,7 @@ Initial_PlanName=Plan 377
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A01.18
 Initial_SecondaryDiagnosisCode=E95.80C
-The Initial_ActivityDenailCode is MISS-933
+The Initial_ActivityDenialCode is MISS-933
 #119
 
 ClaimType=OP
@@ -1435,7 +1435,7 @@ Initial_PlanName=Plan 362
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A01.19
 Initial_SecondaryDiagnosisCode=D95.87, H60.68, J24.36, E51.99
-The Initial_ActivityDenailCode is CLAI-102
+The Initial_ActivityDenialCode is CLAI-102
 #120
 
 ClaimType=OP
@@ -1447,7 +1447,7 @@ Initial_PlanName=Plan 294
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A01.20
 Initial_SecondaryDiagnosisCode=A91.79, C06.77, A42.93, B38.84
-The Initial_ActivityDenailCode is MISS-053
+The Initial_ActivityDenialCode is MISS-053
 #121
 
 ClaimType=OP
@@ -1459,7 +1459,7 @@ Initial_PlanName=Plan 45
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A01.21
 Initial_SecondaryDiagnosisCode=C00.25, F83.91, H16.20
-The Initial_ActivityDenailCode is DUPL-413
+The Initial_ActivityDenialCode is DUPL-413
 #122
 
 ClaimType=OP
@@ -1471,7 +1471,7 @@ Initial_PlanName=Plan 70
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A01.22
 Initial_SecondaryDiagnosisCode=B80.62, I56.34, E21.55
-The Initial_ActivityDenailCode is CLAI-673
+The Initial_ActivityDenialCode is CLAI-673
 #123
 
 ClaimType=OP
@@ -1483,7 +1483,7 @@ Initial_PlanName=Plan 22
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A01.23
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is ELIG-304
+The Initial_ActivityDenialCode is ELIG-304
 #124
 
 ClaimType=OP
@@ -1495,7 +1495,7 @@ Initial_PlanName=Plan 153
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A01.24
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is MNEC-608
+The Initial_ActivityDenialCode is MNEC-608
 #125
 
 ClaimType=OP
@@ -1507,7 +1507,7 @@ Initial_PlanName=Plan 10
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A01.25
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is MISS-937
+The Initial_ActivityDenialCode is MISS-937
 #126
 
 ClaimType=OP
@@ -1519,7 +1519,7 @@ Initial_PlanName=Plan 232
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A01.26
 Initial_SecondaryDiagnosisCode=C07.05
-The Initial_ActivityDenailCode is ELIG-942
+The Initial_ActivityDenialCode is ELIG-942
 #127
 
 ClaimType=OP
@@ -1531,7 +1531,7 @@ Initial_PlanName=Plan 7
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A01.27
 Initial_SecondaryDiagnosisCode=J61.37
-The Initial_ActivityDenailCode is MNEC-093
+The Initial_ActivityDenialCode is MNEC-093
 #128
 
 ClaimType=OP
@@ -1543,7 +1543,7 @@ Initial_PlanName=Plan 498
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A01.28
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is PRCE-878
+The Initial_ActivityDenialCode is PRCE-878
 #129
 
 ClaimType=OP
@@ -1555,7 +1555,7 @@ Initial_PlanName=Plan 245
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A01.29
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is AUTH-664
+The Initial_ActivityDenialCode is AUTH-664
 #130
 
 ClaimType=OP
@@ -1567,7 +1567,7 @@ Initial_PlanName=Basic Plan
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A01.30
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is COVR-874
+The Initial_ActivityDenialCode is COVR-874
 #131
 
 ClaimType=OP
@@ -1579,7 +1579,7 @@ Initial_PlanName=Plan 85
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A01.31
 Initial_SecondaryDiagnosisCode=C27.30
-The Initial_ActivityDenailCode is PRCE-794
+The Initial_ActivityDenialCode is PRCE-794
 #132
 
 ClaimType=OP
@@ -1591,7 +1591,7 @@ Initial_PlanName=Plan 89
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A01.32
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is MNEC-621
+The Initial_ActivityDenialCode is MNEC-621
 #133
 
 ClaimType=OP
@@ -1603,7 +1603,7 @@ Initial_PlanName=Plan 335
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A01.33
 Initial_SecondaryDiagnosisCode=B07.94, J20.62
-The Initial_ActivityDenailCode is DUPL-920
+The Initial_ActivityDenialCode is DUPL-920
 #134
 
 ClaimType=OP
@@ -1615,7 +1615,7 @@ Initial_PlanName=Plan 384
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A01.34
 Initial_SecondaryDiagnosisCode=J65.81
-The Initial_ActivityDenailCode is MISS-429
+The Initial_ActivityDenialCode is MISS-429
 #135
 
 ClaimType=OP
@@ -1627,7 +1627,7 @@ Initial_PlanName=Plan 238
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A01.35
 Initial_SecondaryDiagnosisCode=A61.67, A29.33, E97.78, J27.24
-The Initial_ActivityDenailCode is MNEC-604
+The Initial_ActivityDenialCode is MNEC-604
 #136
 
 ClaimType=OP
@@ -1639,7 +1639,7 @@ Initial_PlanName=Plan 362
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A01.36
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is MISS-351
+The Initial_ActivityDenialCode is MISS-351
 #137
 
 ClaimType=OP
@@ -1651,7 +1651,7 @@ Initial_PlanName=Plan 41
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A01.37
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is COVR-616
+The Initial_ActivityDenialCode is COVR-616
 #138
 
 ClaimType=OP
@@ -1663,7 +1663,7 @@ Initial_PlanName=Plan 153
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A01.38
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is COVR-699
+The Initial_ActivityDenialCode is COVR-699
 #139
 
 ClaimType=OP
@@ -1675,7 +1675,7 @@ Initial_PlanName=Gold Plan
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A01.39
 Initial_SecondaryDiagnosisCode=B57.00, E62.68
-The Initial_ActivityDenailCode is CODE-313
+The Initial_ActivityDenialCode is CODE-313
 #140
 
 ClaimType=OP
@@ -1687,7 +1687,7 @@ Initial_PlanName=Plan 200
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A01.40
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is MISS-236
+The Initial_ActivityDenialCode is MISS-236
 #141
 
 ClaimType=OP
@@ -1699,7 +1699,7 @@ Initial_PlanName=Plan 12
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A01.41
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is COVR-354
+The Initial_ActivityDenialCode is COVR-354
 #142
 
 ClaimType=OP
@@ -1711,7 +1711,7 @@ Initial_PlanName=Plan 395
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A01.42
 Initial_SecondaryDiagnosisCode=I27.24, E20.01
-The Initial_ActivityDenailCode is PRCE-364
+The Initial_ActivityDenialCode is PRCE-364
 #143
 
 ClaimType=OP
@@ -1723,7 +1723,7 @@ Initial_PlanName=Plan 264
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A01.43
 Initial_SecondaryDiagnosisCode=C41.55, D59.10
-The Initial_ActivityDenailCode is COVR-786
+The Initial_ActivityDenialCode is COVR-786
 #144
 
 ClaimType=OP
@@ -1735,7 +1735,7 @@ Initial_PlanName=Plan 375
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A01.44
 Initial_SecondaryDiagnosisCode=C01.94, G80.95, F31.30
-The Initial_ActivityDenailCode is MISS-453
+The Initial_ActivityDenialCode is MISS-453
 #145
 
 ClaimType=OP
@@ -1747,7 +1747,7 @@ Initial_PlanName=Plan 291
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A01.45
 Initial_SecondaryDiagnosisCode=C88.29
-The Initial_ActivityDenailCode is AUTH-823
+The Initial_ActivityDenialCode is AUTH-823
 #146
 
 ClaimType=OP
@@ -1759,7 +1759,7 @@ Initial_PlanName=Plan 12
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A01.46
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is INVL-333
+The Initial_ActivityDenialCode is INVL-333
 #147
 
 ClaimType=OP
@@ -1771,7 +1771,7 @@ Initial_PlanName=Plan 172
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A01.47
 Initial_SecondaryDiagnosisCode=G70.98, F28.98, I85.24, F19.60
-The Initial_ActivityDenailCode is ELIG-368
+The Initial_ActivityDenialCode is ELIG-368
 #148
 
 ClaimType=OP
@@ -1783,7 +1783,7 @@ Initial_PlanName=Basic Plan
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A01.48
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is PRCE-855
+The Initial_ActivityDenialCode is PRCE-855
 #149
 
 ClaimType=OP
@@ -1795,7 +1795,7 @@ Initial_PlanName=Plan 34
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A01.49
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is MNEC-261
+The Initial_ActivityDenialCode is MNEC-261
 #150
 
 ClaimType=OP
@@ -1807,7 +1807,7 @@ Initial_PlanName=Plan 470
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A01.50
 Initial_SecondaryDiagnosisCode=C52.12, G44.04
-The Initial_ActivityDenailCode is PRCE-698
+The Initial_ActivityDenialCode is PRCE-698
 #151
 
 ClaimType=OP
@@ -1819,7 +1819,7 @@ Initial_PlanName=Plan 467
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A01.51
 Initial_SecondaryDiagnosisCode=J28.31
-The Initial_ActivityDenailCode is DUPL-299
+The Initial_ActivityDenialCode is DUPL-299
 #152
 
 ClaimType=OP
@@ -1831,7 +1831,7 @@ Initial_PlanName=Plan 54
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A01.52
 Initial_SecondaryDiagnosisCode=B66.87, F36.48
-The Initial_ActivityDenailCode is INVL-883
+The Initial_ActivityDenialCode is INVL-883
 #153
 
 ClaimType=OP
@@ -1843,7 +1843,7 @@ Initial_PlanName=Plan 199
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A01.53
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is ELIG-731
+The Initial_ActivityDenialCode is ELIG-731
 #154
 
 ClaimType=OP
@@ -1855,7 +1855,7 @@ Initial_PlanName=Plan 140
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A01.54
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is PRCE-816
+The Initial_ActivityDenialCode is PRCE-816
 #155
 
 ClaimType=OP
@@ -1867,7 +1867,7 @@ Initial_PlanName=Plan 211
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A01.55
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is COVR-173
+The Initial_ActivityDenialCode is COVR-173
 #156
 
 ClaimType=OP
@@ -1879,7 +1879,7 @@ Initial_PlanName=Plan 303
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A01.56
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is DUPL-181
+The Initial_ActivityDenialCode is DUPL-181
 #157
 
 ClaimType=OP
@@ -1891,7 +1891,7 @@ Initial_PlanName=Plan 187
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A01.57
 Initial_SecondaryDiagnosisCode=I58.99
-The Initial_ActivityDenailCode is MNEC-517
+The Initial_ActivityDenialCode is MNEC-517
 #158
 
 ClaimType=OP
@@ -1903,7 +1903,7 @@ Initial_PlanName=Plan 405
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A01.58
 Initial_SecondaryDiagnosisCode=C96.97A, C26.27, A96.93
-The Initial_ActivityDenailCode is PRCE-395
+The Initial_ActivityDenialCode is PRCE-395
 #159
 
 ClaimType=OP
@@ -1915,7 +1915,7 @@ Initial_PlanName=Plan 24
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A01.59
 Initial_SecondaryDiagnosisCode=I18.85, D08.49, H32.89
-The Initial_ActivityDenailCode is COVR-468
+The Initial_ActivityDenialCode is COVR-468
 #160
 
 ClaimType=OP
@@ -1927,7 +1927,7 @@ Initial_PlanName=Plan 289
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A01.60
 Initial_SecondaryDiagnosisCode=I16.86, J29.56
-The Initial_ActivityDenailCode is MNEC-541
+The Initial_ActivityDenialCode is MNEC-541
 #161
 
 ClaimType=OP
@@ -1939,7 +1939,7 @@ Initial_PlanName=Plan 354
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A01.61
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is MISS-291
+The Initial_ActivityDenialCode is MISS-291
 #162
 
 ClaimType=OP
@@ -1951,7 +1951,7 @@ Initial_PlanName=Plan 275
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A01.62
 Initial_SecondaryDiagnosisCode=A39.40
-The Initial_ActivityDenailCode is AUTH-270
+The Initial_ActivityDenialCode is AUTH-270
 #163
 
 ClaimType=OP
@@ -1963,7 +1963,7 @@ Initial_PlanName=Plan 331
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A01.63
 Initial_SecondaryDiagnosisCode=J00.53, E70.11
-The Initial_ActivityDenailCode is DUPL-212
+The Initial_ActivityDenialCode is DUPL-212
 #164
 
 ClaimType=OP
@@ -1975,7 +1975,7 @@ Initial_PlanName=Plan 307
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A01.64
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is COVR-206
+The Initial_ActivityDenialCode is COVR-206
 #165
 
 ClaimType=OP
@@ -1987,7 +1987,7 @@ Initial_PlanName=Plan 77
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A01.65
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is PRCE-264
+The Initial_ActivityDenialCode is PRCE-264
 #166
 
 ClaimType=OP
@@ -1999,7 +1999,7 @@ Initial_PlanName=Plan 394
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A01.66
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is AUTH-825
+The Initial_ActivityDenialCode is AUTH-825
 #167
 
 ClaimType=OP
@@ -2011,7 +2011,7 @@ Initial_PlanName=Plan 130
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A01.67
 Initial_SecondaryDiagnosisCode=I14.76A, C74.46, G69.96, D20.54
-The Initial_ActivityDenailCode is COVR-872
+The Initial_ActivityDenialCode is COVR-872
 #168
 
 ClaimType=OP
@@ -2023,7 +2023,7 @@ Initial_PlanName=Plan 84
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A01.68
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is MNEC-541
+The Initial_ActivityDenialCode is MNEC-541
 #169
 
 ClaimType=OP
@@ -2035,7 +2035,7 @@ Initial_PlanName=Plan 271
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A01.69
 Initial_SecondaryDiagnosisCode=H20.95
-The Initial_ActivityDenailCode is INVL-398
+The Initial_ActivityDenialCode is INVL-398
 #170
 
 ClaimType=OP
@@ -2047,7 +2047,7 @@ Initial_PlanName=Plan 316
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A01.70
 Initial_SecondaryDiagnosisCode=B47.77, D86.51
-The Initial_ActivityDenailCode is AUTH-175
+The Initial_ActivityDenialCode is AUTH-175
 #171
 
 ClaimType=OP
@@ -2059,7 +2059,7 @@ Initial_PlanName=Plan 185
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A01.71
 Initial_SecondaryDiagnosisCode=H87.41
-The Initial_ActivityDenailCode is MISS-701
+The Initial_ActivityDenialCode is MISS-701
 #172
 
 ClaimType=OP
@@ -2071,7 +2071,7 @@ Initial_PlanName=Plan 24
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A01.72
 Initial_SecondaryDiagnosisCode=G46.29
-The Initial_ActivityDenailCode is AUTH-062
+The Initial_ActivityDenialCode is AUTH-062
 #173
 
 ClaimType=OP
@@ -2083,7 +2083,7 @@ Initial_PlanName=Plan 499
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A01.73
 Initial_SecondaryDiagnosisCode=D68.75, A62.79, H04.62
-The Initial_ActivityDenailCode is CODE-200
+The Initial_ActivityDenialCode is CODE-200
 #174
 
 ClaimType=OP
@@ -2095,7 +2095,7 @@ Initial_PlanName=Plan 406
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A01.74
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is PRCE-962
+The Initial_ActivityDenialCode is PRCE-962
 #175
 
 ClaimType=OP
@@ -2107,7 +2107,7 @@ Initial_PlanName=Plan 245
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A01.75
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is ELIG-069
+The Initial_ActivityDenialCode is ELIG-069
 #176
 
 ClaimType=OP
@@ -2119,7 +2119,7 @@ Initial_PlanName=Plan 171
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A01.76
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is ELIG-681
+The Initial_ActivityDenialCode is ELIG-681
 #177
 
 ClaimType=OP
@@ -2131,7 +2131,7 @@ Initial_PlanName=Plan 441
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A01.77
 Initial_SecondaryDiagnosisCode=C27.16A, B74.08
-The Initial_ActivityDenailCode is ELIG-955
+The Initial_ActivityDenialCode is ELIG-955
 #178
 
 ClaimType=OP
@@ -2143,7 +2143,7 @@ Initial_PlanName=Plan 173
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A01.78
 Initial_SecondaryDiagnosisCode=E95.29
-The Initial_ActivityDenailCode is PRCE-095
+The Initial_ActivityDenialCode is PRCE-095
 #179
 
 ClaimType=OP
@@ -2155,7 +2155,7 @@ Initial_PlanName=Plan 97
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A01.79
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is MISS-906
+The Initial_ActivityDenialCode is MISS-906
 #180
 
 ClaimType=OP
@@ -2167,7 +2167,7 @@ Initial_PlanName=Plan 121
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A01.80
 Initial_SecondaryDiagnosisCode=A40.76, D40.62, E97.78
-The Initial_ActivityDenailCode is CODE-994
+The Initial_ActivityDenialCode is CODE-994
 #181
 
 ClaimType=OP
@@ -2179,7 +2179,7 @@ Initial_PlanName=Plan 276
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A01.81
 Initial_SecondaryDiagnosisCode=J69.27, G02.36, H17.35
-The Initial_ActivityDenailCode is COVR-925
+The Initial_ActivityDenialCode is COVR-925
 #182
 
 ClaimType=OP
@@ -2191,7 +2191,7 @@ Initial_PlanName=Plan 372
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A01.82
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is INVL-832
+The Initial_ActivityDenialCode is INVL-832
 #183
 
 ClaimType=OP
@@ -2203,7 +2203,7 @@ Initial_PlanName=Plan 157
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A01.83
 Initial_SecondaryDiagnosisCode=F23.28B, B53.65
-The Initial_ActivityDenailCode is COVR-090
+The Initial_ActivityDenialCode is COVR-090
 #184
 
 ClaimType=OP
@@ -2215,7 +2215,7 @@ Initial_PlanName=Plan 91
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A01.84
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is MNEC-813
+The Initial_ActivityDenialCode is MNEC-813
 #185
 
 ClaimType=OP
@@ -2227,7 +2227,7 @@ Initial_PlanName=Plan 467
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A01.85
 Initial_SecondaryDiagnosisCode=G76.00, E82.47, H57.60
-The Initial_ActivityDenailCode is PRCE-799
+The Initial_ActivityDenialCode is PRCE-799
 #186
 
 ClaimType=OP
@@ -2239,7 +2239,7 @@ Initial_PlanName=Plan 43
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A01.86
 Initial_SecondaryDiagnosisCode=I70.83, G90.42
-The Initial_ActivityDenailCode is COVR-652
+The Initial_ActivityDenialCode is COVR-652
 #187
 
 ClaimType=OP
@@ -2251,7 +2251,7 @@ Initial_PlanName=Plan 273
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A01.87
 Initial_SecondaryDiagnosisCode=F50.02, B05.09
-The Initial_ActivityDenailCode is INVL-313
+The Initial_ActivityDenialCode is INVL-313
 #188
 
 ClaimType=OP
@@ -2263,7 +2263,7 @@ Initial_PlanName=Plan 84
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A01.88
 Initial_SecondaryDiagnosisCode=J51.85
-The Initial_ActivityDenailCode is AUTH-068
+The Initial_ActivityDenialCode is AUTH-068
 #189
 
 ClaimType=OP
@@ -2275,7 +2275,7 @@ Initial_PlanName=Plan 325
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A01.89
 Initial_SecondaryDiagnosisCode=J84.00B, I29.16, A33.03, A80.89
-The Initial_ActivityDenailCode is ELIG-117
+The Initial_ActivityDenialCode is ELIG-117
 #190
 
 ClaimType=OP
@@ -2287,7 +2287,7 @@ Initial_PlanName=Plan 184
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A01.90
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is INVL-750
+The Initial_ActivityDenialCode is INVL-750
 #191
 
 ClaimType=OP
@@ -2299,7 +2299,7 @@ Initial_PlanName=Plan 32
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A01.91
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is MISS-407
+The Initial_ActivityDenialCode is MISS-407
 #192
 
 ClaimType=OP
@@ -2311,7 +2311,7 @@ Initial_PlanName=Plan 78
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A01.92
 Initial_SecondaryDiagnosisCode=H06.86, C93.93, C44.16, E79.63
-The Initial_ActivityDenailCode is INVL-101
+The Initial_ActivityDenialCode is INVL-101
 #193
 
 ClaimType=OP
@@ -2323,7 +2323,7 @@ Initial_PlanName=Plan 241
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A01.93
 Initial_SecondaryDiagnosisCode=F12.69C
-The Initial_ActivityDenailCode is COVR-945
+The Initial_ActivityDenialCode is COVR-945
 #194
 
 ClaimType=OP
@@ -2335,7 +2335,7 @@ Initial_PlanName=Plan 67
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A01.94
 Initial_SecondaryDiagnosisCode=I19.61
-The Initial_ActivityDenailCode is AUTH-062
+The Initial_ActivityDenialCode is AUTH-062
 #195
 
 ClaimType=OP
@@ -2347,7 +2347,7 @@ Initial_PlanName=Plan 287
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A01.95
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is MISS-509
+The Initial_ActivityDenialCode is MISS-509
 #196
 
 ClaimType=OP
@@ -2359,7 +2359,7 @@ Initial_PlanName=Plan 399
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A01.96
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is DUPL-983
+The Initial_ActivityDenialCode is DUPL-983
 #197
 
 ClaimType=OP
@@ -2371,7 +2371,7 @@ Initial_PlanName=Plan 141
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A01.97
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is CLAI-766
+The Initial_ActivityDenialCode is CLAI-766
 #198
 
 ClaimType=OP
@@ -2383,7 +2383,7 @@ Initial_PlanName=Plan 469
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A01.98
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is COVR-528
+The Initial_ActivityDenialCode is COVR-528
 #199
 
 ClaimType=OP
@@ -2395,7 +2395,7 @@ Initial_PlanName=Plan 367
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A01.99
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is MISS-045
+The Initial_ActivityDenialCode is MISS-045
 #200
 
 ClaimType=OP
@@ -2407,7 +2407,7 @@ Initial_PlanName=Plan 37
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A02.00
 Initial_SecondaryDiagnosisCode=A56.45, E95.29
-The Initial_ActivityDenailCode is CODE-679
+The Initial_ActivityDenialCode is CODE-679
 #201
 
 ClaimType=OP
@@ -2419,7 +2419,7 @@ Initial_PlanName=Plan 230
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A02.01
 Initial_SecondaryDiagnosisCode=C84.71, F59.52, H11.66
-The Initial_ActivityDenailCode is PRCE-648
+The Initial_ActivityDenialCode is PRCE-648
 #202
 
 ClaimType=OP
@@ -2431,7 +2431,7 @@ Initial_PlanName=Plan 274
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A02.02
 Initial_SecondaryDiagnosisCode=A13.82A, D96.08, B03.20, C92.62
-The Initial_ActivityDenailCode is MISS-164
+The Initial_ActivityDenialCode is MISS-164
 #203
 
 ClaimType=OP
@@ -2443,7 +2443,7 @@ Initial_PlanName=Plan 278
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A02.03
 Initial_SecondaryDiagnosisCode=H02.56, D30.54, A62.07
-The Initial_ActivityDenailCode is CLAI-517
+The Initial_ActivityDenialCode is CLAI-517
 #204
 
 ClaimType=OP
@@ -2455,7 +2455,7 @@ Initial_PlanName=Plan 227
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A02.04
 Initial_SecondaryDiagnosisCode=I67.85A, E58.88, F15.01, E30.96
-The Initial_ActivityDenailCode is CODE-660
+The Initial_ActivityDenialCode is CODE-660
 #205
 
 ClaimType=OP
@@ -2467,7 +2467,7 @@ Initial_PlanName=Plan 176
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A02.05
 Initial_SecondaryDiagnosisCode=G54.86, I98.81, B36.28, J64.28
-The Initial_ActivityDenailCode is DUPL-939
+The Initial_ActivityDenialCode is DUPL-939
 #206
 
 ClaimType=OP
@@ -2479,7 +2479,7 @@ Initial_PlanName=Plan 282
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A02.06
 Initial_SecondaryDiagnosisCode=J87.55
-The Initial_ActivityDenailCode is CLAI-450
+The Initial_ActivityDenialCode is CLAI-450
 #207
 
 ClaimType=OP
@@ -2491,7 +2491,7 @@ Initial_PlanName=Plan 336
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A02.07
 Initial_SecondaryDiagnosisCode=G49.20
-The Initial_ActivityDenailCode is AUTH-636
+The Initial_ActivityDenialCode is AUTH-636
 #208
 
 ClaimType=OP
@@ -2503,7 +2503,7 @@ Initial_PlanName=Plan 423
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A02.08
 Initial_SecondaryDiagnosisCode=C46.08
-The Initial_ActivityDenailCode is CLAI-283
+The Initial_ActivityDenialCode is CLAI-283
 #209
 
 ClaimType=OP
@@ -2515,7 +2515,7 @@ Initial_PlanName=Plan 46
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A02.09
 Initial_SecondaryDiagnosisCode=J56.36, D96.57
-The Initial_ActivityDenailCode is MNEC-738
+The Initial_ActivityDenialCode is MNEC-738
 #210
 
 ClaimType=OP
@@ -2527,7 +2527,7 @@ Initial_PlanName=Plan 64
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A02.10
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is DUPL-615
+The Initial_ActivityDenialCode is DUPL-615
 #211
 
 ClaimType=OP
@@ -2539,7 +2539,7 @@ Initial_PlanName=Plan 250
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A02.11
 Initial_SecondaryDiagnosisCode=B81.75
-The Initial_ActivityDenailCode is MISS-939
+The Initial_ActivityDenialCode is MISS-939
 #212
 
 ClaimType=OP
@@ -2551,7 +2551,7 @@ Initial_PlanName=Plan 209
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A02.12
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is CLAI-929
+The Initial_ActivityDenialCode is CLAI-929
 #213
 
 ClaimType=OP
@@ -2563,7 +2563,7 @@ Initial_PlanName=Plan 448
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A02.13
 Initial_SecondaryDiagnosisCode=G14.02C, C02.64, J37.73
-The Initial_ActivityDenailCode is AUTH-022
+The Initial_ActivityDenialCode is AUTH-022
 #214
 
 ClaimType=OP
@@ -2575,7 +2575,7 @@ Initial_PlanName=Plan 284
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A02.14
 Initial_SecondaryDiagnosisCode=C82.75, G90.22, C80.55
-The Initial_ActivityDenailCode is MISS-031
+The Initial_ActivityDenialCode is MISS-031
 #215
 
 ClaimType=OP
@@ -2587,7 +2587,7 @@ Initial_PlanName=Plan 113
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A02.15
 Initial_SecondaryDiagnosisCode=G07.10, A24.85, G49.76, B77.42
-The Initial_ActivityDenailCode is CLAI-978
+The Initial_ActivityDenialCode is CLAI-978
 #216
 
 ClaimType=OP
@@ -2599,7 +2599,7 @@ Initial_PlanName=Plan 425
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A02.16
 Initial_SecondaryDiagnosisCode=D83.20
-The Initial_ActivityDenailCode is CLAI-095
+The Initial_ActivityDenialCode is CLAI-095
 #217
 
 ClaimType=OP
@@ -2611,7 +2611,7 @@ Initial_PlanName=Plan 434
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A02.17
 Initial_SecondaryDiagnosisCode=A33.24, J70.63
-The Initial_ActivityDenailCode is MISS-782
+The Initial_ActivityDenialCode is MISS-782
 #218
 
 ClaimType=OP
@@ -2623,7 +2623,7 @@ Initial_PlanName=Plan 14
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A02.18
 Initial_SecondaryDiagnosisCode=H79.31, H76.00
-The Initial_ActivityDenailCode is INVL-159
+The Initial_ActivityDenialCode is INVL-159
 #219
 
 ClaimType=OP
@@ -2635,7 +2635,7 @@ Initial_PlanName=Plan 442
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A02.19
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is CODE-029
+The Initial_ActivityDenialCode is CODE-029
 #220
 
 ClaimType=OP
@@ -2647,7 +2647,7 @@ Initial_PlanName=Plan 178
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A02.20
 Initial_SecondaryDiagnosisCode=D83.79, I59.14, E27.60, J53.91
-The Initial_ActivityDenailCode is PRCE-684
+The Initial_ActivityDenialCode is PRCE-684
 #221
 
 ClaimType=OP
@@ -2659,7 +2659,7 @@ Initial_PlanName=Plan 110
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A02.21
 Initial_SecondaryDiagnosisCode=H67.14C
-The Initial_ActivityDenailCode is CODE-171
+The Initial_ActivityDenialCode is CODE-171
 #222
 
 ClaimType=OP
@@ -2671,7 +2671,7 @@ Initial_PlanName=Plan 52
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A02.22
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is COVR-418
+The Initial_ActivityDenialCode is COVR-418
 #223
 
 ClaimType=OP
@@ -2683,7 +2683,7 @@ Initial_PlanName=Plan 34
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A02.23
 Initial_SecondaryDiagnosisCode=J92.09, I98.54
-The Initial_ActivityDenailCode is AUTH-422
+The Initial_ActivityDenialCode is AUTH-422
 #224
 
 ClaimType=OP
@@ -2695,7 +2695,7 @@ Initial_PlanName=Plan 24
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A02.24
 Initial_SecondaryDiagnosisCode=F19.54, G78.34, E16.14, H15.38
-The Initial_ActivityDenailCode is MISS-540
+The Initial_ActivityDenialCode is MISS-540
 #225
 
 ClaimType=OP
@@ -2707,7 +2707,7 @@ Initial_PlanName=Plan 381
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A02.25
 Initial_SecondaryDiagnosisCode=D11.69
-The Initial_ActivityDenailCode is MNEC-892
+The Initial_ActivityDenialCode is MNEC-892
 #226
 
 ClaimType=OP
@@ -2719,7 +2719,7 @@ Initial_PlanName=Plan 452
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A02.26
 Initial_SecondaryDiagnosisCode=B06.68, C94.80, H44.80
-The Initial_ActivityDenailCode is COVR-732
+The Initial_ActivityDenialCode is COVR-732
 #227
 
 ClaimType=OP
@@ -2731,7 +2731,7 @@ Initial_PlanName=Plan 480
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A02.27
 Initial_SecondaryDiagnosisCode=I18.93, A96.16, F49.60
-The Initial_ActivityDenailCode is PRCE-003
+The Initial_ActivityDenialCode is PRCE-003
 #228
 
 ClaimType=OP
@@ -2743,7 +2743,7 @@ Initial_PlanName=Plan 252
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A02.28
 Initial_SecondaryDiagnosisCode=D43.12, B99.56, A19.93
-The Initial_ActivityDenailCode is COVR-226
+The Initial_ActivityDenialCode is COVR-226
 #229
 
 ClaimType=OP
@@ -2755,7 +2755,7 @@ Initial_PlanName=Plan 123
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A02.29
 Initial_SecondaryDiagnosisCode=E92.13, D72.16, J05.84, I92.48
-The Initial_ActivityDenailCode is ELIG-624
+The Initial_ActivityDenialCode is ELIG-624
 #230
 
 ClaimType=OP
@@ -2767,7 +2767,7 @@ Initial_PlanName=Plan 444
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A02.30
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is MISS-585
+The Initial_ActivityDenialCode is MISS-585
 #231
 
 ClaimType=OP
@@ -2779,7 +2779,7 @@ Initial_PlanName=Plan 456
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A02.31
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is PRCE-791
+The Initial_ActivityDenialCode is PRCE-791
 #232
 
 ClaimType=OP
@@ -2791,7 +2791,7 @@ Initial_PlanName=Plan 197
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A02.32
 Initial_SecondaryDiagnosisCode=H46.50, D47.63, I62.80
-The Initial_ActivityDenailCode is COVR-168
+The Initial_ActivityDenialCode is COVR-168
 #233
 
 ClaimType=OP
@@ -2803,7 +2803,7 @@ Initial_PlanName=Plan 99
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A02.33
 Initial_SecondaryDiagnosisCode=B19.43, J78.20
-The Initial_ActivityDenailCode is CODE-042
+The Initial_ActivityDenialCode is CODE-042
 #234
 
 ClaimType=OP
@@ -2815,7 +2815,7 @@ Initial_PlanName=Plan 419
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A02.34
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is CODE-015
+The Initial_ActivityDenialCode is CODE-015
 #235
 
 ClaimType=OP
@@ -2827,7 +2827,7 @@ Initial_PlanName=Plan 176
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A02.35
 Initial_SecondaryDiagnosisCode=F71.28B
-The Initial_ActivityDenailCode is ELIG-842
+The Initial_ActivityDenialCode is ELIG-842
 #236
 
 ClaimType=OP
@@ -2839,7 +2839,7 @@ Initial_PlanName=Plan 266
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A02.36
 Initial_SecondaryDiagnosisCode=F07.88, A50.35
-The Initial_ActivityDenailCode is PRCE-210
+The Initial_ActivityDenialCode is PRCE-210
 #237
 
 ClaimType=OP
@@ -2851,7 +2851,7 @@ Initial_PlanName=Plan 443
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A02.37
 Initial_SecondaryDiagnosisCode=I97.71, D67.03
-The Initial_ActivityDenailCode is AUTH-158
+The Initial_ActivityDenialCode is AUTH-158
 #238
 
 ClaimType=OP
@@ -2863,7 +2863,7 @@ Initial_PlanName=Plan 78
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A02.38
 Initial_SecondaryDiagnosisCode=E14.88, B72.67
-The Initial_ActivityDenailCode is CODE-435
+The Initial_ActivityDenialCode is CODE-435
 #239
 
 ClaimType=OP
@@ -2875,7 +2875,7 @@ Initial_PlanName=Plan 148
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A02.39
 Initial_SecondaryDiagnosisCode=E06.73, B19.33, G64.73, B87.28
-The Initial_ActivityDenailCode is PRCE-147
+The Initial_ActivityDenialCode is PRCE-147
 #240
 
 ClaimType=OP
@@ -2887,7 +2887,7 @@ Initial_PlanName=Plan 101
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A02.40
 Initial_SecondaryDiagnosisCode=D13.63, B56.31
-The Initial_ActivityDenailCode is CLAI-496
+The Initial_ActivityDenialCode is CLAI-496
 #241
 
 ClaimType=OP
@@ -2899,7 +2899,7 @@ Initial_PlanName=Plan 377
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A02.41
 Initial_SecondaryDiagnosisCode=B22.97, I18.18
-The Initial_ActivityDenailCode is COVR-176
+The Initial_ActivityDenialCode is COVR-176
 #242
 
 ClaimType=OP
@@ -2911,7 +2911,7 @@ Initial_PlanName=Plan 53
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A02.42
 Initial_SecondaryDiagnosisCode=A42.18, J82.30, E49.74, H98.17
-The Initial_ActivityDenailCode is AUTH-696
+The Initial_ActivityDenialCode is AUTH-696
 #243
 
 ClaimType=OP
@@ -2923,7 +2923,7 @@ Initial_PlanName=Plan 68
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A02.43
 Initial_SecondaryDiagnosisCode=H04.82, H91.61, G57.39
-The Initial_ActivityDenailCode is AUTH-334
+The Initial_ActivityDenialCode is AUTH-334
 #244
 
 ClaimType=OP
@@ -2935,7 +2935,7 @@ Initial_PlanName=Plan 161
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A02.44
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is ELIG-104
+The Initial_ActivityDenialCode is ELIG-104
 #245
 
 ClaimType=OP
@@ -2947,7 +2947,7 @@ Initial_PlanName=Plan 186
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A02.45
 Initial_SecondaryDiagnosisCode=B62.98, J96.02, D15.08, J52.79
-The Initial_ActivityDenailCode is AUTH-171
+The Initial_ActivityDenialCode is AUTH-171
 #246
 
 ClaimType=OP
@@ -2959,7 +2959,7 @@ Initial_PlanName=Plan 371
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A02.46
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is CLAI-726
+The Initial_ActivityDenialCode is CLAI-726
 #247
 
 ClaimType=OP
@@ -2971,7 +2971,7 @@ Initial_PlanName=Plan 470
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A02.47
 Initial_SecondaryDiagnosisCode=G60.74, H79.46
-The Initial_ActivityDenailCode is DUPL-036
+The Initial_ActivityDenialCode is DUPL-036
 #248
 
 ClaimType=OP
@@ -2983,7 +2983,7 @@ Initial_PlanName=Plan 295
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A02.48
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is MNEC-375
+The Initial_ActivityDenialCode is MNEC-375
 #249
 
 ClaimType=OP
@@ -2995,7 +2995,7 @@ Initial_PlanName=Plan 108
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A02.49
 Initial_SecondaryDiagnosisCode=B23.97, B75.02
-The Initial_ActivityDenailCode is MNEC-424
+The Initial_ActivityDenialCode is MNEC-424
 #250
 
 ClaimType=OP
@@ -3007,7 +3007,7 @@ Initial_PlanName=Plan 329
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A02.50
 Initial_SecondaryDiagnosisCode=H18.54A, H07.31
-The Initial_ActivityDenailCode is CODE-121
+The Initial_ActivityDenialCode is CODE-121
 #251
 
 ClaimType=OP
@@ -3019,7 +3019,7 @@ Initial_PlanName=Plan 349
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A02.51
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is MISS-949
+The Initial_ActivityDenialCode is MISS-949
 #252
 
 ClaimType=OP
@@ -3031,7 +3031,7 @@ Initial_PlanName=Plan 36
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A02.52
 Initial_SecondaryDiagnosisCode=I12.17B, F57.83, H83.58
-The Initial_ActivityDenailCode is ELIG-233
+The Initial_ActivityDenialCode is ELIG-233
 #253
 
 ClaimType=OP
@@ -3043,7 +3043,7 @@ Initial_PlanName=Plan 460
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A02.53
 Initial_SecondaryDiagnosisCode=G43.23
-The Initial_ActivityDenailCode is ELIG-481
+The Initial_ActivityDenialCode is ELIG-481
 #254
 
 ClaimType=OP
@@ -3055,7 +3055,7 @@ Initial_PlanName=Plan 253
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A02.54
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is ELIG-601
+The Initial_ActivityDenialCode is ELIG-601
 #255
 
 ClaimType=OP
@@ -3067,7 +3067,7 @@ Initial_PlanName=Plan 391
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A02.55
 Initial_SecondaryDiagnosisCode=G84.31, G45.88
-The Initial_ActivityDenailCode is ELIG-823
+The Initial_ActivityDenialCode is ELIG-823
 #256
 
 ClaimType=OP
@@ -3079,7 +3079,7 @@ Initial_PlanName=Plan 20
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A02.56
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is PRCE-202
+The Initial_ActivityDenialCode is PRCE-202
 #257
 
 ClaimType=OP
@@ -3091,7 +3091,7 @@ Initial_PlanName=Plan 474
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A02.57
 Initial_SecondaryDiagnosisCode=D82.23A
-The Initial_ActivityDenailCode is COVR-911
+The Initial_ActivityDenialCode is COVR-911
 #258
 
 ClaimType=OP
@@ -3103,7 +3103,7 @@ Initial_PlanName=Plan 486
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A02.58
 Initial_SecondaryDiagnosisCode=D12.85
-The Initial_ActivityDenailCode is CODE-414
+The Initial_ActivityDenialCode is CODE-414
 #259
 
 ClaimType=OP
@@ -3115,7 +3115,7 @@ Initial_PlanName=Plan 472
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A02.59
 Initial_SecondaryDiagnosisCode=I54.03
-The Initial_ActivityDenailCode is AUTH-922
+The Initial_ActivityDenialCode is AUTH-922
 #260
 
 ClaimType=OP
@@ -3127,7 +3127,7 @@ Initial_PlanName=Plan 262
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A02.60
 Initial_SecondaryDiagnosisCode=B97.54, H41.55
-The Initial_ActivityDenailCode is COVR-220
+The Initial_ActivityDenialCode is COVR-220
 #261
 
 ClaimType=OP
@@ -3139,7 +3139,7 @@ Initial_PlanName=Plan 51
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A02.61
 Initial_SecondaryDiagnosisCode=J07.52, D47.34, A66.40, B47.83
-The Initial_ActivityDenailCode is AUTH-814
+The Initial_ActivityDenialCode is AUTH-814
 #262
 
 ClaimType=OP
@@ -3151,7 +3151,7 @@ Initial_PlanName=Plan 222
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A02.62
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is CLAI-932
+The Initial_ActivityDenialCode is CLAI-932
 #263
 
 ClaimType=OP
@@ -3163,7 +3163,7 @@ Initial_PlanName=Plan 299
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A02.63
 Initial_SecondaryDiagnosisCode=H33.06
-The Initial_ActivityDenailCode is MISS-702
+The Initial_ActivityDenialCode is MISS-702
 #264
 
 ClaimType=OP
@@ -3175,7 +3175,7 @@ Initial_PlanName=Plan 221
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A02.64
 Initial_SecondaryDiagnosisCode=A36.75
-The Initial_ActivityDenailCode is AUTH-144
+The Initial_ActivityDenialCode is AUTH-144
 #265
 
 ClaimType=OP
@@ -3187,7 +3187,7 @@ Initial_PlanName=Plan 210
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A02.65
 Initial_SecondaryDiagnosisCode=I27.15, E71.73, H21.93
-The Initial_ActivityDenailCode is AUTH-305
+The Initial_ActivityDenialCode is AUTH-305
 #266
 
 ClaimType=OP
@@ -3199,7 +3199,7 @@ Initial_PlanName=Plan 171
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A02.66
 Initial_SecondaryDiagnosisCode=H40.20, I71.71, B95.24
-The Initial_ActivityDenailCode is DUPL-461
+The Initial_ActivityDenialCode is DUPL-461
 #267
 
 ClaimType=OP
@@ -3211,7 +3211,7 @@ Initial_PlanName=Plan 340
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A02.67
 Initial_SecondaryDiagnosisCode=F93.85B, I11.06
-The Initial_ActivityDenailCode is ELIG-508
+The Initial_ActivityDenialCode is ELIG-508
 #268
 
 ClaimType=OP
@@ -3223,7 +3223,7 @@ Initial_PlanName=Plan 284
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A02.68
 Initial_SecondaryDiagnosisCode=E50.67, D51.22, G19.47
-The Initial_ActivityDenailCode is CLAI-885
+The Initial_ActivityDenialCode is CLAI-885
 #269
 
 ClaimType=OP
@@ -3235,7 +3235,7 @@ Initial_PlanName=Plan 370
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A02.69
 Initial_SecondaryDiagnosisCode=B96.01, E76.15, J19.14, B22.18
-The Initial_ActivityDenailCode is INVL-170
+The Initial_ActivityDenialCode is INVL-170
 #270
 
 ClaimType=OP
@@ -3247,7 +3247,7 @@ Initial_PlanName=Plan 34
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A02.70
 Initial_SecondaryDiagnosisCode=G71.39, B82.78, C41.42
-The Initial_ActivityDenailCode is MNEC-895
+The Initial_ActivityDenialCode is MNEC-895
 #271
 
 ClaimType=OP
@@ -3259,7 +3259,7 @@ Initial_PlanName=Plan 118
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A02.71
 Initial_SecondaryDiagnosisCode=B54.93, F55.89, E38.42
-The Initial_ActivityDenailCode is DUPL-794
+The Initial_ActivityDenialCode is DUPL-794
 #272
 
 ClaimType=OP
@@ -3271,7 +3271,7 @@ Initial_PlanName=Plan 439
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A02.72
 Initial_SecondaryDiagnosisCode=G36.40, B45.54
-The Initial_ActivityDenailCode is MNEC-175
+The Initial_ActivityDenialCode is MNEC-175
 #273
 
 ClaimType=OP
@@ -3283,7 +3283,7 @@ Initial_PlanName=Plan 399
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A02.73
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is COVR-606
+The Initial_ActivityDenialCode is COVR-606
 #274
 
 ClaimType=OP
@@ -3295,7 +3295,7 @@ Initial_PlanName=Plan 335
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A02.74
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is COVR-256
+The Initial_ActivityDenialCode is COVR-256
 #275
 
 ClaimType=OP
@@ -3307,7 +3307,7 @@ Initial_PlanName=Plan 201
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A02.75
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is CLAI-523
+The Initial_ActivityDenialCode is CLAI-523
 #276
 
 ClaimType=OP
@@ -3319,7 +3319,7 @@ Initial_PlanName=Plan 210
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A02.76
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is INVL-781
+The Initial_ActivityDenialCode is INVL-781
 #277
 
 ClaimType=OP
@@ -3331,7 +3331,7 @@ Initial_PlanName=Plan 326
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A02.77
 Initial_SecondaryDiagnosisCode=B64.87B
-The Initial_ActivityDenailCode is CODE-932
+The Initial_ActivityDenialCode is CODE-932
 #278
 
 ClaimType=OP
@@ -3343,7 +3343,7 @@ Initial_PlanName=Plan 385
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A02.78
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is ELIG-863
+The Initial_ActivityDenialCode is ELIG-863
 #279
 
 ClaimType=OP
@@ -3355,7 +3355,7 @@ Initial_PlanName=Plan 210
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A02.79
 Initial_SecondaryDiagnosisCode=A38.61, B82.48, C95.26, E86.04
-The Initial_ActivityDenailCode is DUPL-612
+The Initial_ActivityDenialCode is DUPL-612
 #280
 
 ClaimType=OP
@@ -3367,7 +3367,7 @@ Initial_PlanName=Plan 449
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A02.80
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is INVL-411
+The Initial_ActivityDenialCode is INVL-411
 #281
 
 ClaimType=OP
@@ -3379,7 +3379,7 @@ Initial_PlanName=Plan 169
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A02.81
 Initial_SecondaryDiagnosisCode=B17.77
-The Initial_ActivityDenailCode is PRCE-969
+The Initial_ActivityDenialCode is PRCE-969
 #282
 
 ClaimType=OP
@@ -3391,7 +3391,7 @@ Initial_PlanName=Plan 156
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A02.82
 Initial_SecondaryDiagnosisCode=C58.55, C38.37
-The Initial_ActivityDenailCode is ELIG-419
+The Initial_ActivityDenialCode is ELIG-419
 #283
 
 ClaimType=OP
@@ -3403,7 +3403,7 @@ Initial_PlanName=Plan 345
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A02.83
 Initial_SecondaryDiagnosisCode=D36.34, H74.88, D74.42
-The Initial_ActivityDenailCode is MNEC-016
+The Initial_ActivityDenialCode is MNEC-016
 #284
 
 ClaimType=OP
@@ -3415,7 +3415,7 @@ Initial_PlanName=Plan 394
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A02.84
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is CODE-330
+The Initial_ActivityDenialCode is CODE-330
 #285
 
 ClaimType=OP
@@ -3427,7 +3427,7 @@ Initial_PlanName=Plan 268
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A02.85
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is ELIG-071
+The Initial_ActivityDenialCode is ELIG-071
 #286
 
 ClaimType=OP
@@ -3439,7 +3439,7 @@ Initial_PlanName=Plan 476
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A02.86
 Initial_SecondaryDiagnosisCode=H27.97, B85.86, A30.20
-The Initial_ActivityDenailCode is ELIG-330
+The Initial_ActivityDenialCode is ELIG-330
 #287
 
 ClaimType=OP
@@ -3451,7 +3451,7 @@ Initial_PlanName=Plan 426
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A02.87
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is PRCE-749
+The Initial_ActivityDenialCode is PRCE-749
 #288
 
 ClaimType=OP
@@ -3463,7 +3463,7 @@ Initial_PlanName=Plan 99
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A02.88
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is DUPL-832
+The Initial_ActivityDenialCode is DUPL-832
 #289
 
 ClaimType=OP
@@ -3475,7 +3475,7 @@ Initial_PlanName=Plan 392
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A02.89
 Initial_SecondaryDiagnosisCode=E23.66, I26.51, H79.59, G85.81
-The Initial_ActivityDenailCode is DUPL-323
+The Initial_ActivityDenialCode is DUPL-323
 #290
 
 ClaimType=OP
@@ -3487,7 +3487,7 @@ Initial_PlanName=Plan 404
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A02.90
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is CODE-357
+The Initial_ActivityDenialCode is CODE-357
 #291
 
 ClaimType=OP
@@ -3499,7 +3499,7 @@ Initial_PlanName=Plan 434
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A02.91
 Initial_SecondaryDiagnosisCode=E53.80
-The Initial_ActivityDenailCode is CODE-282
+The Initial_ActivityDenialCode is CODE-282
 #292
 
 ClaimType=OP
@@ -3511,7 +3511,7 @@ Initial_PlanName=Plan 260
 Initial_Claimstatus=Partially Rejected
 Initial_PrincipalDiagnosisCode=A02.92
 Initial_SecondaryDiagnosisCode=F25.24, C23.04, G63.82
-The Initial_ActivityDenailCode is MNEC-762
+The Initial_ActivityDenialCode is MNEC-762
 #293
 
 ClaimType=OP
@@ -3523,7 +3523,7 @@ Initial_PlanName=Plan 382
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A02.93
 Initial_SecondaryDiagnosisCode=F61.83, J05.53, J39.39
-The Initial_ActivityDenailCode is COVR-231
+The Initial_ActivityDenialCode is COVR-231
 #294
 
 ClaimType=OP
@@ -3535,7 +3535,7 @@ Initial_PlanName=Plan 361
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A02.94
 Initial_SecondaryDiagnosisCode=A32.44
-The Initial_ActivityDenailCode is DUPL-719
+The Initial_ActivityDenialCode is DUPL-719
 #295
 
 ClaimType=OP
@@ -3547,7 +3547,7 @@ Initial_PlanName=Plan 458
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A02.95
 Initial_SecondaryDiagnosisCode=No Data
-The Initial_ActivityDenailCode is CODE-483
+The Initial_ActivityDenialCode is CODE-483
 #296
 
 ClaimType=OP
@@ -3559,7 +3559,7 @@ Initial_PlanName=Plan 144
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A02.96
 Initial_SecondaryDiagnosisCode=H30.69, B45.67, A47.74, I23.61
-The Initial_ActivityDenailCode is COVR-282
+The Initial_ActivityDenialCode is COVR-282
 #297
 
 ClaimType=OP
@@ -3571,7 +3571,7 @@ Initial_PlanName=Plan 73
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A02.97
 Initial_SecondaryDiagnosisCode=E50.67, H00.51, H70.60
-The Initial_ActivityDenailCode is INVL-442
+The Initial_ActivityDenialCode is INVL-442
 #298
 
 ClaimType=OP
@@ -3583,7 +3583,7 @@ Initial_PlanName=Plan 382
 Initial_Claimstatus=Pending
 Initial_PrincipalDiagnosisCode=A02.98
 Initial_SecondaryDiagnosisCode=A09.98
-The Initial_ActivityDenailCode is PRCE-473
+The Initial_ActivityDenialCode is PRCE-473
 #299
 
 ClaimType=OP
@@ -3595,7 +3595,7 @@ Initial_PlanName=Plan 318
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A02.99
 Initial_SecondaryDiagnosisCode=B43.44, I48.65
-The Initial_ActivityDenailCode is AUTH-978
+The Initial_ActivityDenialCode is AUTH-978
 #300
 
 ClaimType=OP
@@ -3607,7 +3607,7 @@ Initial_PlanName=Plan 489
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A03.00
 Initial_SecondaryDiagnosisCode=A63.49, F71.84
-The Initial_ActivityDenailCode is COVR-889
+The Initial_ActivityDenialCode is COVR-889
 #301
 
 ClaimType=OP
@@ -3619,7 +3619,7 @@ Initial_PlanName=Plan 35
 Initial_Claimstatus=Rejected
 Initial_PrincipalDiagnosisCode=A03.01
 Initial_SecondaryDiagnosisCode=G99.92, H76.14, D20.57, D73.41
-The Initial_ActivityDenailCode is CLAI-600
+The Initial_ActivityDenialCode is CLAI-600
 #302
 
 ClaimType=OP
@@ -3631,7 +3631,7 @@ Initial_PlanName=Plan 11
 Initial_Claimstatus=Approved
 Initial_PrincipalDiagnosisCode=A03.02
 Initial_SecondaryDiagnosisCode=D62.95, J58.87, B72.42, I12.34
-The Initial_ActivityDenailCode is MISS-391
+The Initial_ActivityDenialCode is MISS-391
 #303
 
 ClaimType=OP
@@ -3643,5 +3643,5 @@ Initial_PlanName=Plan 247
 Initial_Claimstatus=Under Review
 Initial_PrincipalDiagnosisCode=A03.03
 Initial_SecondaryDiagnosisCode=I32.78, D73.90, B45.56
-The Initial_ActivityDenailCode is AUTH-427
+The Initial_ActivityDenialCode is AUTH-427
 #304
