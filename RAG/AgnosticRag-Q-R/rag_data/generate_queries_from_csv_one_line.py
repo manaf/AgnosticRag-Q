@@ -17,7 +17,7 @@ FIELDS = [
     "Initial_SecondaryDiagnosisCode",
 ]
 
-LABEL_COL = "Initial_ActivityDenailCode"
+LABEL_COL = "Initial_ActivityDenialCode"
 # ------------------------
 
 def clean_value(v):
@@ -42,7 +42,7 @@ def main():
 
         # label
         label = clean_value(row.get(LABEL_COL))
-        lines.append(f"The Initial_ActivityDenailCode is {label}")
+        lines.append(f"The Initial_ActivityDenialCode is {label}")
         i = i + 1
         # block separator
         lines.append(f"#{i}")

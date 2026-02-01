@@ -494,9 +494,15 @@ class RAGEngineQdrant:
 
         parts = [p.strip() for p in q.split("|")]
         for p in parts:
-            if "=" not in p:
+            # if "=" not in p:
+            #     continue
+            if "=" in p:
+                k, v = p.split("=", 1)
+            elif ":" in p:
+                k, v = p.split(":", 1)
+            else:
                 continue
-            k, v = p.split("=", 1)
+            # k, v = p.split("=", 1)
             k = k.strip()
             v = RAGEngineQdrant._norm_value(v)  # normalize here too
             if k:
