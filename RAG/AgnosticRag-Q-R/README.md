@@ -12,6 +12,7 @@ The project is intentionally **provider-agnostic**, making it easy to switch bet
 - **Simple GUI for quick testing** that uses the Core API as its backend
 - **Pluggable LLM providers** (local and remote)
 - **Qdrant-based vector search** with multiple data source options
+- **Qdrant-Hybrid search** BM25 (sparse) + Dense embeddings
 - **Designed for production** (Linux-first, Windows-friendly for development)
 - **Redis Integration** Conversation history (app_id / user_id / session_id)
 - **Flexible Ingestion** CSV (Fields Extracts) , TXT (Paragraph-based chunking)

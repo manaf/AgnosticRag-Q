@@ -1,4 +1,30 @@
+
+https://learn.deeplearning.ai/courses/multi-vector-image-retrieval/lesson/opbx8g/introduction
+Multi-vector Image Retrieval
+colpali
+
+https://learn.deeplearning.ai/courses/multi-vector-image-retrieval/lesson/opbx8g/introduction
+Multi-vector Image Retrieval : Qdrant
+https://github.com/illuin-tech/colpali
+https://huggingface.co/blog/manu/colpali
+https://github.com/sionic-ai/muvera-py
+https://github.com/NewBornRustacean/muvera-rs
+https://qdrant.tech/articles/muvera-embeddings/
+
+https://huggingface.co/vidore/colpali
+https://huggingface.co/google/paligemma-3b-mix-448
+MUVERA
+
 ToDo: Chatgpt : RAG API/GUI Review
+
+colbert-ir/colbertv2.0
+all-minilm:latest
+mxbai-embed-large:latest
+qwen3-embedding:8b
+BAAI-bge-small-en-v1.5
+
+---------
+https://github.com/manaf/AgnosticRag-Q
 ----------
 * AgnosticRag-Q
 * DEFAULT_DOCS_DIR => /mnt/data/rag_data/my_csvs/docs
@@ -739,13 +765,7 @@ openai
 
 D:\LLM\MyWorksUbuntu\Tests\LLM_TESTS\deepseek_rag_gpu\my_csvs\docs
 
-https://learn.deeplearning.ai/courses/multi-vector-image-retrieval/lesson/opbx8g/introduction
-Multi-vector Image Retrieval : Qdrant
-https://github.com/illuin-tech/colpali
-https://huggingface.co/blog/manu/colpali
-https://github.com/sionic-ai/muvera-py
-https://github.com/NewBornRustacean/muvera-rs
-https://qdrant.tech/articles/muvera-embeddings/
+
 
 ------
  D:\LLM\LLMs_Tests\RAG\RAG_GUI>

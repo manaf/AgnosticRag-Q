@@ -34,4 +34,5 @@ def make_engine(project_root: Path, s: Dict[str, Any]) -> RAGEngineQdrant:
         rewrite_prompt_template=s["rewrite_prompt_template"],
         enable_auto_translate=s["enable_auto_translate"],
         enable_rewrite=s["enable_rewrite"],
+        # enable_qdrant_hybrid_search_csv=s["enable_qdrant_hybrid_search_csv"],
     )

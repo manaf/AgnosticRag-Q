@@ -67,6 +67,9 @@ DEFAULT_BATCH_SIZE = 64
 # Case 3: Pure semantic
     # both false
 
+# ENABLE_QDRANT_HYBRID_SEARCH_CSV = False  # True to enable Qdrant hybrid search (BM25 sparse + dense) for CSV queries/index
+ENABLE_QDRANT_HYBRID_SEARCH_CSV = False  # True to enable hybrid search (vector + payload filter)
+
 # For Qdrant engine : csv row to payload fields
 ENABLE_STRUCTURED_CSV_LOOKUP = False  # True to store CSV fields in payload
 ENABLE_EXACT_FILTER_FIRST = False # True to do exact filter search first (in search query)
@@ -240,7 +243,8 @@ def default_settings() -> Dict[str, Any]:
         "include_marker": DEFAULT_INCLUDE_MARKER,
         "marker_contains": DEFAULT_MARKER_CONTAINS,
         "enable_structured_csv_lookup": ENABLE_STRUCTURED_CSV_LOOKUP,
-        "enable_exact_filter_first": ENABLE_EXACT_FILTER_FIRST,                
+        "enable_exact_filter_first": ENABLE_EXACT_FILTER_FIRST,
+        "enable_qdrant_hybrid_search_csv": ENABLE_QDRANT_HYBRID_SEARCH_CSV,
         "docs_dir": DEFAULT_DOCS_DIR, #default_docs_dir(project_root),
         "rerank_prompt_template": DEFAULT_RERANK_PROMPT_TEMPLATE,
         "answer_prompt_template": DEFAULT_ANSWER_PROMPT_TEMPLATE,

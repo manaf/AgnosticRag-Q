@@ -116,6 +116,7 @@ class SettingsIn(BaseModel):
     rewrite_model: Optional[str] = None
     enable_structured_csv_lookup: Optional[bool] = None
     enable_exact_filter_first:Optional[bool] = None
+    enable_qdrant_hybrid_search_csv:Optional[bool] = None
     docs_dir: Optional[str] = None
     txt_chunk_chars: Optional[int] = None
     txt_overlap: Optional[int] = None
@@ -175,6 +176,7 @@ class QueryIn(BaseModel):
     marker_contains: Optional[bool] = None    
     enable_structured_csv_lookup: Optional[bool] = None
     enable_exact_filter_first: Optional[bool] = None
+    enable_qdrant_hybrid_search_csv: Optional[bool] = None
 
 class BuildIndexIn(BaseModel):
     docs_dir: Optional[str] = None
@@ -188,6 +190,7 @@ class BuildIndexIn(BaseModel):
     marker_contains: Optional[bool] = None
     enable_structured_csv_lookup: Optional[bool] = None
     enable_exact_filter_first: Optional[bool] = None
+    enable_qdrant_hybrid_search_csv: Optional[bool] = None
 
 @router.get("/health")
 def health():
@@ -351,7 +354,7 @@ async def build_index(request: Request, body: BuildIndexIn | None = Body(default
     marker_contains      = (body.marker_contains      if body.marker_contains      is not None else bool(s.get('marker_contains', False)))
     enable_structured_csv_lookup = (body.enable_structured_csv_lookup if body.enable_structured_csv_lookup is not None else bool(s.get('enable_structured_csv_lookup', False)))
     # enable_exact_filter_first = (body.enable_exact_filter_first if body.enable_exact_filter_first is not None else bool(s.get('enable_exact_filter_first', False)))
-
+    enable_qdrant_hybrid_search_csv = (body.enable_qdrant_hybrid_search_csv if body.enable_qdrant_hybrid_search_csv is not None else bool(s.get('enable_qdrant_hybrid_search_csv', False)))
     try:
         eng = make_engine(PROJECT_ROOT_API, s)
         total = eng.build_from_folder(
@@ -365,6 +368,7 @@ async def build_index(request: Request, body: BuildIndexIn | None = Body(default
             include_marker=include_marker,
             marker_contains=marker_contains,
             enable_structured_csv_lookup=enable_structured_csv_lookup,
+            enable_qdrant_hybrid_search_csv=enable_qdrant_hybrid_search_csv,
             # enable_exact_filter_first=enable_exact_filter_first,
         )
         await redis_store.add_log(f"Index build done. upserted={total} collection={eng.collection_name}")
@@ -720,6 +724,7 @@ async def _prepare_query_context(body: QueryIn, request: Request):
     paragraph_end_str = body.paragraph_end_str or s.get("paragraph_end_str")
     enable_structured_csv_lookup = body.enable_structured_csv_lookup or _safe_bool(s.get("enable_structured_csv_lookup", False), False)
     enable_exact_filter_first = body.enable_exact_filter_first or _safe_bool(s.get("enable_exact_filter_first", False), False)
+    enable_qdrant_hybrid_search_csv = body.enable_qdrant_hybrid_search_csv or _safe_bool(s.get("enable_qdrant_hybrid_search_csv", False), False)
 
     eng = _get_engine(request)
     redis_store = get_redis(request)
@@ -772,6 +777,7 @@ async def _prepare_query_context(body: QueryIn, request: Request):
         "paragraph_end_str": paragraph_end_str,
         "enable_structured_csv_lookup": enable_structured_csv_lookup,
         "enable_exact_filter_first": enable_exact_filter_first,
+        "enable_qdrant_hybrid_search_csv": enable_qdrant_hybrid_search_csv,
     }
 
 
@@ -798,6 +804,7 @@ def _build_payload(
     marker_contains: bool,
     enable_structured_csv_lookup: bool,
     enable_exact_filter_first: bool,
+    enable_qdrant_hybrid_search_csv: bool,
 ):
     queryStr = "".join([
         f"Query: {final_query}",
@@ -839,6 +846,7 @@ def _build_payload(
         },
         "enable_structured_csv_lookup": enable_structured_csv_lookup,
         "enable_exact_filter_first": enable_exact_filter_first,
+        "enable_qdrant_hybrid_search_csv": enable_qdrant_hybrid_search_csv,
     }
 
 
@@ -863,6 +871,7 @@ async def run_query(body: QueryIn, request: Request):
             top_k_use=ctx["topk_use"],
             enable_rerank=ctx["enable_rerank"],
             enable_exact_filter_first=ctx["enable_exact_filter_first"],
+            enable_qdrant_hybrid_search_csv=ctx["enable_qdrant_hybrid_search_csv"],
         )
 
         payload = _build_payload(
@@ -887,6 +896,7 @@ async def run_query(body: QueryIn, request: Request):
             marker_contains=ctx["marker_contains"],
             enable_structured_csv_lookup=ctx["enable_structured_csv_lookup"],
             enable_exact_filter_first=ctx["enable_exact_filter_first"],
+            enable_qdrant_hybrid_search_csv=ctx["enable_qdrant_hybrid_search_csv"],
         )
 
         if redis_store is not None:
@@ -929,6 +939,7 @@ async def run_query_stream(body: QueryIn, request: Request):
         top_k_use=ctx["topk_use"],
         enable_rerank=ctx["enable_rerank"],
         enable_exact_filter_first=ctx["enable_exact_filter_first"],
+        enable_qdrant_hybrid_search_csv=ctx["enable_qdrant_hybrid_search_csv"],
     )
 
     async def event_gen():
@@ -960,6 +971,7 @@ async def run_query_stream(body: QueryIn, request: Request):
                 marker_contains=ctx["marker_contains"],
                 enable_structured_csv_lookup=ctx["enable_structured_csv_lookup"],
                 enable_exact_filter_first=ctx["enable_exact_filter_first"],
+                enable_qdrant_hybrid_search_csv=ctx["enable_qdrant_hybrid_search_csv"],
             )
 
             yield f"event: token\ndata: {json.dumps({'t': answerStr})}\n\n"
@@ -1012,6 +1024,7 @@ async def run_query_stream(body: QueryIn, request: Request):
             marker_contains=ctx["marker_contains"],
             enable_structured_csv_lookup=ctx["enable_structured_csv_lookup"],
             enable_exact_filter_first=ctx["enable_exact_filter_first"],
+            enable_qdrant_hybrid_search_csv=ctx["enable_qdrant_hybrid_search_csv"],
         )
 
         if redis_store is not None:

@@ -383,7 +383,7 @@ Question:
 Answer:
 
 
-----GENERAL LLM PROMPT (Key-Agnostic, Production-Ready)----------------------******
+----GENERAL LLM PROMPT (Key-Agnostic, Production-Ready)---get KV from query-------------------******
 You are a strict information extraction engine.
 
 Your task is to extract structured key-value information from the text below.
@@ -413,7 +413,7 @@ TEXT TO PROCESS:
 {text}
 
 FINAL OUTPUT:
------------------------------------------------------------------------------******
+------------------------------------------------------get KV from query-----------------------******
 You are a strict information extraction engine.
 
 Your task is to extract ONLY key=value pairs from the text below.

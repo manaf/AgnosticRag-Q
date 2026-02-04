@@ -395,6 +395,7 @@ class RAGAppGUI:
         # Structured CSV lookup
         self._set_or_create_var("enable_structured_csv_lookup_var", tk.BooleanVar, safe_bool(loaded.get("enable_structured_csv_lookup", True), True),)
         self._set_or_create_var("enable_exact_filter_first_var", tk.BooleanVar, safe_bool(loaded.get("enable_exact_filter_first", False), False),)
+        self._set_or_create_var("enable_qdrant_hybrid_search_csv_var", tk.BooleanVar, safe_bool(loaded.get("enable_qdrant_hybrid_search_csv", False), False),)
 
         # Chunking: paragraph mode
         self._set_or_create_var("is_paragraph_enable", tk.BooleanVar, safe_bool(loaded.get("is_paragraph_enable", DEFAULT_IS_PARAGRAPH_ENABLE), DEFAULT_IS_PARAGRAPH_ENABLE))
@@ -1529,15 +1530,21 @@ class RAGAppGUI:
 
             tk.Checkbutton(
                 csv_extract_fields_row,
-                text="Enable structured CSV lookup : \n(Indexing CSV) (store CSV columns as Qdrant payload fields)",
-                variable=self.enable_structured_csv_lookup_var, justify="left",anchor="w",
+                text="Enable Qdrant hybrid search for CSV : \n(Query/Search) \n(BM25 sparse + Dense embeddings + RRF)",
+                variable=self.enable_qdrant_hybrid_search_csv_var, justify="left", anchor="w",
             ).grid(row=0, column=0, sticky="w", padx=6, pady=6)
 
             tk.Checkbutton(
                 csv_extract_fields_row,
-                text="Exact filter first for key=value queries : \n(Query Search) (before vector similarity)",
-                variable=self.enable_exact_filter_first_var, justify="left",anchor="w"
+                text="Enable structured CSV lookup : \n(Indexing CSV) \n(store CSV columns as Qdrant payload fields)",
+                variable=self.enable_structured_csv_lookup_var, justify="left",anchor="w",
             ).grid(row=0, column=1, sticky="w", padx=6, pady=6)
+
+            tk.Checkbutton(
+                csv_extract_fields_row,
+                text="Exact filter first for key=value queries : \n(Query Search) \n(before vector similarity)",
+                variable=self.enable_exact_filter_first_var, justify="left",anchor="w"
+            ).grid(row=0, column=2, sticky="w", padx=6, pady=6)
             row += 1
 
             # Docs folder (Entry + Browse + Open)
@@ -2695,6 +2702,7 @@ class RAGAppGUI:
 
             "enable_structured_csv_lookup": bool(self.enable_structured_csv_lookup_var.get()),
             "enable_exact_filter_first": bool(self.enable_exact_filter_first_var.get()),
+            "enable_qdrant_hybrid_search_csv": bool(self.enable_qdrant_hybrid_search_csv_var.get()),
             
             "docs_dir": self.docs_dir_var.get(),
 
@@ -3662,6 +3670,7 @@ class RAGAppGUI:
             "history_rewrite_block": payload.get("history_rewrite_block", ""),
             "enable_structured_csv_lookup": payload.get("enable_structured_csv_lookup", False),
             "enable_exact_filter_first": payload.get("enable_exact_filter_first", False),
+            "enable_qdrant_hybrid_search_csv": payload.get("enable_qdrant_hybrid_search_csv", False),
             "enable_rewrite": payload.get("enable_rewrite", False),
             "rewrite_query": payload.get("rewrite_query", ""),
         }
@@ -3693,7 +3702,8 @@ class RAGAppGUI:
         )
         lines.append(
             f"Structured_csv: enable_structured_csv_lookup={fields['enable_structured_csv_lookup']}, "
-            f"enable_exact_filter_first= {fields['enable_exact_filter_first']}"
+            f"enable_exact_filter_first= {fields['enable_exact_filter_first']}, "
+            f"enable_qdrant_hybrid_search_csv={fields.get('enable_qdrant_hybrid_search_csv', False)}"
         )
         lines.append(f"Enable_Rewrite_Query: {fields['enable_rewrite']}")
         lines.append(f"Rewrite_Query: {fields['rewrite_query']}")
