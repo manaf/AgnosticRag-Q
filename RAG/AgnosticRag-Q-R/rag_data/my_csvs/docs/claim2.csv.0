@@ -1,0 +1,3 @@
+﻿ClaimType,InitialEncounterStartType,Initial_EncounterEndType,Initial_EncounterType,Initial_PayerId,Initial_PlanName,Initial_Claimstatus,Initial_PrincipalDiagnosisCode,Initial_SecondaryDiagnosisCode,Initial_ActivityDenialCode
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS010,AXA 5,Rejected,N41.3,No Data,DUPL-001
+OP,Elective,Discharged with approval,No Bed + No emergency room,INS010,Migration Plan,Partially Rejected,E08.42," R07.9, M15.9, R30.0, E03.9, E06.3, K21.0, R10.10, R14.0, R19.7, E79.0, K75.81, E78.2, M79.2, E53.9",MNEC-003

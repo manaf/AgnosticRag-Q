@@ -6,14 +6,14 @@ import re
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, Optional, List, Tuple
+from typing import Any, Dict, Mapping, Optional, List, Tuple
 
 import numpy as np
 import pandas as pd
 from qdrant_client import QdrantClient, models as qmodels
 
 from core.providers.base import EmbeddingProvider, ChatProvider
-from default_config import ENABLE_EXACT_FILTER_FIRST, ENABLE_STRUCTURED_CSV_LOOKUP
+from default_config import ENABLE_EXACT_FILTER_FIRST, ENABLE_QDRANT_HYBRID_SEARCH_CSV, ENABLE_STRUCTURED_CSV_LOOKUP
 
 
 @dataclass(frozen=True)
@@ -44,6 +44,7 @@ class RAGEngineQdrant:
         rewrite_prompt_template: str,
         enable_auto_translate: bool,
         enable_rewrite: bool,
+        # enable_qdrant_hybrid_search_csv: bool = ENABLE_QDRANT_HYBRID_SEARCH_CSV,
     ):
         self.qdrant_url = qdrant_url
         self.qdrant_api_key = qdrant_api_key or None
@@ -71,6 +72,8 @@ class RAGEngineQdrant:
         self.enable_auto_translate = enable_auto_translate
         self.enable_rewrite = enable_rewrite
         self.needs_history = "{history}" in self.answer_prompt_template
+
+        # self.enable_qdrant_hybrid_search_csv = enable_qdrant_hybrid_search_csv
 
     # Normalize string values for payload fields : for csv columns
     @staticmethod
@@ -124,6 +127,7 @@ class RAGEngineQdrant:
         history_block: str = "",
         history_rewrite_block: str = "",
         enable_exact_filter_first: bool = False,
+        enable_qdrant_hybrid_search_csv: bool = ENABLE_QDRANT_HYBRID_SEARCH_CSV,
     ) -> Dict[str, Any]:
         # Prepares prompt/context/hits before streaming starts
         query = (query or "").strip()
@@ -153,6 +157,7 @@ class RAGEngineQdrant:
             rewrite_query,
             top_k=int(top_k_retrieve),
             enable_exact_filter_first=enable_exact_filter_first,
+            enable_qdrant_hybrid_search_csv=enable_qdrant_hybrid_search_csv,
         )
 
         if not hits:
@@ -208,17 +213,131 @@ class RAGEngineQdrant:
     def get_collection_name(self, dim) -> str:
         return f"{self.collection_prefix}__{self._slug(self.embedding_model_name)}__dim{dim}"
 
-    def _ensure_collection(self, dim: int) -> str:
-        # collection = f"{self.collection_prefix}__{self._slug(self.embedding_model_name)}__dim{dim}"
+    # def _ensure_collection(self, dim: int) -> str:
+    #     # collection = f"{self.collection_prefix}__{self._slug(self.embedding_model_name)}__dim{dim}"
+    #     collection = self.get_collection_name(dim)
+    #     if not self.client.collection_exists(collection_name=collection):
+    #         self.client.create_collection(
+    #             collection_name=collection,
+    #             vectors_config=qmodels.VectorParams(size=dim, distance=qmodels.Distance.COSINE),
+    #         )
+    #     self.collection_name = collection
+    #     self.vector_dim = dim
+    #     return collection
+
+    # def _collection_is_hybrid(self, collection: str) -> bool:
+    #     """Return True if the existing collection has BOTH:
+    #     - named dense vector: 'dense'
+    #     - sparse vector: 'bm25'
+    #     """
+    #     try:
+    #         info = self.client.get_collection(collection)
+    #         params = info.config.params
+
+    #         # Dense vectors
+    #         dense_ok = False
+    #         vectors = getattr(params, "vectors", None)
+    #         # Named vectors map
+    #         if hasattr(vectors, "vectors") and isinstance(getattr(vectors, "vectors"), dict):
+    #             dense_ok = "dense" in vectors.vectors
+    #         else:
+    #             # Single unnamed vector (dense-only)
+    #             dense_ok = False
+
+    #         # Sparse vectors
+    #         bm25_ok = False
+    #         sparse = getattr(params, "sparse_vectors", None)
+    #         if sparse is not None and hasattr(sparse, "vectors") and isinstance(getattr(sparse, "vectors"), dict):
+    #             bm25_ok = "bm25" in sparse.vectors
+
+    #         print(f"Hybrid check for collection '{collection}': dense_ok={dense_ok}, bm25_ok={bm25_ok}")
+    #         return bool(dense_ok and bm25_ok)
+    #     except Exception:
+    #         return False
+        
+    def _collection_is_hybrid(self, collection: str) -> bool:
+        try:
+            info = self.client.get_collection(collection)
+            print("params.vectors =", type(info.config.params.vectors), info.config.params.vectors)
+            print("params.sparse_vectors =", type(info.config.params.sparse_vectors), info.config.params.sparse_vectors)            
+            params = info.config.params
+
+            # Helper: extract mapping of vector configs
+            def as_map(x):
+                if x is None:
+                    return None
+                if isinstance(x, Mapping):
+                    return x
+                if hasattr(x, "vectors") and isinstance(x.vectors, Mapping):
+                    return x.vectors
+                return None
+
+            dense_map = as_map(getattr(params, "vectors", None))
+            # In some versions, named dense vectors are stored in params.vectors.vectors
+            if dense_map is None:
+                dense_map = as_map(getattr(getattr(params, "vectors", None), "vectors", None))
+
+            sparse_obj = getattr(params, "sparse_vectors", None)
+            sparse_map = as_map(sparse_obj)
+            if sparse_map is None and sparse_obj is not None:
+                sparse_map = as_map(getattr(sparse_obj, "vectors", None))
+
+            dense_ok = bool(dense_map and ("dense" in dense_map))
+            bm25_ok = bool(sparse_map and ("bm25" in sparse_map))
+
+            print(f"Hybrid check for collection '{collection}': dense_ok={dense_ok}, bm25_ok={bm25_ok}")
+            return dense_ok and bm25_ok
+        except Exception:
+            return False        
+
+    def _ensure_collection(self, dim: int, hybrid: bool = False, recreate_if_needed: bool = False) -> str:
+        """Ensure collection exists with the right schema.
+
+        If hybrid=True:
+          - dense named vector: 'dense'
+          - sparse vector: 'bm25' (BM25)
+        """
         collection = self.get_collection_name(dim)
-        if not self.client.collection_exists(collection_name=collection):
-            self.client.create_collection(
-                collection_name=collection,
-                vectors_config=qmodels.VectorParams(size=dim, distance=qmodels.Distance.COSINE),
-            )
+
+        if self.client.collection_exists(collection_name=collection):
+            if hybrid and (not self._collection_is_hybrid(collection)):
+                # Existing collection is not hybrid (or incompatible) -> recreate as hybrid.
+                if recreate_if_needed:
+                    self.client.recreate_collection(
+                        collection_name=collection,
+                        vectors_config={
+                            "dense": qmodels.VectorParams(size=dim, distance=qmodels.Distance.COSINE)
+                        },
+                        sparse_vectors_config={
+                            "bm25": qmodels.SparseVectorParams(modifier=qmodels.Modifier.IDF)
+                        },
+                    )
+                else:
+                    # Don't recreate during search. Just raise so you notice mismatch.
+                    raise RuntimeError(
+                        f"Collection '{collection}' exists but is not hybrid-compatible (missing dense/bm25)."
+                    )
+        else:
+            if hybrid:
+                self.client.create_collection(
+                    collection_name=collection,
+                    vectors_config={
+                        "dense": qmodels.VectorParams(size=dim, distance=qmodels.Distance.COSINE)
+                    },
+                    sparse_vectors_config={
+                        "bm25": qmodels.SparseVectorParams(modifier=qmodels.Modifier.IDF)
+                    },
+                )
+            else:
+                self.client.create_collection(
+                    collection_name=collection,
+                    vectors_config=qmodels.VectorParams(size=dim, distance=qmodels.Distance.COSINE),
+                )
+
         self.collection_name = collection
         self.vector_dim = dim
         return collection
+    
 
     @staticmethod
     def _stable_chunk_id(source_file: str, row_index: int, text: str) -> str:
@@ -415,6 +534,7 @@ class RAGEngineQdrant:
         include_marker: bool=False,
         marker_contains: bool=False,
         enable_structured_csv_lookup: bool=ENABLE_STRUCTURED_CSV_LOOKUP,
+        enable_qdrant_hybrid_search_csv: bool=ENABLE_QDRANT_HYBRID_SEARCH_CSV,
         # enable_exact_filter_first: bool=ENABLE_EXACT_FILTER_FIRST,
     ) -> int:
         docs_dir = Path(docs_dir)
@@ -430,7 +550,7 @@ class RAGEngineQdrant:
                 if not text:
                     continue
                 chunk_id = self._stable_chunk_id(csv_path.name, int(i), text)
-                if enable_structured_csv_lookup:
+                if enable_structured_csv_lookup  or enable_qdrant_hybrid_search_csv:
                     fields = self._row_to_payload_fields(df, row)
                 else:
                     fields = {}
@@ -451,7 +571,29 @@ class RAGEngineQdrant:
             return 0
 
         dim = int(self._embed("dimension probe").shape[0])
-        self._ensure_collection(dim)
+
+        # # If switching collection type (dense-only <-> hybrid), rebuild should recreate the collection.
+        # # collection = self.get_collection_name(dim)
+        # if enable_qdrant_hybrid_search_csv:
+        #     collection = self.get_collection_name(dim)
+        #     if self.client.collection_exists(collection_name=collection):
+        #         try:
+        #             info = self.client.get_collection(collection)
+        #             # If vectors are not named, it's an old dense-only collection.
+        #             vectors = getattr(info.config.params, "vectors", None)
+        #             is_named = hasattr(vectors, "vectors") or isinstance(getattr(vectors, "__dict__", None), dict)
+        #             # Very defensive: if we can't confidently detect hybrid support, keep as-is.
+        #             if not is_named:
+        #                 self.client.recreate_collection(
+        #                     collection_name=collection,
+        #                     vectors_config={"dense": qmodels.VectorParams(size=dim, distance=qmodels.Distance.COSINE)},
+        #                     sparse_vectors_config={"bm25": qmodels.SparseVectorParams(modifier=qmodels.Modifier.IDF)},
+        #                 )
+        #         except Exception:
+        #             # If detection fails, continue (upsert will raise if incompatible)
+        #             pass
+
+        self._ensure_collection(dim, hybrid=enable_qdrant_hybrid_search_csv, recreate_if_needed=True)
 
         total = 0
         for start in range(0, len(records), batch_size):
@@ -467,19 +609,58 @@ class RAGEngineQdrant:
                     "row_index": rec.row_index,
                     "embedding_model": self.embedding_model_name,
                 }
-                if enable_structured_csv_lookup:
+                if enable_structured_csv_lookup or (enable_qdrant_hybrid_search_csv and rec.source_file.lower().endswith(".csv")):
                     payload.update(rec.fields)  # add ClaimType, Initial_PayerId, ...
-                points.append(qmodels.PointStruct(id=rec.chunk_id, vector=vec.tolist(), payload=payload))
+
+                if enable_qdrant_hybrid_search_csv and rec.source_file.lower().endswith(".csv"):
+                    # payload.update(rec.fields)  # add ClaimType, Initial_PayerId, ...
+                    points.append(
+                        qmodels.PointStruct(
+                            id=rec.chunk_id,
+                            vector={
+                                "dense": vec.tolist(),
+                                "bm25": qmodels.Document(text=rec.text, model="qdrant/bm25"),
+                            },
+                            payload=payload,
+                        )
+                    )
+                elif enable_qdrant_hybrid_search_csv:
+                    # For non-CSV (e.g. TXT), still store dense under the named vector to keep collection consistent.
+                    points.append(qmodels.PointStruct(id=rec.chunk_id, vector={"dense": vec.tolist()}, payload=payload))
+                else:
+                    points.append(qmodels.PointStruct(id=rec.chunk_id, vector=vec.tolist(), payload=payload))
             self.client.upsert(collection_name=self.collection_name, points=points)
             total += len(points)
 
         return total
 
-    def _ensure_ready_for_query(self):
+    def _ensure_ready_for_query(self, enable_qdrant_hybrid_search_csv: bool = False):
         if self.collection_name and self.vector_dim:
             return
         dim = int(self._embed("dimension probe").shape[0])
-        self._ensure_collection(dim)
+
+        # # If switching collection type (dense-only <-> hybrid), rebuild should recreate the collection.
+        # # collection = self.get_collection_name(dim)
+        # if enable_qdrant_hybrid_search_csv:
+        #     collection = self.get_collection_name(dim)
+        #     if self.client.collection_exists(collection_name=collection):
+        #         try:
+        #             info = self.client.get_collection(collection)
+        #             # If vectors are not named, it's an old dense-only collection.
+        #             vectors = getattr(info.config.params, "vectors", None)
+        #             is_named = hasattr(vectors, "vectors") or isinstance(getattr(vectors, "__dict__", None), dict)
+        #             # Very defensive: if we can't confidently detect hybrid support, keep as-is.
+        #             if not is_named:
+        #                 self.client.recreate_collection(
+        #                     collection_name=collection,
+        #                     vectors_config={"dense": qmodels.VectorParams(size=dim, distance=qmodels.Distance.COSINE)},
+        #                     sparse_vectors_config={"bm25": qmodels.SparseVectorParams(modifier=qmodels.Modifier.IDF)},
+        #                 )
+        #         except Exception:
+        #             # If detection fails, continue (upsert will raise if incompatible)
+        #             pass
+
+        self._ensure_collection(dim, hybrid=enable_qdrant_hybrid_search_csv, recreate_if_needed=False)
 
     # For CSV 
     # Captures: Key = Value   (Value can include commas/spaces until | or newline)
@@ -557,13 +738,15 @@ class RAGEngineQdrant:
                 out[k] = v
         return out
 
-    def search(self, query: str, top_k: int, enable_exact_filter_first: bool = ENABLE_EXACT_FILTER_FIRST) -> List[Dict[str, Any]]:
+    def search(self, query: str, top_k: int, enable_exact_filter_first: bool = ENABLE_EXACT_FILTER_FIRST, 
+               enable_qdrant_hybrid_search_csv: bool = ENABLE_QDRANT_HYBRID_SEARCH_CSV) -> List[Dict[str, Any]]:
         query = (query or "").strip()
         if not query:
             return []
-        self._ensure_ready_for_query()
+        self._ensure_ready_for_query(enable_qdrant_hybrid_search_csv)
 
         query_kv_only = query
+     
         if enable_exact_filter_first:
             # 1) Exact filter search first (for structured key=value queries) : csv row to payload fields
             # print(f"Qdrant: query... \n{query}")
@@ -597,16 +780,44 @@ class RAGEngineQdrant:
                         })
                     return out
 
-        # 2) Fallback to vector similarity        
-        qvec = self._embed(query_kv_only).tolist()
-        res = self.client.query_points(
-            collection_name=self.collection_name,
-            query=qvec,
-            limit=int(top_k),
-            with_payload=True,
-            with_vectors=False,
-        )
-        hits = res.points
+        # 2) Fallback to vector similarity / hybrid fusion
+        if enable_qdrant_hybrid_search_csv:
+            # bm25_text = self.canonical_kv_only(query_kv_only).strip() or query_kv_only
+            bm25_text = self.canonical_kv_only(query_kv_only).strip() or query_kv_only
+            dense_q = self._embed(bm25_text).tolist()
+
+            res = self.client.query_points(
+                collection_name=self.collection_name,
+                prefetch=[
+                    qmodels.Prefetch(
+                        query=qmodels.Document(text=bm25_text, model="qdrant/bm25"),
+                        using="bm25",
+                        limit=max(int(top_k) * 8, 40),
+                    ),
+                    qmodels.Prefetch(
+                        query=dense_q,
+                        using="dense",
+                        limit=max(int(top_k) * 8, 40),
+                    ),
+                ],
+                query=qmodels.FusionQuery(fusion=qmodels.Fusion.RRF),
+                limit=int(top_k),
+                with_payload=True,
+                with_vectors=False,
+            )
+            hits = res.points or [] 
+        else:        
+            # 3) Fallback to vector similarity        
+            qvec = self._embed(query_kv_only).tolist()
+            res = self.client.query_points(
+                collection_name=self.collection_name,
+                query=qvec,
+                limit=int(top_k),
+                with_payload=True,
+                with_vectors=False,
+            )
+            hits = res.points or []
+
         out: List[Dict[str, Any]] = []
         for h in hits:
             payload = h.payload or {}
@@ -817,7 +1028,8 @@ class RAGEngineQdrant:
             return q
 
     def answer(self, query: str, top_k_retrieve: int, top_k_use: int, enable_rerank: bool, 
-               history_block: str = "", history_rewrite_block: str = "", enable_exact_filter_first: bool = False) -> Dict[str, Any]:
+               history_block: str = "", history_rewrite_block: str = "", enable_exact_filter_first: bool = False,
+               enable_qdrant_hybrid_search_csv: bool = False) -> Dict[str, Any]:
         query = (query or "").strip()
         if not query:
             return {"answer": "", "context": "", "hits": [], "selected": [], "latency": 0.0}
@@ -831,7 +1043,8 @@ class RAGEngineQdrant:
             # Use a possibly shorter history window for rewrite, while keeping full history for answer.
             rewrite_query = self.rewrite_query_for_retrieval(query, history_block=(history_rewrite_block or history_block))
 
-        hits = self.search(rewrite_query, top_k=int(top_k_retrieve), enable_exact_filter_first=enable_exact_filter_first)
+        hits = self.search(rewrite_query, top_k=int(top_k_retrieve), enable_exact_filter_first=enable_exact_filter_first,
+                           enable_qdrant_hybrid_search_csv=enable_qdrant_hybrid_search_csv)
         if not hits:
             return {"answer": "No retrieved data. Build the index first.", "context": "", "hits": [], "selected": [], "latency": 0.0}
 
