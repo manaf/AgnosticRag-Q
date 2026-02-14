@@ -32,6 +32,8 @@ CHAT_MODELS_OLLAMA = [
     "gemma3:1b-it-qat",
     "qwen3:8b",
     "gemma3:1b",
+    "kimi-k2.5:cloud",
+    "deepseek-v3.1:671b-cloud"
     # DEFAULT_MODEL_GEMINI, # Gemini 2.5 Flash need key, cloud access
     # DEFAULT_MODEL_OPENAI, # OpenAI gpt-4o-mini need key, cloud access
 ]
@@ -79,8 +81,8 @@ EMBEDDING_MODELS_OLLAMA = [
 ]
 
 EMBEDDING_MODELS = [
-    "all-minilm:latest",
-    "mxbai-embed-large:latest",
+    # "all-minilm:latest",
+    # "mxbai-embed-large:latest",
     # EMBEDDING_MODEL_GEMINI,  # Gemini embedding model, need key, cloud access
     # EMBEDDING_MODEL_OPENAI,  # OpenAI embedding model, need key, cloud access
 ]
