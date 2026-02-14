@@ -24,6 +24,34 @@ class ChunkRecord:
     row_index: int
     fields: Dict[str, str]
 
+@dataclass
+class AnswerQueryParams:
+    query: str
+    collection_prefix: str
+    answer_prompt_template: str
+    enable_rewrite: bool
+    top_k_retrieve: int
+    top_k_use: int
+    enable_rerank: bool
+    history_block: str
+    history_rewrite_block: str
+    enable_exact_filter_first: bool     
+
+@dataclass
+class build_index_from_folder_Params:
+    docs_dir: Path
+    collection_prefix: str
+    batch_size: int
+    txt_chunk_chars: int
+    txt_overlap: int
+    group_lines: int
+    is_paragraph_enable: bool=False
+    paragraph_end_str: str=""
+    include_marker: bool=False
+    marker_contains: bool=False
+    enable_structured_csv_lookup: bool=ENABLE_STRUCTURED_CSV_LOOKUP
+    enable_qdrant_hybrid_search_csv: bool=ENABLE_QDRANT_HYBRID_SEARCH_CSV
+
 class RAGEngineQdrant:
     def __init__(
         self,
@@ -44,7 +72,7 @@ class RAGEngineQdrant:
         rewrite_prompt_template: str,
         enable_auto_translate: bool,
         enable_rewrite: bool,
-        # enable_qdrant_hybrid_search_csv: bool = ENABLE_QDRANT_HYBRID_SEARCH_CSV,
+        enable_qdrant_hybrid_search_csv: bool = ENABLE_QDRANT_HYBRID_SEARCH_CSV,
     ):
         self.qdrant_url = qdrant_url
         self.qdrant_api_key = qdrant_api_key or None
@@ -73,7 +101,8 @@ class RAGEngineQdrant:
         self.enable_rewrite = enable_rewrite
         self.needs_history = "{history}" in self.answer_prompt_template
 
-        # self.enable_qdrant_hybrid_search_csv = enable_qdrant_hybrid_search_csv
+        self.enable_qdrant_hybrid_search_csv = enable_qdrant_hybrid_search_csv
+        self.enable_qdrant_hybrid_search_csv_Dense_only = False
 
     # Normalize string values for payload fields : for csv columns
     @staticmethod
@@ -117,84 +146,7 @@ class RAGEngineQdrant:
 
     def _embed(self, text: str) -> np.ndarray:
         return self.embedding_client.embed(text)
-
-    def build_answer_plan(
-        self,
-        query: str,
-        top_k_retrieve: int,
-        top_k_use: int,
-        enable_rerank: bool,
-        history_block: str = "",
-        history_rewrite_block: str = "",
-        enable_exact_filter_first: bool = False,
-        enable_qdrant_hybrid_search_csv: bool = ENABLE_QDRANT_HYBRID_SEARCH_CSV,
-    ) -> Dict[str, Any]:
-        # Prepares prompt/context/hits before streaming starts
-        query = (query or "").strip()
-        if not query:
-            return {
-                "query": "",
-                "rewrite_query": "",
-                "prompt": "",
-                "context": "",
-                "hits": [],
-                "selected": [],
-                "collection": self.collection_name,
-                "no_hits": True,
-            }
-
-        if self.enable_auto_translate:
-            query = self.translate_to_english(query)
-
-        rewrite_query = query
-        if self.enable_rewrite:
-            rewrite_query = self.rewrite_query_for_retrieval(
-                query,
-                history_block=(history_rewrite_block or history_block),
-            )
-
-        hits = self.search(
-            rewrite_query,
-            top_k=int(top_k_retrieve),
-            enable_exact_filter_first=enable_exact_filter_first,
-            enable_qdrant_hybrid_search_csv=enable_qdrant_hybrid_search_csv,
-        )
-
-        if not hits:
-            return {
-                "query": query,
-                "rewrite_query": rewrite_query,
-                "prompt": "",
-                "context": "",
-                "hits": [],
-                "selected": [],
-                "collection": self.collection_name,
-                "no_hits": True,
-            }
-
-        if enable_rerank:
-            selected = self.rerank_with_llm(query, hits, choose_k=int(top_k_use))
-        else:
-            selected = list(range(min(int(top_k_use), len(hits))))
-
-        context = self.build_context(hits, selected)
-        prompt = self.answer_prompt_template.format(
-            context=context,
-            query=query,
-            history=history_block or "",
-        )
-
-        return {
-            "query": query,
-            "rewrite_query": rewrite_query,
-            "prompt": prompt,
-            "context": context,
-            "hits": hits,
-            "selected": selected,
-            "collection": self.collection_name,
-            "no_hits": False,
-        }
-
+    
     def chat_stream(self, prompt: str):
         """
         Stream answer tokens from the configured chat provider.
@@ -210,8 +162,13 @@ class RAGEngineQdrant:
     def _chat_rewrite(self, prompt: str) -> str:
         return self.rewrite_chat_client.chat(prompt)
 
-    def get_collection_name(self, dim) -> str:
-        return f"{self.collection_prefix}__{self._slug(self.embedding_model_name)}__dim{dim}"
+    # def get_collection_name(self, dim) -> str:
+    #     return f"{self.collection_prefix}__{self._slug(self.embedding_model_name)}__dim{dim}"
+
+    def get_collection_name(self, dim: int) -> str:
+        mode = "hybrid" if self.enable_qdrant_hybrid_search_csv else "dense"
+        return f"{self.collection_prefix}__{self._slug(self.embedding_model_name)}__dim{dim}__{mode}"
+
 
     # def _ensure_collection(self, dim: int) -> str:
     #     # collection = f"{self.collection_prefix}__{self._slug(self.embedding_model_name)}__dim{dim}"
@@ -290,7 +247,7 @@ class RAGEngineQdrant:
         except Exception:
             return False        
 
-    def _ensure_collection(self, dim: int, hybrid: bool = False, recreate_if_needed: bool = False) -> str:
+    def _ensure_collection(self, dim: int, recreate_if_needed: bool = False) -> str:
         """Ensure collection exists with the right schema.
 
         If hybrid=True:
@@ -300,7 +257,7 @@ class RAGEngineQdrant:
         collection = self.get_collection_name(dim)
 
         if self.client.collection_exists(collection_name=collection):
-            if hybrid and (not self._collection_is_hybrid(collection)):
+            if self.enable_qdrant_hybrid_search_csv and (not self._collection_is_hybrid(collection)):
                 # Existing collection is not hybrid (or incompatible) -> recreate as hybrid.
                 if recreate_if_needed:
                     self.client.recreate_collection(
@@ -318,7 +275,7 @@ class RAGEngineQdrant:
                         f"Collection '{collection}' exists but is not hybrid-compatible (missing dense/bm25)."
                     )
         else:
-            if hybrid:
+            if self.enable_qdrant_hybrid_search_csv:
                 self.client.create_collection(
                     collection_name=collection,
                     vectors_config={
@@ -522,45 +479,49 @@ class RAGEngineQdrant:
 
         return chunks
 
-    def build_from_folder(
+    def build_index_from_folder(
         self,
-        docs_dir: Path,
-        batch_size: int,
-        txt_chunk_chars: int,
-        txt_overlap: int,
-        group_lines: int,
-        is_paragraph_enable: bool=False,
-        paragraph_end_str: str="",
-        include_marker: bool=False,
-        marker_contains: bool=False,
-        enable_structured_csv_lookup: bool=ENABLE_STRUCTURED_CSV_LOOKUP,
-        enable_qdrant_hybrid_search_csv: bool=ENABLE_QDRANT_HYBRID_SEARCH_CSV,
+        params: build_index_from_folder_Params
+        # docs_dir: Path,
+        # collection_prefix: str,
+        # batch_size: int,
+        # txt_chunk_chars: int,
+        # txt_overlap: int,
+        # group_lines: int,
+        # is_paragraph_enable: bool=False,
+        # paragraph_end_str: str="",
+        # include_marker: bool=False,
+        # marker_contains: bool=False,
+        # enable_structured_csv_lookup: bool=ENABLE_STRUCTURED_CSV_LOOKUP,
+        # enable_qdrant_hybrid_search_csv: bool=ENABLE_QDRANT_HYBRID_SEARCH_CSV,
         # enable_exact_filter_first: bool=ENABLE_EXACT_FILTER_FIRST,
     ) -> int:
-        docs_dir = Path(docs_dir)
-        if not docs_dir.exists():
-            raise FileNotFoundError(f"Docs folder not found: {docs_dir}")
+        self.collection_prefix = params.collection_prefix
+        self.enable_qdrant_hybrid_search_csv = params.enable_qdrant_hybrid_search_csv;
+        params.docs_dir = Path(params.docs_dir)
+        if not params.docs_dir.exists():
+            raise FileNotFoundError(f"Docs folder not found: {params.docs_dir}")
 
         records: List[ChunkRecord] = []
 
-        for csv_path in sorted(docs_dir.glob("*.csv")):
+        for csv_path in sorted(params.docs_dir.glob("*.csv")):
             df = pd.read_csv(csv_path)
             for i, row in df.iterrows():
                 text = self._row_to_chunk_text(df, row)
                 if not text:
                     continue
                 chunk_id = self._stable_chunk_id(csv_path.name, int(i), text)
-                if enable_structured_csv_lookup  or enable_qdrant_hybrid_search_csv:
+                if params.enable_structured_csv_lookup  or self.enable_qdrant_hybrid_search_csv:
                     fields = self._row_to_payload_fields(df, row)
                 else:
                     fields = {}
                 # fields = self._row_to_payload_fields(df, row)
                 records.append(ChunkRecord(chunk_id, text, csv_path.name, int(i), fields))
 
-        for txt_path in sorted(docs_dir.glob("*.txt")):
+        for txt_path in sorted(params.docs_dir.glob("*.txt")):
             content = txt_path.read_text(encoding="utf-8", errors="ignore")
-            chunks = self.split_text_to_chunks(content, txt_chunk_chars, txt_overlap, group_lines,
-                                               is_paragraph_enable, paragraph_end_str,include_marker,marker_contains)
+            chunks = self.split_text_to_chunks(content, params.txt_chunk_chars, params.txt_overlap, params.group_lines,
+                                               params.is_paragraph_enable, params.paragraph_end_str,params.include_marker,params.marker_contains)
             for idx, ch in enumerate(chunks):
                 if not ch:
                     continue
@@ -593,11 +554,11 @@ class RAGEngineQdrant:
         #             # If detection fails, continue (upsert will raise if incompatible)
         #             pass
 
-        self._ensure_collection(dim, hybrid=enable_qdrant_hybrid_search_csv, recreate_if_needed=True)
+        self._ensure_collection(dim, recreate_if_needed=True)
 
         total = 0
-        for start in range(0, len(records), batch_size):
-            batch = records[start:start + batch_size]
+        for start in range(0, len(records), params.batch_size):
+            batch = records[start:start + params.batch_size]
             points: List[qmodels.PointStruct] = []
             for rec in batch:
                 vec = self._embed(rec.text)
@@ -609,10 +570,10 @@ class RAGEngineQdrant:
                     "row_index": rec.row_index,
                     "embedding_model": self.embedding_model_name,
                 }
-                if enable_structured_csv_lookup or (enable_qdrant_hybrid_search_csv and rec.source_file.lower().endswith(".csv")):
+                if params.enable_structured_csv_lookup or (self.enable_qdrant_hybrid_search_csv and rec.source_file.lower().endswith(".csv")):
                     payload.update(rec.fields)  # add ClaimType, Initial_PayerId, ...
 
-                if enable_qdrant_hybrid_search_csv and rec.source_file.lower().endswith(".csv"):
+                if self.enable_qdrant_hybrid_search_csv and rec.source_file.lower().endswith(".csv"):
                     # payload.update(rec.fields)  # add ClaimType, Initial_PayerId, ...
                     points.append(
                         qmodels.PointStruct(
@@ -624,7 +585,7 @@ class RAGEngineQdrant:
                             payload=payload,
                         )
                     )
-                elif enable_qdrant_hybrid_search_csv:
+                elif self.enable_qdrant_hybrid_search_csv:
                     # For non-CSV (e.g. TXT), still store dense under the named vector to keep collection consistent.
                     points.append(qmodels.PointStruct(id=rec.chunk_id, vector={"dense": vec.tolist()}, payload=payload))
                 else:
@@ -634,7 +595,7 @@ class RAGEngineQdrant:
 
         return total
 
-    def _ensure_ready_for_query(self, enable_qdrant_hybrid_search_csv: bool = False):
+    def _ensure_ready_for_query(self):
         if self.collection_name and self.vector_dim:
             return
         dim = int(self._embed("dimension probe").shape[0])
@@ -660,11 +621,15 @@ class RAGEngineQdrant:
         #             # If detection fails, continue (upsert will raise if incompatible)
         #             pass
 
-        self._ensure_collection(dim, hybrid=enable_qdrant_hybrid_search_csv, recreate_if_needed=False)
+        self._ensure_collection(dim, recreate_if_needed=False)
 
     # For CSV 
     # Captures: Key = Value   (Value can include commas/spaces until | or newline)
-    PAIR_RE = re.compile(r"([A-Za-z_][A-Za-z0-9_ ]*)\s*=\s*([^|\n\r]+)")
+    # PAIR_RE = re.compile(r"([A-Za-z_][A-Za-z0-9_ ]*)\s*=\s*([^|\n\r]+)")
+    PAIR_RE = re.compile(
+        r'(?i)([a-z][a-z0-9\s]*?)\s*[:=]\s*([^|\n\r,;]+?)(?=\s*[:=]|\s*$|\s*[|;,])',
+        re.MULTILINE
+    )
 
     # For CSV 
     @staticmethod
@@ -695,6 +660,15 @@ class RAGEngineQdrant:
             val = re.sub(r"\s+", " ", val).strip()
             pairs.append((key, val))
         return pairs
+    
+    # def extract_key_values(text: str) -> Dict[str, str]:
+    #     result = {}
+    #     for match in RAGEngineQdrant.PAIR_RE.finditer(text):
+    #         key = match.group(1).strip().replace(" ", "").lower()
+    #         value = match.group(2).strip()
+    #         if key and value:
+    #             result[key] = value
+    #     return result    
 
     # For CSV : get only key=value pairs from human query
     @staticmethod
@@ -738,12 +712,13 @@ class RAGEngineQdrant:
                 out[k] = v
         return out
 
-    def search(self, query: str, top_k: int, enable_exact_filter_first: bool = ENABLE_EXACT_FILTER_FIRST, 
-               enable_qdrant_hybrid_search_csv: bool = ENABLE_QDRANT_HYBRID_SEARCH_CSV) -> List[Dict[str, Any]]:
+    def search_qdrant(self, query: str, top_k: int, enable_exact_filter_first: bool = ENABLE_EXACT_FILTER_FIRST, 
+            #    enable_qdrant_hybrid_search_csv: bool = ENABLE_QDRANT_HYBRID_SEARCH_CSV
+               ) -> List[Dict[str, Any]]:
         query = (query or "").strip()
         if not query:
             return []
-        self._ensure_ready_for_query(enable_qdrant_hybrid_search_csv)
+        self._ensure_ready_for_query()
 
         query_kv_only = query
      
@@ -781,31 +756,67 @@ class RAGEngineQdrant:
                     return out
 
         # 2) Fallback to vector similarity / hybrid fusion
-        if enable_qdrant_hybrid_search_csv:
-            # bm25_text = self.canonical_kv_only(query_kv_only).strip() or query_kv_only
-            bm25_text = self.canonical_kv_only(query_kv_only).strip() or query_kv_only
-            dense_q = self._embed(bm25_text).tolist()
+        if self.enable_qdrant_hybrid_search_csv:
+            # 1. First, do a quick Dense-only search
+            pairs = RAGEngineQdrant.extract_kv_pairs(query_kv_only)
+            
+            hits = [] # Initialize hits to empty list in case dense-only search is skipped, so we can check confidence later.
+            is_dense_only_search = False
+            if not pairs:
+                is_dense_only_search = True
+            if pairs and len(pairs) <= 1:
+                # If there are 1 or 2 key=value pairs, we can try dense-only search first, as it may be sufficient and faster than hybrid.
+                is_dense_only_search = True
 
-            res = self.client.query_points(
-                collection_name=self.collection_name,
-                prefetch=[
-                    qmodels.Prefetch(
-                        query=qmodels.Document(text=bm25_text, model="qdrant/bm25"),
-                        using="bm25",
-                        limit=max(int(top_k) * 8, 40),
-                    ),
-                    qmodels.Prefetch(
-                        query=dense_q,
-                        using="dense",
-                        limit=max(int(top_k) * 8, 40),
-                    ),
-                ],
-                query=qmodels.FusionQuery(fusion=qmodels.Fusion.RRF),
-                limit=int(top_k),
-                with_payload=True,
-                with_vectors=False,
-            )
-            hits = res.points or [] 
+            if is_dense_only_search:
+                # 1. First, do a quick Dense-only search
+                qvec = self._embed(query_kv_only).tolist()
+                res = self.client.query_points(
+                    collection_name=self.collection_name,
+                    query=qvec,
+                    limit=int(top_k),
+                    using="dense",
+                    with_payload=True,
+                    with_vectors=False,
+                )
+                hits = res.points or []
+                self.enable_qdrant_hybrid_search_csv_Dense_only = True           
+
+            # 2. Check the "Confidence": if the top hit is weak, try Hybrid
+            if not hits or hits[0].score < 0.7:  # Adjust this threshold based on your data
+                if not self._collection_is_hybrid(self.collection_name):
+                            raise RuntimeError(
+                                f"Hybrid search is enabled, but collection '{self.collection_name}' "
+                                "does not have both 'dense' and 'bm25' vectors. "
+                                "You probably need to rebuild the index after changing hybrid setting."
+                            )            
+                # bm25_text = self.canonical_kv_only(query_kv_only).strip() or query_kv_only
+                bm25_text = self.canonical_kv_only(query_kv_only).strip() or query_kv_only
+                dense_q = self._embed(bm25_text).tolist()
+
+                res = self.client.query_points(
+                    collection_name=self.collection_name,
+                    prefetch=[
+                        qmodels.Prefetch(
+                            query=qmodels.Document(text=bm25_text, model="qdrant/bm25"),
+                            using="bm25",
+                            limit=max(int(top_k) * 8, 40),
+                        ),
+                        qmodels.Prefetch(
+                            query=dense_q,
+                            using="dense",
+                            limit=max(int(top_k) * 8, 40),
+                        ),
+                    ],
+                    query=qmodels.FusionQuery(fusion=qmodels.Fusion.RRF),
+                    # query=qmodels.FusionQuery(fusion=qmodels.Fusion.DISTRIBUTION),
+                    # query = qmodels.RrfQuery(rrf=qmodels.Rrf(k=100)),   # or k=100, k=80 — test 60 first
+                    limit=int(top_k),
+                    with_payload=True,
+                    with_vectors=False,
+                )
+                hits = res.points or [] 
+                self.enable_qdrant_hybrid_search_csv_Dense_only = False
         else:        
             # 3) Fallback to vector similarity        
             qvec = self._embed(query_kv_only).tolist()
@@ -1027,35 +1038,172 @@ class RAGEngineQdrant:
         except Exception:
             return q
 
-    def answer(self, query: str, top_k_retrieve: int, top_k_use: int, enable_rerank: bool, 
-               history_block: str = "", history_rewrite_block: str = "", enable_exact_filter_first: bool = False,
-               enable_qdrant_hybrid_search_csv: bool = False) -> Dict[str, Any]:
-        query = (query or "").strip()
-        if not query:
-            return {"answer": "", "context": "", "hits": [], "selected": [], "latency": 0.0}
+    # def answer(
+    #         self, 
+    #         query: str, 
+    #         top_k_retrieve: int, 
+    #         top_k_use: int, 
+    #         enable_rerank: bool, 
+    #         history_block: str = "", 
+    #         history_rewrite_block: str = "", 
+    #         enable_exact_filter_first: bool = False,
+    #         #    enable_qdrant_hybrid_search_csv: bool = False
+    # ) -> Dict[str, Any]:
+    #     # self.enable_qdrant_hybrid_search_csv = enable_qdrant_hybrid_search_csv
+    #     query = (query or "").strip()
+    #     if not query:
+    #         return {
+    #             "answer": "", 
+    #             "context": "", 
+    #             "hits": [], 
+    #             "selected": [], 
+    #             "latency": 0.0}
 
+    #     if self.enable_auto_translate:
+    #         query = self.translate_to_english(query)
+
+    #     # Optional rewrite step (used ONLY for retrieval)
+    #     rewrite_query = query
+    #     if self.enable_rewrite:
+    #         # Use a possibly shorter history window for rewrite, while keeping full history for answer.
+    #         rewrite_query = self.rewrite_query_for_retrieval(
+    #             query, 
+    #             history_block=(history_rewrite_block or history_block))
+
+    #     hits = self.search(
+    #         rewrite_query, 
+    #         top_k=int(top_k_retrieve), 
+    #         enable_exact_filter_first=enable_exact_filter_first)
+        
+    #     if not hits:
+    #         return {
+    #             "answer": "No retrieved data. Build the index first.", 
+    #             "context": "", 
+    #             "hits": [], 
+    #             "selected": [], 
+    #             "latency": 0.0}
+
+    #     if enable_rerank:
+    #         selected = self.rerank_with_llm(query, hits, choose_k=int(top_k_use))
+    #     else:
+    #         selected = list(range(min(int(top_k_use), len(hits))))
+
+    #     context = self.build_context(hits, selected)
+
+    #     prompt = self.answer_prompt_template.format(context=context, query=query, history=history_block or "")
+
+    #     import time
+    #     start = time.time()
+    #     answer_text = self._chat(prompt)
+    #     latency = time.time() - start
+
+    #     return {
+    #         "answer": answer_text,
+    #         "context": context,
+    #         "hits": hits,
+    #         "selected": selected,
+    #         "latency": latency,
+    #         "collection": self.collection_name,
+    #         "query": query,
+    #         "rewrite_query": rewrite_query,
+    #     } #, query, answer_text, rewrite_query     
+
+
+    def answer_query(
+        self,
+        params: AnswerQueryParams
+        # query: str,
+        # collection_prefix: str,
+        # answer_prompt_template: str,
+        # enable_rewrite: bool,
+        # top_k_retrieve: int,
+        # top_k_use: int,
+        # enable_rerank: bool,
+        # history_block: str = "",
+        # history_rewrite_block: str = "",
+        # enable_exact_filter_first: bool = False,
+        # enable_qdrant_hybrid_search_csv: bool = ENABLE_QDRANT_HYBRID_SEARCH_CSV,
+    ) -> Dict[str, Any]:
+        # self.enable_qdrant_hybrid_search_csv = enable_qdrant_hybrid_search_csv;
+        self.collection_prefix = params.collection_prefix
+        self.answer_prompt_template = params.answer_prompt_template
+        self.needs_history = "{history}" in self.answer_prompt_template
+        self.enable_rewrite = params.enable_rewrite
+        # Prepares prompt/context/hits before streaming starts
+        params.query = (params.query or "").strip()
+        if not params.query:
+            return {
+                "answer": "", 
+                "query": "",
+                "rewrite_query": "",
+                "prompt": "",
+                "context": "",
+                "hits": [],
+                "selected": [],
+                "collection": self.collection_name,
+                "no_hits": True,
+            }
+
+        original_query = params.query
         if self.enable_auto_translate:
-            query = self.translate_to_english(query)
+            params.query = self.translate_to_english(params.query)
 
         # Optional rewrite step (used ONLY for retrieval)
-        rewrite_query = query
+        rewrite_query = params.query
         if self.enable_rewrite:
             # Use a possibly shorter history window for rewrite, while keeping full history for answer.
-            rewrite_query = self.rewrite_query_for_retrieval(query, history_block=(history_rewrite_block or history_block))
+            rewrite_query = self.rewrite_query_for_retrieval(
+                params.query,
+                history_block=(params.history_rewrite_block or params.history_block),
+            )
 
-        hits = self.search(rewrite_query, top_k=int(top_k_retrieve), enable_exact_filter_first=enable_exact_filter_first,
-                           enable_qdrant_hybrid_search_csv=enable_qdrant_hybrid_search_csv)
+        print("******************")
+        print(original_query)
+        print(params.query) # translate
+        print(rewrite_query)
+        print("******************")
+        hits = self.search_qdrant(
+            rewrite_query,
+            top_k=int(params.top_k_retrieve),
+            enable_exact_filter_first=params.enable_exact_filter_first,
+            # enable_qdrant_hybrid_search_csv=enable_qdrant_hybrid_search_csv,
+        )
+
         if not hits:
-            return {"answer": "No retrieved data. Build the index first.", "context": "", "hits": [], "selected": [], "latency": 0.0}
+            return {
+                "answer": "No retrieved data. Build the index first.", 
+                "query": params.query,
+                "rewrite_query": rewrite_query,
+                "prompt": "",
+                "context": "",
+                "hits": [],
+                "selected": [],
+                "collection": self.collection_name,
+                "no_hits": True,
+                "enable_qdrant_hybrid_search_csv_Dense_only": getattr(self, "enable_qdrant_hybrid_search_csv_Dense_only", None),
+            }
 
-        if enable_rerank:
-            selected = self.rerank_with_llm(query, hits, choose_k=int(top_k_use))
+        if params.enable_rerank:
+            selected = self.rerank_with_llm(params.query, hits, choose_k=int(params.top_k_use))
         else:
-            selected = list(range(min(int(top_k_use), len(hits))))
+            selected = list(range(min(int(params.top_k_use), len(hits))))
 
         context = self.build_context(hits, selected)
+        # prompt = self.answer_prompt_template.format(
+        #     context=context,
+        #     query=params.query,
+        #     history=params.history_block or "",
+        # )
+        
+        # if self.enable_auto_translate:
+        
 
-        prompt = self.answer_prompt_template.format(context=context, query=query, history=history_block or "")
+        prompt = self.answer_prompt_template.format(
+            context=context,
+            query=params.query,
+            history=params.history_block or "",
+            original_query= original_query # for set the answer as the Language of original_query : if enable_auto_translate
+        )            
 
         import time
         start = time.time()
@@ -1064,10 +1212,113 @@ class RAGEngineQdrant:
 
         return {
             "answer": answer_text,
+            "query": params.query,
+            "rewrite_query": rewrite_query,
+            "prompt": prompt,
             "context": context,
             "hits": hits,
             "selected": selected,
             "latency": latency,
             "collection": self.collection_name,
-            "rewrite_query": rewrite_query,
-        }, query, answer_text, rewrite_query
+            "no_hits": False,
+            "enable_qdrant_hybrid_search_csv_Dense_only": getattr(self, "enable_qdrant_hybrid_search_csv_Dense_only", None),
+        }
+
+
+    # def answer_query1(
+    #     self,
+    #     params: AnswerQueryParams
+    #     # query: str,
+    #     # collection_prefix: str,
+    #     # answer_prompt_template: str,
+    #     # enable_rewrite: bool,
+    #     # top_k_retrieve: int,
+    #     # top_k_use: int,
+    #     # enable_rerank: bool,
+    #     # history_block: str = "",
+    #     # history_rewrite_block: str = "",
+    #     # enable_exact_filter_first: bool = False,
+    #     # enable_qdrant_hybrid_search_csv: bool = ENABLE_QDRANT_HYBRID_SEARCH_CSV,
+    # ) -> Dict[str, Any]:
+    #     # self.enable_qdrant_hybrid_search_csv = enable_qdrant_hybrid_search_csv;
+    #     self.collection_prefix = params.collection_prefix
+    #     self.answer_prompt_template = params.answer_prompt_template
+    #     self.needs_history = "{history}" in self.answer_prompt_template
+    #     self.enable_rewrite = params.enable_rewrite
+    #     # Prepares prompt/context/hits before streaming starts
+    #     params.query = (params.query or "").strip()
+    #     if not params.query:
+    #         return {
+    #             "answer": "", 
+    #             "query": "",
+    #             "rewrite_query": "",
+    #             "prompt": "",
+    #             "context": "",
+    #             "hits": [],
+    #             "selected": [],
+    #             "collection": self.collection_name,
+    #             "no_hits": True,
+    #         }
+
+    #     if self.enable_auto_translate:
+    #         params.query = self.translate_to_english(params.query)
+
+    #     # Optional rewrite step (used ONLY for retrieval)
+    #     rewrite_query = params.query
+    #     if self.enable_rewrite:
+    #         # Use a possibly shorter history window for rewrite, while keeping full history for answer.
+    #         rewrite_query = self.rewrite_query_for_retrieval(
+    #             params.query,
+    #             history_block=(params.history_rewrite_block or params.history_block),
+    #         )
+
+    #     hits = self.search(
+    #         rewrite_query,
+    #         top_k=int(params.top_k_retrieve),
+    #         enable_exact_filter_first=params.enable_exact_filter_first,
+    #         # enable_qdrant_hybrid_search_csv=enable_qdrant_hybrid_search_csv,
+    #     )
+
+    #     if not hits:
+    #         return {
+    #             "answer": "No retrieved data. Build the index first.", 
+    #             "query": params.query,
+    #             "rewrite_query": rewrite_query,
+    #             "prompt": "",
+    #             "context": "",
+    #             "hits": [],
+    #             "selected": [],
+    #             "collection": self.collection_name,
+    #             "no_hits": True,
+    #         }
+
+    #     if params.enable_rerank:
+    #         selected = self.rerank_with_llm(params.query, hits, choose_k=int(params.top_k_use))
+    #     else:
+    #         selected = list(range(min(int(params.top_k_use), len(hits))))
+
+    #     context = self.build_context(hits, selected)
+    #     prompt = self.answer_prompt_template.format(
+    #         context=context,
+    #         query=params.query,
+    #         history=params.history_block or "",
+    #     )
+
+    #     import time
+    #     start = time.time()
+    #     answer_text = self._chat(prompt)
+    #     latency = time.time() - start
+
+    #     return {
+    #         "answer": answer_text,
+    #         "query": params.query,
+    #         "rewrite_query": rewrite_query,
+    #         "prompt": prompt,
+    #         "context": context,
+    #         "hits": hits,
+    #         "selected": selected,
+    #         "latency": latency,
+    #         "collection": self.collection_name,
+    #         "no_hits": False,
+    #     }
+

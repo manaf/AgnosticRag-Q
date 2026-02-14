@@ -98,7 +98,7 @@ class RAGApiClient:
         if paragraph_end_str_var is not None:
             payload["paragraph_end_str_var"] = paragraph_end_str_var
                                    
-        return self._request("POST", "/index/build", json=payload or None)
+        return self._request("POST", "/index/build", json=payload or None, timeout=120)
 
     def query(self, *, query: str, topk_retrieve: Optional[int] = None, topk_use: Optional[int] = None,
               enable_rerank: Optional[bool] = None, 
@@ -122,7 +122,7 @@ class RAGApiClient:
         }.items():
             if v is not None:
                 payload[k] = v
-        return self._request("POST", "/query", json=payload)
+        return self._request("POST", "/query", json=payload, timeout=120)
 
     def query_stream(
         self,

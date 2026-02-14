@@ -3238,30 +3238,30 @@ class RAGAppGUI:
         finally:
             self._ui_put("title", APP_TITLE)
 
-    def _ping_qdrant1(self):
-        self._ui_put("title", APP_TITLE + " : ping_qdrant ...")
-        try:
-            self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
-            ping = self.api.ping_qdrant()
-            cols = self.api.list_collections()
-            latest = self.api.latest_collection()
+    # def _ping_qdrant1(self):
+    #     self._ui_put("title", APP_TITLE + " : ping_qdrant ...")
+    #     try:
+    #         self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
+    #         ping = self.api.ping_qdrant()
+    #         cols = self.api.list_collections()
+    #         latest = self.api.latest_collection()
 
-            collections = cols.get("collections", [])
-            msg = (
-                f"[Qdrant] Connected OK (via API)\n"
-                f"API: {self.api.base_url}\n"
-                f"Collections: {len(collections)}\n"
-                f"Latest Collection: {latest.get('latest', '')}"
-            )
+    #         collections = cols.get("collections", [])
+    #         msg = (
+    #             f"[Qdrant] Connected OK (via API)\n"
+    #             f"API: {self.api.base_url}\n"
+    #             f"Collections: {len(collections)}\n"
+    #             f"Latest Collection: {latest.get('latest', '')}"
+    #         )
 
-            self._ui_put("log", msg.replace("\n", " | "))
-            self._ui_put("info", msg)
+    #         self._ui_put("log", msg.replace("\n", " | "))
+    #         self._ui_put("info", msg)
 
-        except Exception as e:
-            self._ui_put("log", f"[ERROR] Qdrant ping failed: {e}")
-            self._ui_put("warn", f"Qdrant/API not reachable.\nAPI: {self.api_base_url_var.get()}\n{e}")
-        finally:
-            self._ui_put("title", APP_TITLE)
+    #     except Exception as e:
+    #         self._ui_put("log", f"[ERROR] Qdrant ping failed: {e}")
+    #         self._ui_put("warn", f"Qdrant/API not reachable.\nAPI: {self.api_base_url_var.get()}\n{e}")
+    #     finally:
+    #         self._ui_put("title", APP_TITLE)
 
     def _build_index(self):
         self._ui_put("title", APP_TITLE + " : build_index (Qdrant) ...")
@@ -3675,6 +3675,18 @@ class RAGAppGUI:
             "rewrite_query": payload.get("rewrite_query", ""),
         }
 
+    def _get_nested(self, data, path, default=None):
+        """
+        Access a nested dictionary value using a dot-separated string.
+        Example: get_nested(fields, 'result.enable_qdrant_hybrid_search_csv_Dense_only')
+        """
+        keys = path.split('.')
+        for key in keys:
+            if isinstance(data, dict):
+                data = data.get(key, default)
+            else:
+                return default
+        return data
 
     def _build_results_report_lines(
         self,
@@ -3703,8 +3715,9 @@ class RAGAppGUI:
         lines.append(
             f"Structured_csv: enable_structured_csv_lookup={fields['enable_structured_csv_lookup']}, "
             f"enable_exact_filter_first= {fields['enable_exact_filter_first']}, "
-            f"enable_qdrant_hybrid_search_csv={fields.get('enable_qdrant_hybrid_search_csv', False)}"
-        )
+            f"enable_qdrant_hybrid_search_csv={fields.get('enable_qdrant_hybrid_search_csv', False)}, "
+            f"enable_qdrant_hybrid_search_csv_Dense_only={self._get_nested(fields, 'result.enable_qdrant_hybrid_search_csv_Dense_only', False)}"
+        ) # get_nested(fields, 'result.enable_qdrant_hybrid_search_csv_Dense_only', False)
         lines.append(f"Enable_Rewrite_Query: {fields['enable_rewrite']}")
         lines.append(f"Rewrite_Query: {fields['rewrite_query']}")
         lines.append(f"Retrieve top_k={topk_retrieve} | Use top_k={topk_use} | Rerank={enable_rerank}")

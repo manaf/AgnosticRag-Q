@@ -31,8 +31,24 @@
       "command": "pyright",
       "args": ["backend", "gui"],
       "problemMatcher": "$pyright"
+    },
+    {
+      "label": "Type Check (Mypy)",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": ["-m", "mypy", "backend", "gui"],
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "Full Build Pipeline",
+      "dependsOn": ["Type Check (Mypy)"],
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": ["-m", "compileall", "backend", "gui"],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
     }
-
-
   ]
 }
