@@ -12,19 +12,6 @@ def utc_ts() -> str:
 
 from dataclasses import dataclass
 
-# @dataclass
-# class RedisStoreConfig:
-#     redis_url: str
-#     prefix: str = "rag"
-#     socket_timeout: int = 5
-#     socket_connect_timeout: int = 5
-
-#     # retention / ttl policy belongs here (service policy), not per-user
-#     history_max_turns: int = 2000
-#     history_ttl_seconds: int = 0  # 0 = no TTL
-#     logs_max: int = 2000
-#     results_max: int = 2000
-
 @dataclass(frozen=True)
 class RedisStoreConfig:
     # Connection / infra
@@ -68,32 +55,6 @@ class RedisStore:
             await self.client.aclose()
         except Exception:
             pass
-# class RedisStore:
-#     def __init__(self, cfg: RedisStoreConfig, client: Redis):
-#         self.cfg = cfg
-#         self.client = client
-#         self.enabled = True
-#         self.last_error: Optional[str] = None
-
-#     @classmethod
-#     async def create(cls, cfg: RedisStoreConfig) -> "RedisStore":
-#         if not cfg.redis_url:
-#             raise ValueError("redis_url is empty")
-
-#         client = redis_async.Redis.from_url(
-#             cfg.redis_url,
-#             decode_responses=True,
-#             socket_timeout=cfg.socket_timeout,
-#             socket_connect_timeout=cfg.socket_connect_timeout,
-#         )
-#         await client.ping()
-#         return cls(cfg, client)
-
-#     async def close(self) -> None:
-#         try:
-#             await self.client.aclose()
-#         except Exception:
-#             pass
 
     # --------------------
     # Keys
@@ -274,19 +235,6 @@ class RedisStore:
     async def history_clear(self, *, app_id: str, user_id: str, session_id: str) -> None:
         key = self.key_history(app_id, user_id, session_id)
         await self.client.delete(key)
-# async def build_redis_store(settings: dict) -> RedisStore | None:
-#     try:
-#         cfg = RedisStoreConfig(
-#             redis_url=settings.get("redis_url") or "redis://localhost:6379/0",
-#             prefix=settings.get("redis_prefix", "rag"),
-#             history_max_turns=int(settings.get("history_turns", 2000)),
-#             history_ttl_seconds=int(settings.get("history_ttl_seconds", 0)),
-#             logs_max=int(settings.get("logs_max", 2000)),
-#             results_max=int(settings.get("results_max", 2000)),
-#         )
-#         return await RedisStore.create(cfg)
-#     except Exception:
-#         return None
 
 
 async def build_redis_store(settings: dict, client: Redis | None = None) -> RedisStore | None:

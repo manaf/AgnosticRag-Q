@@ -31,17 +31,6 @@ def make_chat_provider(s: Dict[str, Any]) -> ChatProvider:
         return GeminiChat(model=model, api_key=(s.get("gemini_api_key") or None))
     raise ValueError(f"Invalid main_provider: {p}")
 
-# def make_translate_chat_provider(s: Dict[str, Any]) -> ChatProvider:
-#     p = (s.get("translate_provider") or OLLAMA).strip().lower()
-#     model = s["translate_model"]
-#     if p == OLLAMA:
-#         return OllamaChat(model=model)
-#     if p == OPENAI:
-#         return OpenAIChat(model=model, api_key=(s.get("openai_api_key") or None))
-#     if p == GEMINI:
-#         return GeminiChat(model=model, api_key=(s.get("gemini_api_key") or None))
-#     raise ValueError(f"Invalid translate_provider: {p}")
-
 def make_translate_chat_provider(s: Dict[str, Any]) -> ChatProvider:
     s2 = dict(s)
     s2["main_provider"] = s.get("translate_provider") or s.get("main_provider")

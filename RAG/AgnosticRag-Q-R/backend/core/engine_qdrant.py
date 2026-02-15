@@ -162,56 +162,10 @@ class RAGEngineQdrant:
     def _chat_rewrite(self, prompt: str) -> str:
         return self.rewrite_chat_client.chat(prompt)
 
-    # def get_collection_name(self, dim) -> str:
-    #     return f"{self.collection_prefix}__{self._slug(self.embedding_model_name)}__dim{dim}"
-
     def get_collection_name(self, dim: int) -> str:
         mode = "hybrid" if self.enable_qdrant_hybrid_search_csv else "dense"
         return f"{self.collection_prefix}__{self._slug(self.embedding_model_name)}__dim{dim}__{mode}"
-
-
-    # def _ensure_collection(self, dim: int) -> str:
-    #     # collection = f"{self.collection_prefix}__{self._slug(self.embedding_model_name)}__dim{dim}"
-    #     collection = self.get_collection_name(dim)
-    #     if not self.client.collection_exists(collection_name=collection):
-    #         self.client.create_collection(
-    #             collection_name=collection,
-    #             vectors_config=qmodels.VectorParams(size=dim, distance=qmodels.Distance.COSINE),
-    #         )
-    #     self.collection_name = collection
-    #     self.vector_dim = dim
-    #     return collection
-
-    # def _collection_is_hybrid(self, collection: str) -> bool:
-    #     """Return True if the existing collection has BOTH:
-    #     - named dense vector: 'dense'
-    #     - sparse vector: 'bm25'
-    #     """
-    #     try:
-    #         info = self.client.get_collection(collection)
-    #         params = info.config.params
-
-    #         # Dense vectors
-    #         dense_ok = False
-    #         vectors = getattr(params, "vectors", None)
-    #         # Named vectors map
-    #         if hasattr(vectors, "vectors") and isinstance(getattr(vectors, "vectors"), dict):
-    #             dense_ok = "dense" in vectors.vectors
-    #         else:
-    #             # Single unnamed vector (dense-only)
-    #             dense_ok = False
-
-    #         # Sparse vectors
-    #         bm25_ok = False
-    #         sparse = getattr(params, "sparse_vectors", None)
-    #         if sparse is not None and hasattr(sparse, "vectors") and isinstance(getattr(sparse, "vectors"), dict):
-    #             bm25_ok = "bm25" in sparse.vectors
-
-    #         print(f"Hybrid check for collection '{collection}': dense_ok={dense_ok}, bm25_ok={bm25_ok}")
-    #         return bool(dense_ok and bm25_ok)
-    #     except Exception:
-    #         return False
-        
+       
     def _collection_is_hybrid(self, collection: str) -> bool:
         try:
             info = self.client.get_collection(collection)
@@ -482,19 +436,6 @@ class RAGEngineQdrant:
     def build_index_from_folder(
         self,
         params: build_index_from_folder_Params
-        # docs_dir: Path,
-        # collection_prefix: str,
-        # batch_size: int,
-        # txt_chunk_chars: int,
-        # txt_overlap: int,
-        # group_lines: int,
-        # is_paragraph_enable: bool=False,
-        # paragraph_end_str: str="",
-        # include_marker: bool=False,
-        # marker_contains: bool=False,
-        # enable_structured_csv_lookup: bool=ENABLE_STRUCTURED_CSV_LOOKUP,
-        # enable_qdrant_hybrid_search_csv: bool=ENABLE_QDRANT_HYBRID_SEARCH_CSV,
-        # enable_exact_filter_first: bool=ENABLE_EXACT_FILTER_FIRST,
     ) -> int:
         self.collection_prefix = params.collection_prefix
         self.enable_qdrant_hybrid_search_csv = params.enable_qdrant_hybrid_search_csv;
@@ -532,27 +473,6 @@ class RAGEngineQdrant:
             return 0
 
         dim = int(self._embed("dimension probe").shape[0])
-
-        # # If switching collection type (dense-only <-> hybrid), rebuild should recreate the collection.
-        # # collection = self.get_collection_name(dim)
-        # if enable_qdrant_hybrid_search_csv:
-        #     collection = self.get_collection_name(dim)
-        #     if self.client.collection_exists(collection_name=collection):
-        #         try:
-        #             info = self.client.get_collection(collection)
-        #             # If vectors are not named, it's an old dense-only collection.
-        #             vectors = getattr(info.config.params, "vectors", None)
-        #             is_named = hasattr(vectors, "vectors") or isinstance(getattr(vectors, "__dict__", None), dict)
-        #             # Very defensive: if we can't confidently detect hybrid support, keep as-is.
-        #             if not is_named:
-        #                 self.client.recreate_collection(
-        #                     collection_name=collection,
-        #                     vectors_config={"dense": qmodels.VectorParams(size=dim, distance=qmodels.Distance.COSINE)},
-        #                     sparse_vectors_config={"bm25": qmodels.SparseVectorParams(modifier=qmodels.Modifier.IDF)},
-        #                 )
-        #         except Exception:
-        #             # If detection fails, continue (upsert will raise if incompatible)
-        #             pass
 
         self._ensure_collection(dim, recreate_if_needed=True)
 
@@ -600,27 +520,6 @@ class RAGEngineQdrant:
             return
         dim = int(self._embed("dimension probe").shape[0])
 
-        # # If switching collection type (dense-only <-> hybrid), rebuild should recreate the collection.
-        # # collection = self.get_collection_name(dim)
-        # if enable_qdrant_hybrid_search_csv:
-        #     collection = self.get_collection_name(dim)
-        #     if self.client.collection_exists(collection_name=collection):
-        #         try:
-        #             info = self.client.get_collection(collection)
-        #             # If vectors are not named, it's an old dense-only collection.
-        #             vectors = getattr(info.config.params, "vectors", None)
-        #             is_named = hasattr(vectors, "vectors") or isinstance(getattr(vectors, "__dict__", None), dict)
-        #             # Very defensive: if we can't confidently detect hybrid support, keep as-is.
-        #             if not is_named:
-        #                 self.client.recreate_collection(
-        #                     collection_name=collection,
-        #                     vectors_config={"dense": qmodels.VectorParams(size=dim, distance=qmodels.Distance.COSINE)},
-        #                     sparse_vectors_config={"bm25": qmodels.SparseVectorParams(modifier=qmodels.Modifier.IDF)},
-        #                 )
-        #         except Exception:
-        #             # If detection fails, continue (upsert will raise if incompatible)
-        #             pass
-
         self._ensure_collection(dim, recreate_if_needed=False)
 
     # For CSV 
@@ -661,15 +560,6 @@ class RAGEngineQdrant:
             pairs.append((key, val))
         return pairs
     
-    # def extract_key_values(text: str) -> Dict[str, str]:
-    #     result = {}
-    #     for match in RAGEngineQdrant.PAIR_RE.finditer(text):
-    #         key = match.group(1).strip().replace(" ", "").lower()
-    #         value = match.group(2).strip()
-    #         if key and value:
-    #             result[key] = value
-    #     return result    
-
     # For CSV : get only key=value pairs from human query
     @staticmethod
     def canonical_kv_only(user_text: str) -> str:
@@ -724,8 +614,6 @@ class RAGEngineQdrant:
      
         if enable_exact_filter_first:
             # 1) Exact filter search first (for structured key=value queries) : csv row to payload fields
-            # print(f"Qdrant: query... \n{query}")
-            # print(f"Qdrant: canonical_kv_only... \n{self.canonical_kv_only(query)}")
             query_kv_only = self.canonical_kv_only(query)
             kv = self._parse_kv_query(query_kv_only)
             if kv:
@@ -757,6 +645,13 @@ class RAGEngineQdrant:
 
         # 2) Fallback to vector similarity / hybrid fusion
         if self.enable_qdrant_hybrid_search_csv:
+            if not self._collection_is_hybrid(self.collection_name):
+                        raise RuntimeError(
+                            f"Hybrid search is enabled, but collection '{self.collection_name}' "
+                            "does not have both 'dense' and 'bm25' vectors. "
+                            "You probably need to rebuild the index after changing hybrid setting."
+                        )  
+                       
             # 1. First, do a quick Dense-only search
             pairs = RAGEngineQdrant.extract_kv_pairs(query_kv_only)
             
@@ -784,13 +679,6 @@ class RAGEngineQdrant:
 
             # 2. Check the "Confidence": if the top hit is weak, try Hybrid
             if not hits or hits[0].score < 0.7:  # Adjust this threshold based on your data
-                if not self._collection_is_hybrid(self.collection_name):
-                            raise RuntimeError(
-                                f"Hybrid search is enabled, but collection '{self.collection_name}' "
-                                "does not have both 'dense' and 'bm25' vectors. "
-                                "You probably need to rebuild the index after changing hybrid setting."
-                            )            
-                # bm25_text = self.canonical_kv_only(query_kv_only).strip() or query_kv_only
                 bm25_text = self.canonical_kv_only(query_kv_only).strip() or query_kv_only
                 dense_q = self._embed(bm25_text).tolist()
 
@@ -809,8 +697,6 @@ class RAGEngineQdrant:
                         ),
                     ],
                     query=qmodels.FusionQuery(fusion=qmodels.Fusion.RRF),
-                    # query=qmodels.FusionQuery(fusion=qmodels.Fusion.DISTRIBUTION),
-                    # query = qmodels.RrfQuery(rrf=qmodels.Rrf(k=100)),   # or k=100, k=80 — test 60 first
                     limit=int(top_k),
                     with_payload=True,
                     with_vectors=False,
@@ -943,11 +829,6 @@ class RAGEngineQdrant:
     def translate_to_english(
         self,
         text: str,
-        # provider: Provider,
-        # model: str,
-        # *,
-        # openai_client=None,
-        # gemini_client=None,
     ) -> str:
         """
         Translate any language -> English using an LLM.
@@ -960,47 +841,8 @@ class RAGEngineQdrant:
         if not text:
             return ""
 
-        # already English? return as-is
-        # if self.looks_english(text):  # stop it, because there is Enable_Translate
-        #     return text
-
-                #     prompt = f"""
-                # You are a translation engine.
-
-                # Task:
-                # - Translate the user text into natural English.
-                # Rules:
-                # - Output ONLY the English translation.
-                # - No explanations, no quotes, no extra text.
-                # - Keep proper nouns, IDs, emails, URLs, and numbers unchanged.
-                # - If the text is already English, output it unchanged.
-
-                # User text:
-                # {text}
-                # """.strip()
-                    
+                   
         try:
-                #         """
-                #         if self.main_provider == GEMINI_PROVIDER:
-                #             r = self._gemini_client.models.generate_content(
-                #                 model=self.main_model,
-                #                 contents=prompt,
-                #             )
-                #             out = r.text or ""
-                #         elif self.main_provider == OPENAI_PROVIDER:
-                #             r = self._openai_client.responses.create(
-                #                 model=self.main_model,   # gpt-4o-mini
-                #                 input=prompt,
-                #             )
-                #             out = r.output_text or ""             
-                #         else:
-                #             resp = ollama.chat(
-                #                 model=self.main_model,
-                #                 messages=[{"role": "user", "content": prompt}],
-                #             )
-                #             out = resp["message"]["content"]             
-                #         """
-
             prompt = self.translate_prompt_template.format(text=text)
 
             out = self._chat_translate(prompt)
@@ -1038,93 +880,11 @@ class RAGEngineQdrant:
         except Exception:
             return q
 
-    # def answer(
-    #         self, 
-    #         query: str, 
-    #         top_k_retrieve: int, 
-    #         top_k_use: int, 
-    #         enable_rerank: bool, 
-    #         history_block: str = "", 
-    #         history_rewrite_block: str = "", 
-    #         enable_exact_filter_first: bool = False,
-    #         #    enable_qdrant_hybrid_search_csv: bool = False
-    # ) -> Dict[str, Any]:
-    #     # self.enable_qdrant_hybrid_search_csv = enable_qdrant_hybrid_search_csv
-    #     query = (query or "").strip()
-    #     if not query:
-    #         return {
-    #             "answer": "", 
-    #             "context": "", 
-    #             "hits": [], 
-    #             "selected": [], 
-    #             "latency": 0.0}
-
-    #     if self.enable_auto_translate:
-    #         query = self.translate_to_english(query)
-
-    #     # Optional rewrite step (used ONLY for retrieval)
-    #     rewrite_query = query
-    #     if self.enable_rewrite:
-    #         # Use a possibly shorter history window for rewrite, while keeping full history for answer.
-    #         rewrite_query = self.rewrite_query_for_retrieval(
-    #             query, 
-    #             history_block=(history_rewrite_block or history_block))
-
-    #     hits = self.search(
-    #         rewrite_query, 
-    #         top_k=int(top_k_retrieve), 
-    #         enable_exact_filter_first=enable_exact_filter_first)
-        
-    #     if not hits:
-    #         return {
-    #             "answer": "No retrieved data. Build the index first.", 
-    #             "context": "", 
-    #             "hits": [], 
-    #             "selected": [], 
-    #             "latency": 0.0}
-
-    #     if enable_rerank:
-    #         selected = self.rerank_with_llm(query, hits, choose_k=int(top_k_use))
-    #     else:
-    #         selected = list(range(min(int(top_k_use), len(hits))))
-
-    #     context = self.build_context(hits, selected)
-
-    #     prompt = self.answer_prompt_template.format(context=context, query=query, history=history_block or "")
-
-    #     import time
-    #     start = time.time()
-    #     answer_text = self._chat(prompt)
-    #     latency = time.time() - start
-
-    #     return {
-    #         "answer": answer_text,
-    #         "context": context,
-    #         "hits": hits,
-    #         "selected": selected,
-    #         "latency": latency,
-    #         "collection": self.collection_name,
-    #         "query": query,
-    #         "rewrite_query": rewrite_query,
-    #     } #, query, answer_text, rewrite_query     
-
 
     def answer_query(
         self,
         params: AnswerQueryParams
-        # query: str,
-        # collection_prefix: str,
-        # answer_prompt_template: str,
-        # enable_rewrite: bool,
-        # top_k_retrieve: int,
-        # top_k_use: int,
-        # enable_rerank: bool,
-        # history_block: str = "",
-        # history_rewrite_block: str = "",
-        # enable_exact_filter_first: bool = False,
-        # enable_qdrant_hybrid_search_csv: bool = ENABLE_QDRANT_HYBRID_SEARCH_CSV,
     ) -> Dict[str, Any]:
-        # self.enable_qdrant_hybrid_search_csv = enable_qdrant_hybrid_search_csv;
         self.collection_prefix = params.collection_prefix
         self.answer_prompt_template = params.answer_prompt_template
         self.needs_history = "{history}" in self.answer_prompt_template
@@ -1166,7 +926,6 @@ class RAGEngineQdrant:
             rewrite_query,
             top_k=int(params.top_k_retrieve),
             enable_exact_filter_first=params.enable_exact_filter_first,
-            # enable_qdrant_hybrid_search_csv=enable_qdrant_hybrid_search_csv,
         )
 
         if not hits:
@@ -1188,15 +947,7 @@ class RAGEngineQdrant:
         else:
             selected = list(range(min(int(params.top_k_use), len(hits))))
 
-        context = self.build_context(hits, selected)
-        # prompt = self.answer_prompt_template.format(
-        #     context=context,
-        #     query=params.query,
-        #     history=params.history_block or "",
-        # )
-        
-        # if self.enable_auto_translate:
-        
+        context = self.build_context(hits, selected)       
 
         prompt = self.answer_prompt_template.format(
             context=context,
@@ -1223,102 +974,3 @@ class RAGEngineQdrant:
             "no_hits": False,
             "enable_qdrant_hybrid_search_csv_Dense_only": getattr(self, "enable_qdrant_hybrid_search_csv_Dense_only", None),
         }
-
-
-    # def answer_query1(
-    #     self,
-    #     params: AnswerQueryParams
-    #     # query: str,
-    #     # collection_prefix: str,
-    #     # answer_prompt_template: str,
-    #     # enable_rewrite: bool,
-    #     # top_k_retrieve: int,
-    #     # top_k_use: int,
-    #     # enable_rerank: bool,
-    #     # history_block: str = "",
-    #     # history_rewrite_block: str = "",
-    #     # enable_exact_filter_first: bool = False,
-    #     # enable_qdrant_hybrid_search_csv: bool = ENABLE_QDRANT_HYBRID_SEARCH_CSV,
-    # ) -> Dict[str, Any]:
-    #     # self.enable_qdrant_hybrid_search_csv = enable_qdrant_hybrid_search_csv;
-    #     self.collection_prefix = params.collection_prefix
-    #     self.answer_prompt_template = params.answer_prompt_template
-    #     self.needs_history = "{history}" in self.answer_prompt_template
-    #     self.enable_rewrite = params.enable_rewrite
-    #     # Prepares prompt/context/hits before streaming starts
-    #     params.query = (params.query or "").strip()
-    #     if not params.query:
-    #         return {
-    #             "answer": "", 
-    #             "query": "",
-    #             "rewrite_query": "",
-    #             "prompt": "",
-    #             "context": "",
-    #             "hits": [],
-    #             "selected": [],
-    #             "collection": self.collection_name,
-    #             "no_hits": True,
-    #         }
-
-    #     if self.enable_auto_translate:
-    #         params.query = self.translate_to_english(params.query)
-
-    #     # Optional rewrite step (used ONLY for retrieval)
-    #     rewrite_query = params.query
-    #     if self.enable_rewrite:
-    #         # Use a possibly shorter history window for rewrite, while keeping full history for answer.
-    #         rewrite_query = self.rewrite_query_for_retrieval(
-    #             params.query,
-    #             history_block=(params.history_rewrite_block or params.history_block),
-    #         )
-
-    #     hits = self.search(
-    #         rewrite_query,
-    #         top_k=int(params.top_k_retrieve),
-    #         enable_exact_filter_first=params.enable_exact_filter_first,
-    #         # enable_qdrant_hybrid_search_csv=enable_qdrant_hybrid_search_csv,
-    #     )
-
-    #     if not hits:
-    #         return {
-    #             "answer": "No retrieved data. Build the index first.", 
-    #             "query": params.query,
-    #             "rewrite_query": rewrite_query,
-    #             "prompt": "",
-    #             "context": "",
-    #             "hits": [],
-    #             "selected": [],
-    #             "collection": self.collection_name,
-    #             "no_hits": True,
-    #         }
-
-    #     if params.enable_rerank:
-    #         selected = self.rerank_with_llm(params.query, hits, choose_k=int(params.top_k_use))
-    #     else:
-    #         selected = list(range(min(int(params.top_k_use), len(hits))))
-
-    #     context = self.build_context(hits, selected)
-    #     prompt = self.answer_prompt_template.format(
-    #         context=context,
-    #         query=params.query,
-    #         history=params.history_block or "",
-    #     )
-
-    #     import time
-    #     start = time.time()
-    #     answer_text = self._chat(prompt)
-    #     latency = time.time() - start
-
-    #     return {
-    #         "answer": answer_text,
-    #         "query": params.query,
-    #         "rewrite_query": rewrite_query,
-    #         "prompt": prompt,
-    #         "context": context,
-    #         "hits": hits,
-    #         "selected": selected,
-    #         "latency": latency,
-    #         "collection": self.collection_name,
-    #         "no_hits": False,
-    #     }
-

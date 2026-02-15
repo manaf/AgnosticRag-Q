@@ -30,12 +30,6 @@ def _get_engine(request: Request):
         request.app.state.engine = eng
     return eng
 
-# def get_redis(request: Request) -> RedisStore | None:
-#     return getattr(request.app.state, DEFAULT_REDIS_STORE, None)
-
-# def get_store(request: Request) -> RedisStore | None:
-#     return request.app.state.redis_store
-
 def get_redis(request: Request) -> RedisStore | None:
     return getattr(request.app.state, DEFAULT_REDIS_STORE, None)
 
