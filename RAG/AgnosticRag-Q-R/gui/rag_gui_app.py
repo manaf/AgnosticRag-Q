@@ -35,7 +35,6 @@ from default_config import (
     DEFAULT_MARKER_CONTAINS,
     DEFAULT_PARAGRAPH_END_STR,
     DEFAULT_PROVIDER,
-    # DEFAULT_QDRANT_API_KEY,
     DEFAULT_QDRANT_URL,
     DEFAULT_API_BASE_URL,
     DEFAULT_REDIS_PREFIX,
@@ -54,9 +53,6 @@ from default_config import (
     GEMINI_PROVIDER,
     OLLAMA_PROVIDER,
     OPENAI_PROVIDER,
-    # RAG_DATA_0_FOLDER_NAME,
-    # RAG_DATA_1_FOLDER_NAME,
-    # RAG_DATA_2_FOLDER_NAME,
     SETTINGS_FILE_NAME,
     default_settings,
 )
@@ -65,55 +61,12 @@ from rag_api_client import RAGApiClient
 from redis_store_gui import RedisStore, RedisStoreConfig
 
 from rag_settings import (
-    # ALL_PROVIDERS,
     APP_TITLE,
     load_env,
     load_settings,
     safe_bool,
     safe_int,
     save_settings,
-    # DEFAULT_ANSWER_PROMPT_TEMPLATE,
-    # DEFAULT_APP_ID,
-    # DEFAULT_COLLECTION_PREFIX,
-    # DEFAULT_DOCS_DIR,
-    # DEFAULT_ENABLE_RERANK,
-    # DEFAULT_ENV_PATH,
-    # DEFAULT_HISTORY_TURNS,
-    # DEFAULT_PROVIDER,
-    # DEFAULT_QDRANT_API_KEY,
-    # DEFAULT_QDRANT_URL,
-    # DEFAULT_API_BASE_URL,
-    # DEFAULT_REDIS_URL,
-    # DEFAULT_RERANK_PROMPT_TEMPLATE,
-    # DEFAULT_SESSION_ID,
-    # DEFAULT_TEXT_GROUP_LINES,
-    # DEFAULT_TOPK_RETRIEVE,
-    # DEFAULT_TOPK_USE,
-    # DEFAULT_TRANSLATE_PROMPT_TEMPLATE,
-    # DEFAULT_USER_ID,
-    # GEMINI_PROVIDER,
-    # OLLAMA_PROVIDER,
-    # OPENAI_PROVIDER,
-    # RAG_DATA_0_FOLDER_NAME,
-    # RAG_DATA_1_FOLDER_NAME,
-    # RAG_DATA_2_FOLDER_NAME,
-    # SETTINGS_FILE_NAME,
-    # detect_provider_for_model,
-    # load_env,
-    # load_settings,
-    # default_settings,
-    # resolve_docs_dir,
-    # safe_bool,
-    # safe_int,
-    # save_settings,
-    # CHAT_MODELS,
-    # DEFAULT_MODEL,
-    # EMBEDDING_MODEL,
-    # EMBEDDING_MODELS,
-    # EMBEDDING_MODELS_GEMINI,
-    # EMBEDDING_MODELS_OPENAI,
-    # CHAT_MODELS_GEMINI,
-    # CHAT_MODELS_OPENAI,
 )
 
 
@@ -129,73 +82,10 @@ class RAGAppGUI:
         # Paths
         self.settings_path = Path(__file__).resolve().parent / SETTINGS_FILE_NAME
         self.script_dir = Path(__file__).resolve().parent.parent
-        # self.base_dir = self.script_dir / RAG_DATA_0_FOLDER_NAME
-        # self.csv_dir = DEFAULT_DOCS_DIR #self.base_dir / RAG_DATA_1_FOLDER_NAME / RAG_DATA_2_FOLDER_NAME
-        # self.csv_dir.mkdir(parents=True, exist_ok=True)
-        # print(f"Data folder: {self.csv_dir}")
 
         # --------- LOAD SETTINGS (or defaults) BEFORE creating tk variables ----------
         loaded = self._load_settings_file()
         self._set_vars_from_data(loaded=loaded)
-        '''
-        # docs folder path from settings
-        self.docs_dir_var = tk.StringVar(value=loaded.get("docs_dir", DEFAULT_DOCS_DIR))
-        self.csv_dir = self._resolve_docs_dir(self.docs_dir_var.get())
-        self.csv_dir.mkdir(parents=True, exist_ok=True)
-        print(f"Data folder: {self.csv_dir}")
-
-        # prompt templates from settings
-        self.rerank_prompt_var = tk.StringVar(value=loaded.get("rerank_prompt_template", DEFAULT_RERANK_PROMPT_TEMPLATE))
-        self.answer_prompt_var = tk.StringVar(value=loaded.get("answer_prompt_template", DEFAULT_ANSWER_PROMPT_TEMPLATE))
-        self.translate_prompt_var = tk.StringVar(value=loaded.get("translate_prompt_template", DEFAULT_TRANSLATE_PROMPT_TEMPLATE))
-        self.enable_auto_translate_var = tk.StringVar(value=loaded.get("enable_auto_translate", DEFAULT_ENABLE_AUTO_TRANSLATE))
-        
-        self.main_provider_var = tk.StringVar(value=loaded.get("main_provider", DEFAULT_PROVIDER))
-        self.embedding_provider_var = tk.StringVar(value=loaded.get("embedding_provider", DEFAULT_PROVIDER))
-        self.translate_provider_var = tk.StringVar(value=loaded.get("translate_provider", DEFAULT_PROVIDER))
-        self.env_path_var = tk.StringVar(value=loaded.get("env_path", DEFAULT_ENV_PATH))
-
-        # RAG API base URL (the GUI calls the API; the API owns the engine + Redis)
-        self.api_base_url_var = tk.StringVar(value=loaded.get("api_base_url", DEFAULT_API_BASE_URL))
-
-        # Redis settings
-        self.redis_url_var = tk.StringVar(value=loaded.get("redis_url", DEFAULT_REDIS_URL))
-        self.app_id_var = tk.StringVar(value=loaded.get("app_id", DEFAULT_APP_ID))
-        self.session_id_var = tk.StringVar(value=loaded.get("session_id", DEFAULT_SESSION_ID))
-        self.user_id_var = tk.StringVar(value=loaded.get("user_id", DEFAULT_USER_ID))
-        self.history_turns_var = tk.IntVar(value=safe_int(loaded.get("history_turns", DEFAULT_HISTORY_TURNS), DEFAULT_HISTORY_TURNS))
-
-        # self._load_env_from_settings()
-
-        # # Models state
-        # self.embedding_model = EMBEDDING_MODEL
-        # self.main_model = DEFAULT_MODEL
-
-        # Models state (load from file if exists)
-        self.embedding_model = loaded.get("embedding_model", EMBEDDING_MODEL)  
-        self.main_model = loaded.get("main_model", DEFAULT_MODEL)          
-        self.translate_model = loaded.get("translate_model", DEFAULT_MODEL)
-
-        # # Settings state
-        # self.qdrant_url = tk.StringVar(value=DEFAULT_QDRANT_URL)
-        # self.collection_prefix = tk.StringVar(value=DEFAULT_COLLECTION_PREFIX)
-        # self.topk_retrieve = tk.IntVar(value=DEFAULT_TOPK_RETRIEVE)
-        # self.topk_use = tk.IntVar(value=DEFAULT_TOPK_USE)
-        # self.enable_rerank = tk.BooleanVar(value=DEFAULT_ENABLE_RERANK)
-        # self.text_group_lines = tk.IntVar(value=DEFAULT_TEXT_GROUP_LINES)
-
-        # Settings state (load from file if exists)
-        self.qdrant_url = tk.StringVar(value=loaded.get("qdrant_url", DEFAULT_QDRANT_URL))
-        self.collection_prefix = tk.StringVar(value=loaded.get("collection_prefix", DEFAULT_COLLECTION_PREFIX))
-        self.topk_retrieve = tk.IntVar(value=safe_int(loaded.get("topk_retrieve", DEFAULT_TOPK_RETRIEVE), DEFAULT_TOPK_RETRIEVE))
-        self.topk_use = tk.IntVar(value=safe_int(loaded.get("topk_use", DEFAULT_TOPK_USE), DEFAULT_TOPK_USE))
-        self.enable_rerank = tk.BooleanVar(value=safe_bool(loaded.get("enable_rerank", DEFAULT_ENABLE_RERANK), DEFAULT_ENABLE_RERANK))
-        self.text_group_lines = tk.IntVar(value=safe_int(loaded.get("text_group_lines", DEFAULT_TEXT_GROUP_LINES), DEFAULT_TEXT_GROUP_LINES))
-
-        # self.history_turns = tk.IntVar(value=safe_int(loaded.get("history_turns", DEFAULT_HISTORY_TURNS), DEFAULT_HISTORY_TURNS))
-        '''
-        # # Engine (created lazily/refreshable)
-        # self.engine = self._make_engine()
 
         # Thread-safe UI logging via queue
         self.ui_queue: "queue.Queue[tuple[str, Any]]" = queue.Queue()
@@ -222,115 +112,6 @@ class RAGAppGUI:
         # Start UI queue pump
         self._pump_ui_queue()
 
-    # def _set_vars_from_data1(self, loaded: Dict[str, Any]):
-    #     # docs folder path from settings
-    #     self.docs_dir_var = tk.StringVar(value=loaded.get("docs_dir", DEFAULT_DOCS_DIR))
-    #     self.csv_dir = self._resolve_docs_dir(self.docs_dir_var.get())
-    #     self.csv_dir.mkdir(parents=True, exist_ok=True)
-    #     print(f"Data folder: {self.csv_dir}")
-
-    #     # prompt templates from settings
-    #     self.rerank_prompt_var = tk.StringVar(value=loaded.get("rerank_prompt_template", DEFAULT_RERANK_PROMPT_TEMPLATE))
-    #     self.answer_prompt_var = tk.StringVar(value=loaded.get("answer_prompt_template", DEFAULT_ANSWER_PROMPT_TEMPLATE))
-    #     self.translate_prompt_var = tk.StringVar(value=loaded.get("translate_prompt_template", DEFAULT_TRANSLATE_PROMPT_TEMPLATE))
-    #     self.enable_auto_translate_var = tk.BooleanVar(value=safe_bool(loaded.get("enable_auto_translate", DEFAULT_ENABLE_AUTO_TRANSLATE), DEFAULT_ENABLE_AUTO_TRANSLATE))
-        
-    #     self.main_provider_var = tk.StringVar(value=loaded.get("main_provider", DEFAULT_PROVIDER))
-    #     self.embedding_provider_var = tk.StringVar(value=loaded.get("embedding_provider", DEFAULT_PROVIDER))
-    #     self.translate_provider_var = tk.StringVar(value=loaded.get("translate_provider", DEFAULT_PROVIDER))
-
-    #     # self.main_provider_var = loaded.get("main_provider", DEFAULT_PROVIDER)
-    #     # self.embedding_provider_var = loaded.get("embedding_provider", DEFAULT_PROVIDER)
-    #     # self.translate_provider_var = loaded.get("translate_provider", DEFAULT_PROVIDER)
-
-    #     self.env_path_var = tk.StringVar(value=loaded.get("env_path", DEFAULT_ENV_PATH))
-
-    #     # RAG API base URL (the GUI calls the API; the API owns the engine + Redis)
-    #     self.api_base_url_var = tk.StringVar(value=loaded.get("api_base_url", DEFAULT_API_BASE_URL))
-
-    #     # Redis settings
-    #     self.redis_url_var = tk.StringVar(value=loaded.get("redis_url", DEFAULT_REDIS_URL))
-    #     self.app_id_var = tk.StringVar(value=loaded.get("app_id", DEFAULT_APP_ID))
-    #     self.session_id_var = tk.StringVar(value=loaded.get("session_id", DEFAULT_SESSION_ID))
-    #     self.user_id_var = tk.StringVar(value=loaded.get("user_id", DEFAULT_USER_ID))
-    #     # self.history_turns_var = tk.IntVar(value=safe_int(loaded.get("history_turns", DEFAULT_HISTORY_TURNS), DEFAULT_HISTORY_TURNS))
-    #     self.redis_prefix_var = tk.StringVar(value=loaded.get("redis_prefix", DEFAULT_REDIS_PREFIX))
-    #     self.redis_store_key_var = tk.StringVar(value=loaded.get("redis_store", DEFAULT_REDIS_STORE))
-    #     # self._load_env_from_settings()
-
-    #     # # Models state
-    #     # self.embedding_model = EMBEDDING_MODEL
-    #     # self.main_model = DEFAULT_MODEL
-
-    #     # Models state (load from file if exists)
-    #     self.embedding_model = loaded.get("embedding_model", EMBEDDING_MODEL)  
-    #     self.main_model = loaded.get("main_model", DEFAULT_MODEL)          
-    #     self.translate_model = loaded.get("translate_model", DEFAULT_MODEL)
-
-    #     # # Settings state
-    #     # self.qdrant_url = tk.StringVar(value=DEFAULT_QDRANT_URL)
-    #     # self.collection_prefix = tk.StringVar(value=DEFAULT_COLLECTION_PREFIX)
-    #     # self.topk_retrieve = tk.IntVar(value=DEFAULT_TOPK_RETRIEVE)
-    #     # self.topk_use = tk.IntVar(value=DEFAULT_TOPK_USE)
-    #     # self.enable_rerank = tk.BooleanVar(value=DEFAULT_ENABLE_RERANK)
-    #     # self.text_group_lines = tk.IntVar(value=DEFAULT_TEXT_GROUP_LINES)
-
-    #     # Settings state (load from file if exists)
-    #     self.qdrant_url = tk.StringVar(value=loaded.get("qdrant_url", DEFAULT_QDRANT_URL))
-    #     self.collection_prefix = tk.StringVar(value=loaded.get("collection_prefix", DEFAULT_COLLECTION_PREFIX))
-    #     self.topk_retrieve = tk.IntVar(value=safe_int(loaded.get("topk_retrieve", DEFAULT_TOPK_RETRIEVE), DEFAULT_TOPK_RETRIEVE))
-    #     self.topk_use = tk.IntVar(value=safe_int(loaded.get("topk_use", DEFAULT_TOPK_USE), DEFAULT_TOPK_USE))
-    #     self.enable_rerank = tk.BooleanVar(value=safe_bool(loaded.get("enable_rerank", DEFAULT_ENABLE_RERANK), DEFAULT_ENABLE_RERANK))
-    #     # self.text_group_lines = tk.IntVar(value=safe_int(loaded.get("text_group_lines", DEFAULT_TEXT_GROUP_LINES), DEFAULT_TEXT_GROUP_LINES))
-
-    #     # Chunking: paragraph mode
-    #     self.is_paragraph_enable = tk.BooleanVar(value=safe_bool(loaded.get("is_paragraph_enable", DEFAULT_IS_PARAGRAPH_ENABLE), DEFAULT_IS_PARAGRAPH_ENABLE))
-    #     self.paragraph_end_str_var = tk.StringVar(value=loaded.get("paragraph_end_str", DEFAULT_PARAGRAPH_END_STR))
-    #     self.include_marker_var = tk.BooleanVar(value=safe_bool(loaded.get("include_marker", DEFAULT_INCLUDE_MARKER), DEFAULT_INCLUDE_MARKER))
-    #     self.marker_contains_var = tk.BooleanVar(value=safe_bool(loaded.get("marker_contains", DEFAULT_MARKER_CONTAINS), DEFAULT_MARKER_CONTAINS))
-
-    #     self.text_group_lines_var = tk.IntVar(value=safe_int(loaded.get("text_group_lines", DEFAULT_TEXT_GROUP_LINES), DEFAULT_TEXT_GROUP_LINES))
-    #     self.txt_chunk_chars_var = tk.IntVar(value=safe_int(loaded.get("txt_chunk_chars", DEFAULT_TXT_CHUNK_CHARS), DEFAULT_TXT_CHUNK_CHARS))
-    #     self.txt_overlap_var = tk.IntVar(value=safe_int(loaded.get("txt_overlap", DEFAULT_TXT_OVERLAP), DEFAULT_TXT_OVERLAP))
-    #     self.batch_size_var = tk.IntVar(value=safe_int(loaded.get("batch_size", DEFAULT_BATCH_SIZE), DEFAULT_BATCH_SIZE))
-
-    #     self.history_turns_var = tk.IntVar(value=safe_int(loaded.get("history_turns", DEFAULT_HISTORY_TURNS), DEFAULT_HISTORY_TURNS))
-    #     self.history_max_turns_var = tk.IntVar(value=safe_int(loaded.get("history_max_turns", DEFAULT_HISTORY_MAX_TURNS), DEFAULT_HISTORY_MAX_TURNS))
-    #     self.history_ttl_seconds_var = tk.IntVar(value=safe_int(loaded.get("history_ttl_seconds", DEFAULT_HISTORY_TTL_SECONDS), DEFAULT_HISTORY_TTL_SECONDS))
-
-    #     # self.history_turns = tk.IntVar(value=safe_int(loaded.get("history_turns", DEFAULT_HISTORY_TURNS), DEFAULT_HISTORY_TURNS))
-
-    #     # Reflect in UI combos if built
-    #     if hasattr(self, "embedding_combo"):
-    #         self.embedding_combo.set(self.embedding_model)
-    #     if hasattr(self, "main_combo"):
-    #         self.main_combo.set(self.main_model)
-    #     if hasattr(self, "translate_combo"):
-    #         self.translate_combo.set(self.translate_model)
-
-    #     # Reflect in text widgets if built
-    #     if hasattr(self, "rerank_prompt_text"):
-    #         self.rerank_prompt_text.delete("1.0", tk.END)
-    #         self.rerank_prompt_text.insert("1.0", self.rerank_prompt_var.get())
-    #     if hasattr(self, "answer_prompt_text"):
-    #         self.answer_prompt_text.delete("1.0", tk.END)
-    #         self.answer_prompt_text.insert("1.0", self.answer_prompt_var.get())
-    #     if hasattr(self, "translate_prompt_text"):
-    #         self.translate_prompt_text.delete("1.0", tk.END)
-    #         self.translate_prompt_text.insert("1.0", self.translate_prompt_var.get())
-
-    # def _set_or_create_var1(self, name: str, var_type, value):
-    #     """
-    #     If var exists -> set()
-    #     Else -> create it.
-    #     """
-    #     if hasattr(self, name) and getattr(self, name) is not None:
-    #         try:
-    #             getattr(self, name).set(value)
-    #             return
-    #         except Exception:
-    #             pass
-    #     setattr(self, name, var_type(value))
 
     def _set_or_create_var(self, name: str, var_cls, value):
         """
@@ -449,77 +230,6 @@ class RAGAppGUI:
         else:
             self._append_log(f"[ENV] env_path Not found: {env_path}")
 
-    # def _init_redis_store1(self):
-    #     # keep last init error for UI
-    #     self.redis_init_error = None
-
-    #     try:
-    #         cfg = RedisStoreConfig(
-    #             redis_url=self.redis_url_var.get(),
-    #             app_id=self.app_id_var.get(),
-    #             # user_id=default_user_id(),
-    #             user_id=self.user_id_var.get(),
-    #             session_id=self.session_id_var.get(),
-    #             history_max_turns=50,
-    #         )
-
-    #         self.redis_store = RedisStore(cfg)
-
-    #         # RedisStore may be disabled if redis-py missing or url empty
-    #         if not self.redis_store.enabled:
-    #             self.redis_init_error = self.redis_store.last_error or "Redis disabled"
-    #             self._append_log(f"[Redis] Disabled: {self.redis_init_error}")
-    #             return
-
-    #         # ping may fail if server not running yet
-    #         if self.redis_store.ping():
-    #             self._append_log(f"[Redis] Connected OK: {self.redis_url_var.get()}")
-    #         else:
-    #             self.redis_init_error = self.redis_store.last_error or "Ping failed"
-    #             self._append_log(f"[Redis] Unreachable: {self.redis_init_error}")
-
-    #     except Exception as e:
-    #         self.redis_store = None
-    #         self.redis_init_error = str(e)
-    #         self._append_log(f"[Redis] Init error: {self.redis_init_error}")
-
-    # def _init_redis_store_async1(self) -> None:
-    #     def worker():
-    #         try:
-    #             # do the slow work here
-    #             self.redis_init_error = None
-    #             cfg = RedisStoreConfig(
-    #                 redis_url=self.redis_url_var.get(),
-    #                 app_id=self.app_id_var.get(),
-    #                 user_id=self.user_id_var.get(),
-    #                 session_id=self.session_id_var.get(),
-    #                 history_max_turns=50,
-    #             )
-    #             rs = RedisStore(cfg)
-
-    #             if not rs.enabled:
-    #                 err = rs.last_error or "Redis disabled"
-    #                 self.redis_store = rs
-    #                 self.redis_init_error = err
-    #                 self._append_log_threadsafe(f"[Redis] Disabled: {err}")
-    #                 return
-
-    #             ok = rs.ping()
-    #             self.redis_store = rs
-    #             if ok:
-    #                 self._append_log_threadsafe(f"[Redis] Connected OK: {self.redis_url_var.get()}")
-    #             else:
-    #                 err = rs.last_error or "Ping failed"
-    #                 self.redis_init_error = err
-    #                 self._append_log_threadsafe(f"[Redis] Unreachable: {err}")
-
-    #         except Exception as e:
-    #             self.redis_store = None
-    #             self.redis_init_error = str(e)
-    #             self._append_log_threadsafe(f"[Redis] Init error: {self.redis_init_error}")
-
-    #     threading.Thread(target=worker, daemon=True).start()
-
     def _make_redis_store_and_ping(self) -> tuple[RedisStore | None, str | None]:
         """
         Core Redis init logic (NO UI ops, NO logging).
@@ -565,22 +275,6 @@ class RAGAppGUI:
     
     def _init_redis_store_async(self) -> None:
         def worker():
-            # rs, err = self._make_redis_store_and_ping()
-            # self.redis_store = rs
-            # self.redis_init_error = err
-
-            # if rs is None:
-            #     self._append_log_threadsafe(f"[Redis] Init error: {err}")
-            #     return
-
-            # if err:
-            #     if not rs.enabled:
-            #         self._append_log_threadsafe(f"[Redis] Disabled: {err}")
-            #     else:
-            #         self._append_log_threadsafe(f"[Redis] Unreachable: {err}")
-            # else:
-            #     self._append_log_threadsafe(f"[Redis] Connected OK: {self.redis_url_var.get()}")
-
             self._init_redis_store()
 
         threading.Thread(target=worker, daemon=True).start()
@@ -642,15 +336,6 @@ class RAGAppGUI:
         self.csv_dir.mkdir(parents=True, exist_ok=True)
 
         self._append_log(f"[Settings] Docs folder set to: {self.csv_dir}")
-
-    # def _resolve_docs_dir(self, p: str) -> Path:
-    #     p = (p or "").strip()
-    #     if not p:
-    #         p = DEFAULT_DOCS_DIR
-    #     path = Path(p)
-    #     if not path.is_absolute():
-    #         path = self.script_dir / path
-    #     return path
 
     def _resolve_docs_dir(self, p: str) -> Path:
         p = (p or "").strip()
@@ -729,31 +414,7 @@ class RAGAppGUI:
         self._build_tab_results()
         self._build_tab_logs()  # Build the logs tab
         self._build_tab_history()
-        # self._build_tab_settings()
         self._build_tab_settings()
-
-    # def _enable_text_copy_paste(self, text_widget: tk.Text):
-    #     # ----- Keyboard shortcuts -----
-    #     text_widget.bind("<Control-c>", lambda e: text_widget.event_generate("<<Copy>>"))
-    #     text_widget.bind("<Control-x>", lambda e: text_widget.event_generate("<<Cut>>"))
-    #     text_widget.bind("<Control-v>", lambda e: text_widget.event_generate("<<Paste>>"))
-    #     text_widget.bind("<Control-a>", self._select_all_text)
-
-    #     # ----- Right-click context menu -----
-    #     menu = tk.Menu(text_widget, tearoff=0)
-    #     menu.add_command(label="Cut", command=lambda: text_widget.event_generate("<<Cut>>"))
-    #     menu.add_command(label="Copy", command=lambda: text_widget.event_generate("<<Copy>>"))
-    #     menu.add_command(label="Paste", command=lambda: text_widget.event_generate("<<Paste>>"))
-    #     menu.add_separator()
-    #     menu.add_command(label="Select All", command=lambda: self._select_all_text())
-
-    #     def show_menu(event):
-    #         menu.tk_popup(event.x_root, event.y_root)
-
-    #     # Windows / Linux
-    #     text_widget.bind("<Button-3>", show_menu)
-    #     # macOS
-    #     text_widget.bind("<Button-2>", show_menu)
 
     def _enable_text_copy_paste(self, text_widget: tk.Text):
         # --- Keyboard shortcuts (return "break" to prevent double handling) ---
@@ -778,186 +439,11 @@ class RAGAppGUI:
         text_widget.bind("<Control-v>", _paste)
         text_widget.bind("<Control-a>", _select_all)
 
-        # # macOS support (optional but safe)
-        # text_widget.bind("<Command-c>", _copy)
-        # text_widget.bind("<Command-x>", _cut)
-        # text_widget.bind("<Command-v>", _paste)
-        # text_widget.bind("<Command-a>", _select_all)
-
-        # # --- Right-click context menu ---
-        # menu = tk.Menu(text_widget, tearoff=0)
-        # menu.add_command(label="Cut", command=lambda: text_widget.event_generate("<<Cut>>"))
-        # menu.add_command(label="Copy", command=lambda: text_widget.event_generate("<<Copy>>"))
-        # menu.add_command(label="Paste", command=lambda: text_widget.event_generate("<<Paste>>"))
-        # menu.add_separator()
-        # menu.add_command(label="Select All", command=lambda: text_widget.tag_add("sel", "1.0", "end-1c"))
-
-        # def show_menu(event):
-        #     menu.tk_popup(event.x_root, event.y_root)
-
-        # text_widget.bind("<Button-3>", show_menu)  # Windows/Linux
-        # text_widget.bind("<Button-2>", show_menu)  # macOS
-
-
     def _select_all_text(self, event=None):
         widget = self.root.focus_get()
         if isinstance(widget, tk.Text):
             widget.tag_add("sel", "1.0", "end-1c")
             return "break"
-
-    # def _build_tab_query1(self):
-    #     frm = self.tab_query
-    #     frm.columnconfigure(0, weight=1)
-    #     frm.rowconfigure(2, weight=1)
-
-    #     btns = tk.Frame(frm)
-    #     btns.grid(row=0, column=0, sticky="ew", pady=(6, 10))
-    #     btns.columnconfigure((0, 1, 2, 3), weight=1)
-
-    #     tk.Button(btns, text="Create Sample CSVs", command=self._create_sample_csvs_threaded)\
-    #         .grid(row=0, column=0, padx=5, sticky="ew")
-    #     tk.Button(btns, text="Build / Upsert Index (Qdrant)", command=self._confirm_and_build_index)\
-    #         .grid(row=0, column=1, padx=5, sticky="ew")
-    #     tk.Button(btns, text="Ping Qdrant", command=self._ping_qdrant_threaded)\
-    #         .grid(row=0, column=2, padx=5, sticky="ew")
-    #     tk.Button(btns, text="Run Query", command=self._run_query_threaded)\
-    #         .grid(row=0, column=3, padx=5, sticky="ew")
-
-    #     tk.Label(frm, text="Enter your query (Ctrl+Enter to run):", font=("Arial", 12))\
-    #         .grid(row=1, column=0, sticky="w", padx=6)
-
-    #     self.query_text = tk.Text(frm, height=6, font=("Arial", 16))
-    #     self.query_text.grid(row=2, column=0, sticky="nsew", padx=6, pady=6)
-    #     self._enable_text_copy_paste(self.query_text)        
-    #     self.query_text.bind("<Control-Return>", lambda _e: self._run_query_threaded())
-
-    #     # # Enable standard clipboard shortcuts
-    #     # self.query_text.bind("<Control-c>", lambda e: self.query_text.event_generate("<<Copy>>"))
-    #     # self.query_text.bind("<Control-v>", lambda e: self.query_text.event_generate("<<Paste>>"))
-    #     # self.query_text.bind("<Control-x>", lambda e: self.query_text.event_generate("<<Cut>>"))
-
-    #     # # Also support Cmd on macOS (safe on Windows)
-    #     # self.query_text.bind("<Command-c>", lambda e: self.query_text.event_generate("<<Copy>>"))
-    #     # self.query_text.bind("<Command-v>", lambda e: self.query_text.event_generate("<<Paste>>"))
-    #     # self.query_text.bind("<Command-x>", lambda e: self.query_text.event_generate("<<Cut>>"))
-
-
-    # def _build_tab_query1(self):
-    #     frm = self.tab_query
-    #     frm.columnconfigure(0, weight=1)
-
-    #     # Layout:
-    #     #   row 0 = buttons
-    #     #   row 1 = chat (grows)
-    #     #   row 2 = input label
-    #     #   row 3 = input box
-    #     frm.rowconfigure(1, weight=1)
-
-    #     btns = tk.Frame(frm)
-    #     btns.grid(row=0, column=0, sticky="ew", pady=(6, 10))
-    #     btns.columnconfigure((0, 1, 2), weight=1)
-
-    #     # tk.Button(btns, text="Create Sample CSVs", command=self._create_sample_csvs_threaded) \
-    #     #                .grid(row=0, column=0, padx=5, sticky="ew")
-    #     tk.Button(btns, text="Build / Upsert Index (Qdrant)", command=self._confirm_and_build_index)  \
-    #                    .grid(row=0, column=0, padx=5, sticky="ew")
-    #     tk.Button(btns, text="Ping Qdrant", command=self._ping_qdrant_threaded)    \
-    #                     .grid(row=0, column=1, padx=5, sticky="ew")
-    #     tk.Button(btns, text="Run Query", command=self._run_query_threaded)    \
-    #                     .grid(row=0, column=2, padx=5, sticky="ew")
-    #     # tk.Button(btns, text="Clear Chat", command=self._clear_chat_threadsafe)            .grid(row=0, column=4, padx=5, sticky="ew")
-
-    #     # Chat view (Query + Answer like a chatbot)
-    #     self.chat_text = scrolledtext.ScrolledText(frm, font=("Arial", 13), wrap=tk.WORD)
-    #     self.chat_text.grid(row=1, column=0, sticky="nsew", padx=6, pady=(0, 8))
-    #     self._enable_text_copy_paste(self.chat_text)
-
-    #     # Tags for nicer formatting
-    #     self.chat_text.tag_configure("user_hdr", font=("Arial", 12, "bold"))
-    #     self.chat_text.tag_configure("assistant_hdr", font=("Arial", 12, "bold"))
-    #     self.chat_text.tag_configure("user_msg", font=("Arial", 13))
-    #     self.chat_text.tag_configure("assistant_msg", font=("Arial", 13))
-
-    #     self.chat_text.configure(state="disabled")
-
-    #     tk.Label(frm, text="Enter your query (Ctrl+Enter to run):", font=("Arial", 12))            .grid(row=2, column=0, sticky="w", padx=6)
-
-    #     self.query_text = tk.Text(frm, height=4, font=("Arial", 16))
-    #     self.query_text.grid(row=3, column=0, sticky="ew", padx=6, pady=(0, 6))
-    #     self._enable_text_copy_paste(self.query_text)
-    #     self.query_text.bind("<Control-Return>", lambda _e: self._run_query_threaded())
-
-
-    # def _build_tab_query2(self):
-    #     frm = self.tab_query
-    #     frm.columnconfigure(0, weight=1)
-
-    #     # Layout:
-    #     #   row 0 = buttons
-    #     #   row 1 = chat (grows)
-    #     #   row 2 = input label
-    #     #   row 3 = input box
-    #     frm.rowconfigure(1, weight=1)
-
-    #     btns = tk.Frame(frm)
-    #     btns.grid(row=0, column=0, sticky="ew", pady=(6, 10))
-    #     btns.columnconfigure((0, 1, 2), weight=1)
-
-    #     # tk.Button(btns, text="Create Sample CSVs", command=self._create_sample_csvs_threaded) \
-    #     #                .grid(row=0, column=0, padx=5, sticky="ew")
-    #     tk.Button(btns, text="Build / Upsert Index (Qdrant)", command=self._confirm_and_build_index)  \
-    #                    .grid(row=0, column=0, padx=5, sticky="ew")
-    #     tk.Button(btns, text="Ping Qdrant", command=self._ping_qdrant_threaded)    \
-    #                     .grid(row=0, column=1, padx=5, sticky="ew")
-    #     tk.Button(btns, text="Run Query", command=self._run_query_threaded)    \
-    #                     .grid(row=0, column=2, padx=5, sticky="ew")
-    #     # tk.Button(btns, text="Clear Chat", command=self._clear_chat_threadsafe)            .grid(row=0, column=4, padx=5, sticky="ew")
-
-    #     # container in column=1
-    #     prompts_container = tk.Frame(frm, height=10)
-    #     prompts_container.grid(row=1, column=1, sticky="nsew", padx=6, pady=6)
-
-    #     # IMPORTANT: allow this row/column to expand
-    #     frm.grid_columnconfigure(1, weight=1)
-    #     frm.grid_rowconfigure(1, weight=1)
-    #     prompts_container.grid_rowconfigure(0, weight=1)
-    #     prompts_container.grid_columnconfigure(0, weight=1)
-
-    #     # PanedWindow (vertical splitter)
-    #     paned = tk.PanedWindow(prompts_container, orient=tk.VERTICAL, sashwidth=6, sashrelief="raised")
-    #     paned.grid(row=0, column=0, sticky="nsew")
-
-    #     # --- chat_text panel ---
-    #     chat_text_pane = tk.Frame(paned)
-    #     chat_text_pane.grid_columnconfigure(0, weight=1)
-                
-    #     # Chat view (Query + Answer like a chatbot)
-    #     self.chat_text = scrolledtext.ScrolledText(chat_text_pane, font=("Arial", 13), wrap=tk.WORD)
-    #     self.chat_text.grid(row=1, column=0, sticky="nsew", padx=6, pady=(0, 8))
-    #     self._enable_text_copy_paste(self.chat_text)
-
-    #     # Tags for nicer formatting
-    #     self.chat_text.tag_configure("user_hdr", font=("Arial", 12, "bold"))
-    #     self.chat_text.tag_configure("assistant_hdr", font=("Arial", 12, "bold"))
-    #     self.chat_text.tag_configure("user_msg", font=("Arial", 13))
-    #     self.chat_text.tag_configure("assistant_msg", font=("Arial", 13))
-
-    #     self.chat_text.configure(state="disabled")
-
-    #     # --- query_text panel ---
-    #     query_text_pane = tk.Frame(paned)
-    #     query_text_pane.grid_columnconfigure(0, weight=1)
-
-    #     tk.Label(query_text_pane, text="Enter your query (Ctrl+Enter to run):", font=("Arial", 12))            .grid(row=2, column=0, sticky="w", padx=6)
-
-    #     self.query_text = tk.Text(query_text_pane, height=4, font=("Arial", 16))
-    #     self.query_text.grid(row=3, column=0, sticky="ew", padx=6, pady=(0, 6))
-    #     self._enable_text_copy_paste(self.query_text)
-    #     self.query_text.bind("<Control-Return>", lambda _e: self._run_query_threaded())
-
-    #     # Add both panes (minsize keeps them usable)
-    #     paned.add(chat_text_pane, minsize=120)
-
 
     def _build_tab_query(self):
         frm = self.tab_query
@@ -1124,129 +610,6 @@ class RAGAppGUI:
         # self._refresh_history()
         self._refresh_history_threaded()
 
-
-    # def _refresh_history1(self):
-    #     try:
-    #         self.history_text.delete("1.0", tk.END)
-
-    #         rs = getattr(self, DEFAULT_REDIS_STORE, None)
-
-    #         # ✅ auto retry init (useful if Redis started after GUI)
-    #         if rs is None:
-    #             try:
-    #                 self._init_redis_store()
-    #                 rs = getattr(self, DEFAULT_REDIS_STORE, None)
-    #             except Exception:
-    #                 pass
-
-    #         if not rs:
-    #             err = getattr(self, "redis_init_error", None)
-    #             if err:
-    #                 self.history_text.insert(tk.END, f"(Redis init failed: {err})\n")
-    #             else:
-    #                 self.history_text.insert(tk.END, "(Redis not initialized)\n")
-    #             return
-
-    #         if not rs.enabled:
-    #             self.history_text.insert(tk.END, f"(Redis disabled: {rs.last_error or 'unknown'})\n")
-    #             return
-
-    #         if not rs.ping():
-    #             self.history_text.insert(tk.END, f"(Redis unreachable: {rs.last_error or 'ping failed'})\n")
-    #             return
-
-    #         # how many history turns to show
-    #         n = 5
-    #         if hasattr(self, "history_turns_var"):
-    #             try:
-    #                 n = int(self.history_turns_var.get())
-    #             except Exception:
-    #                 n = 5
-    #         n = max(1, n)
-
-    #         # turns = rs.get_last_turns(n)
-    #         resp = self.api.history_last(
-    #             app_id=self.app_id_var.get(),
-    #             user_id=self.user_id_var.get(),
-    #             session_id=self.session_id_var.get(),
-    #             n=n
-    #         )
-    #         turns = resp.get("items", [])            
-    #         if not turns:
-    #             self.history_text.insert(tk.END, "(No history yet)\n")
-    #             return
-
-    #         # show oldest first
-    #         for t in reversed(turns):
-    #             ts = t.get("ts", "")
-    #             q = t.get("q", "")
-    #             a = t.get("a", "")
-    #             self.history_text.insert(tk.END, f"[{ts}]\nUser: {q}\nAssistant: {a}\n\n")
-
-    #     except Exception as e:
-    #         self.history_text.insert(tk.END, f"[ERROR] refresh_history: {e}\n")
-
-    # def _refresh_history(self):
-    #     # do UI clear fast
-    #     self.history_text.delete("1.0", tk.END)
-    #     self.history_text.insert(tk.END, "(Loading...)\n")
-
-    #     def worker():
-    #         try:
-    #             rs = getattr(self, "redis_store", None)
-    #             if rs is None:
-    #                 # sync init is allowed here OR just async init + continue
-    #                 self._init_redis_store()   # if you want init/refresh sync
-    #                 rs = getattr(self, "redis_store", None)
-
-    #             if not rs:
-    #                 err = getattr(self, "redis_init_error", None)
-    #                 msg = f"(Redis init failed: {err})\n" if err else "(Redis not initialized)\n"
-    #                 self._ui_put("history_text", msg)
-    #                 return
-
-    #             # avoid ping freeze: ping inside worker thread
-    #             if not rs.enabled:
-    #                 self._ui_put("history_text", f"(Redis disabled: {rs.last_error or 'unknown'})\n")
-    #                 return
-
-    #             if not rs.ping():
-    #                 self._ui_put("history_text", f"(Redis unreachable: {rs.last_error or 'ping failed'})\n")
-    #                 return
-
-    #             # fetch history via API (network) - also in worker thread
-    #             n = 5
-    #             try:
-    #                 n = int(self.history_turns_var.get())
-    #             except Exception:
-    #                 n = 5
-    #             n = max(1, n)
-
-    #             resp = self.api.history_last(
-    #                 app_id=self.app_id_var.get(),
-    #                 user_id=self.user_id_var.get(),
-    #                 session_id=self.session_id_var.get(),
-    #                 n=n
-    #             )
-    #             turns = resp.get("items", [])
-    #             if not turns:
-    #                 self._ui_put("history_text", "(No history yet)\n")
-    #                 return
-
-    #             out = []
-    #             for t in reversed(turns):
-    #                 ts = t.get("ts", "")
-    #                 q = t.get("q", "")
-    #                 a = t.get("a", "")
-    #                 out.append(f"[{ts}]\nUser: {q}\nAssistant: {a}\n\n")
-
-    #             self._ui_put("history_text", "".join(out))
-
-    #         except Exception as e:
-    #             self._ui_put("history_text", f"[ERROR] refresh_history: {e}\n")
-
-    #     threading.Thread(target=worker, daemon=True).start()
-
     def _set_history_text_threadsafe(self, text: str) -> None:
         # Always update Tk widgets from main thread
         def apply():
@@ -1408,19 +771,6 @@ class RAGAppGUI:
 
             row = 0
 
-            # root = self.tab_settings1
-            # root.grid_rowconfigure(0, weight=1)   # scroll area
-            # root.grid_rowconfigure(1, weight=0)   # prompt area fixed
-            # root.grid_columnconfigure(0, weight=1)
-
-            # # --- Scrollable upper area for most settings ---
-            # scroll_parent = tk.Frame(root)
-            # scroll_parent.grid(row=0, column=0, sticky="nsew")
-            # frm = self._make_scrollable_frame(scroll_parent)
-            # frm.columnconfigure(1, weight=1)
-
-            # row = 0            
-
             tk.Label(frm, text="Qdrant URL:").grid(row=row, column=0, sticky="w", padx=6, pady=6)
             tk.Entry(frm, textvariable=self.qdrant_url).grid(row=row, column=1, sticky="ew", padx=6, pady=6)
             row += 1
@@ -1441,39 +791,10 @@ class RAGAppGUI:
                 .grid(row=row, column=1, sticky="w", padx=6, pady=6)
             row += 1
 
-            # tk.Label(frm, text="Text Group Lines (For Indexing Txt Files):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
-            # tk.Spinbox(frm, from_=1, to=20, textvariable=self.text_group_lines, width=10).grid(row=row, column=1, sticky="w", padx=6, pady=6)
-            # row += 1
-
-            # chunk_row = tk.Frame(frm)
-            # chunk_row.pack(fill="x", padx=8, pady=4)
-
-            # ttk.Label(chunk_row, text="Chunk / Batch: (For Indexing Text Files):").pack(side="left")
-
-            # ttk.Label(chunk_row, text="Lines").pack(side="left", padx=5)
-            # ttk.Entry(chunk_row, textvariable=self.text_group_lines_var, width=6).pack(side="left")
-
-            # ttk.Label(chunk_row, text="Chunk").pack(side="left", padx=5)
-            # ttk.Entry(chunk_row, textvariable=self.txt_chunk_chars_var, width=8).pack(side="left")
-
-            # ttk.Label(chunk_row, text="Overlap").pack(side="left", padx=5)
-            # ttk.Entry(chunk_row, textvariable=self.txt_overlap_var, width=6).pack(side="left")
-
-            # ttk.Label(chunk_row, text="Batch").pack(side="left", padx=5)
-            # ttk.Entry(chunk_row, textvariable=self.batch_size_var, width=6).pack(side="left")
-            # row += 1
-
-
-            # tk.Label(frm, text="Text Group Lines (For Indexing Txt Files):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
-            # tk.Spinbox(frm, from_=1, to=20, textvariable=self.text_group_lines, width=10).grid(row=row, column=1, sticky="w", padx=6, pady=6)
-            # row += 1
-
             tk.Label(frm, text="Chunk / Batch: (For Indexing Text Files):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
 
             chunk_row = tk.Frame(frm)
             chunk_row.grid(row=row, column=1, sticky="w", padx=6, pady=6)
-
-            # ttk.Label(chunk_row, text="Chunk / Batch: (For Indexing Text Files):").pack(side="left")
 
             ttk.Label(chunk_row, text="Group Lines").grid(row=0, column=0, sticky="w")
             ttk.Entry(chunk_row, textvariable=self.text_group_lines_var, width=6).grid(row=0, column=1, padx=(4, 12), sticky="w")
@@ -1507,20 +828,6 @@ class RAGAppGUI:
             tk.Checkbutton(flags_row, text="Marker contains", variable=self.marker_contains_var).pack(side=tk.LEFT, padx=(12, 0))
 
             row += 1
-
-            # # Docs folder
-            # tk.Label(frm, text="Docs Folder (for indexing):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
-            # tk.Entry(frm, textvariable=self.docs_dir_var).grid(row=row, column=1, sticky="ew", padx=6, pady=6)
-            # row += 1
-
-            # # Docs folder (Entry + Browse button)
-            # tk.Label(frm, text="Docs Folder (for indexing):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
-            # docs_row = tk.Frame(frm)
-            # docs_row.grid(row=row, column=1, sticky="ew", padx=6, pady=6)
-            # docs_row.columnconfigure(0, weight=1)
-            # tk.Entry(docs_row, textvariable=self.docs_dir_var).grid(row=0, column=0, sticky="ew")
-            # tk.Button(docs_row, text="Browse...", command=self._browse_docs_dir).grid(row=0, column=1, padx=(8, 0))
-            # row += 1   
 
             # Structured CSV lookup / exact filtering
             tk.Label(frm, text="Extract Fields from CSV Files:").grid(row=row, column=0, sticky="w", padx=6, pady=6)
@@ -1557,94 +864,10 @@ class RAGAppGUI:
             tk.Button(docs_row, text="Open Folder", command=self._open_docs_dir).grid(row=0, column=2, padx=(8, 0))
             row += 1
 
-            # # Rerank prompt template
-            # tk.Label(frm, text="Rerank Prompt Template:").grid(row=row, column=0, sticky="nw", padx=6, pady=6)
-            # self.rerank_prompt_text = scrolledtext.ScrolledText(frm, height=8, font=("Consolas", 10))
-            # self.rerank_prompt_text.grid(row=row, column=1, sticky="ew", padx=6, pady=6)
-            # self.rerank_prompt_text.insert("1.0", self.rerank_prompt_var.get())
-            # row += 1
-
-            # # Answer prompt template
-            # tk.Label(frm, text="Answer Prompt Template:").grid(row=row, column=0, sticky="nw", padx=6, pady=6)
-            # self.answer_prompt_text = scrolledtext.ScrolledText(frm, height=8, font=("Consolas", 10))
-            # self.answer_prompt_text.grid(row=row, column=1, sticky="ew", padx=6, pady=6)
-            # self.answer_prompt_text.insert("1.0", self.answer_prompt_var.get())
-            # row += 1
-
-            # # Rerank + Answer prompt templates (resizable by mouse)
-            # tk.Label(frm, text="Rerank / Answer Prompt Templates:").grid(
-            #     row=row, column=0, sticky="nw", padx=6, pady=6
-            # )
-
-            # # container in column=1
-            # prompts_container = tk.Frame(frm)
-            # prompts_container.grid(row=row, column=1, sticky="nsew", padx=6, pady=6)
-
-            # # IMPORTANT: allow this row/column to expand
-            # frm.grid_columnconfigure(1, weight=1)
-            # frm.grid_rowconfigure(row, weight=1)
-            # prompts_container.grid_rowconfigure(0, weight=1)
-            # prompts_container.grid_columnconfigure(0, weight=1)
-
-            # # PanedWindow (vertical splitter)
-            # paned = tk.PanedWindow(prompts_container, orient=tk.VERTICAL, sashwidth=6, sashrelief="raised")
-            # paned.grid(row=0, column=0, sticky="nsew")
-
-            # # --- Rerank pane ---
-            # rerank_pane = tk.Frame(paned)
-            # rerank_pane.grid_columnconfigure(0, weight=1)
-
-            # tk.Label(rerank_pane, text="Rerank Prompt Template:").grid(row=0, column=0, sticky="w", padx=4, pady=(4, 2))
-            # self.rerank_prompt_text = scrolledtext.ScrolledText(rerank_pane, height=5, font=("Consolas", 10), wrap="word")
-            # self.rerank_prompt_text.grid(row=1, column=0, sticky="nsew", padx=4, pady=(0, 4))
-            # rerank_pane.grid_rowconfigure(1, weight=1)
-            # self.rerank_prompt_text.insert("1.0", self.rerank_prompt_var.get())
-
-            # # --- Answer pane ---
-            # answer_pane = tk.Frame(paned)
-            # answer_pane.grid_columnconfigure(0, weight=1)
-
-            # tk.Label(answer_pane, text="Answer Prompt Template:").grid(row=0, column=0, sticky="w", padx=4, pady=(4, 2))
-            # self.answer_prompt_text = scrolledtext.ScrolledText(answer_pane, height=5, font=("Consolas", 10), wrap="word")
-            # self.answer_prompt_text.grid(row=1, column=0, sticky="nsew", padx=4, pady=(0, 4))
-            # answer_pane.grid_rowconfigure(1, weight=1)
-            # self.answer_prompt_text.insert("1.0", self.answer_prompt_var.get())
-
-            # # Add both panes (minsize keeps them usable)
-            # paned.add(rerank_pane, minsize=120)
-            # paned.add(answer_pane, minsize=120)
-
-            # # # ---- Set default split sizes (Rerank smaller, Answer bigger) ----
-            # # prompts_container.update_idletasks()
-
-            # # total_h = prompts_container.winfo_height()
-            # # if total_h <= 1:
-            # #     total_h = 400  # fallback
-
-            # # default_rerank_h = max(140, int(total_h * 0.25))  # 25% height
-            # # paned.sash_place(0, 0, default_rerank_h)
-
-            # # # --- SET DEFAULT SPLIT (IMPORTANT) ---
-            # # prompts_container.update_idletasks()  # ensure geometry is calculated
-
-            # # total_height = prompts_container.winfo_height()
-            # # default_rerank_height = max(140, int(total_height * 0.25))
-
-            # # paned.sash_place(0, 0, default_rerank_height)
-
             # Rerank + Answer prompt templates (resizable by mouse)
             tk.Label(frm, text="Rerank / Answer Prompt Templates:").grid(
                 row=row, column=0, sticky="nw", padx=6, pady=6
             )
-
-            # container in column=1
-            # prompts_container = tk.Frame(frm)
-            # prompts_container.grid(row=row, column=1, sticky="nsew", padx=6, pady=6)
-
-            # # ✅ FIXED HEIGHT for the whole prompts area
-            # PROMPTS_HEIGHT = 200   # <-- change this value (ex: 180, 200, 240)
-            # prompts_container.configure(height=PROMPTS_HEIGHT)
-            # prompts_container.grid_propagate(False)   # IMPORTANT: keep the fixed height
 
             # container in column=1
             prompts_container = tk.Frame(frm, height=10)
@@ -1716,48 +939,8 @@ class RAGAppGUI:
             paned.add(translate_pane, minsize=120)
             paned.add(rewrite_pane, minsize=120)
 
-            # prompts_container.update_idletasks()
-            # h = prompts_container.winfo_height() or PROMPTS_HEIGHT
-
-            # # Rerank small, Answer medium, Translate small
-            # paned.sash_place(0, 0, int(h * 0.30))
-            # paned.sash_place(1, 0, int(h * 0.70))
-
             row += 1
 
-
-            # # MainProvider
-            # tk.Label(frm, text="Main LLM Provider:").grid(row=row, column=0, sticky="w", padx=6, pady=6)
-            # ttk.Combobox(
-            #     frm,
-            #     values= ALL_PROVIDERS, #["ollama", "gemini", "openai"],
-            #     textvariable=self.main_provider_var,
-            #     state="readonly",
-            #     width=15
-            # ).grid(row=row, column=1, sticky="w", padx=6, pady=6)
-            # row += 1
-
-            # # EmbeddingProvider
-            # tk.Label(frm, text="Embedding LLM Provider:").grid(row=row, column=0, sticky="w", padx=6, pady=6)
-            # ttk.Combobox(
-            #     frm,
-            #     values= ALL_PROVIDERS, #["ollama", "gemini", "openai"],
-            #     textvariable=self.embedding_provider_var,
-            #     state="readonly",
-            #     width=15
-            # ).grid(row=row, column=1, sticky="w", padx=6, pady=6)
-            # row += 1
-
-            # # TranslateProvider
-            # tk.Label(frm, text="Translate LLM Provider:").grid(row=row, column=0, sticky="w", padx=6, pady=6)
-            # ttk.Combobox(
-            #     frm,
-            #     values= ALL_PROVIDERS, #["ollama", "gemini", "openai"],
-            #     textvariable=self.translate_provider_var,
-            #     state="readonly",
-            #     width=15
-            # ).grid(row=row, column=1, sticky="w", padx=6, pady=6)
-            # row += 1
 
             # ---- LLM Providers (one row) ----
             tk.Label(frm, text="LLM Providers:").grid(
@@ -1810,9 +993,6 @@ class RAGAppGUI:
             row += 1
 
             # Env file path
-            # tk.Label(frm, text=".env File Path (keys of openai and gemini):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
-            # tk.Entry(frm, textvariable=self.env_path_var).grid(row=row, column=1, sticky="ew", padx=6, pady=6)
-            # row += 1
             tk.Label(frm, text=".env File Path (keys of openai and gemini):")\
                 .grid(row=row, column=0, sticky="w", padx=6, pady=6)
 
@@ -1872,36 +1052,11 @@ class RAGAppGUI:
 
             row += 1
 
-            # tk.Label(frm, text="History turns (for prompt):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
-            # tk.Spinbox(frm, from_=0, to=50, textvariable=self.history_turns_var, width=10).grid(row=row, column=1, sticky="w", padx=6, pady=6)
-            # row += 1
-
-            # hist_row = ttk.Frame(frm)
-            # hist_row.pack(fill="x", padx=8, pady=4)
-
-            # ttk.Label(hist_row, text="History turns (for prompt):").pack(side="left")
-
-            # ttk.Label(hist_row, text="Turns").pack(side="left", padx=5)
-            # ttk.Entry(hist_row, textvariable=self.history_turns_var, width=6).pack(side="left")
-
-            # ttk.Label(hist_row, text="Max").pack(side="left", padx=5)
-            # ttk.Entry(hist_row, textvariable=self.history_max_turns_var, width=6).pack(side="left")
-
-            # ttk.Label(hist_row, text="TTL(s)").pack(side="left", padx=5)
-            # ttk.Entry(hist_row, textvariable=self.history_ttl_seconds_var, width=8).pack(side="left")
-            # row += 1
-
-            # tk.Label(frm, text="History turns (for prompt):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
-            # tk.Spinbox(frm, from_=0, to=50, textvariable=self.history_turns_var, width=10).grid(row=row, column=1, sticky="w", padx=6, pady=6)
-            # row += 1
-
             # ---- Data Ids row (single label + 3 fields) ----
             tk.Label(frm, text="History turns (for prompt):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
 
             hist_row = tk.Frame(frm)
             hist_row.grid(row=row, column=1, sticky="w", padx=6, pady=6)
-
-            # ttk.Label(hist_row, text="History turns (for prompt):").pack(side="left")
 
             ttk.Label(hist_row, text="Turns").grid(row=0, column=0, sticky="w")
             ttk.Entry(hist_row, textvariable=self.history_turns_var, width=6).grid(row=0, column=1, padx=(4, 12), sticky="w")
@@ -1918,28 +1073,11 @@ class RAGAppGUI:
             row += 1
 
             tk.Button(frm, text="Apply Settings", command=self._apply_settings)\
-            #     .grid(row=row, column=1, sticky="w", padx=6)
-            
-            # tk.Button(frm, text="Reset to Defaults", command=self._reset_to_defaults)\
-            #     .grid(row=row, column=2, sticky="w", padx=6)
 
             # Buttons row (Apply / Reset side-by-side)
             btn_row = tk.Frame(frm)
             btn_row.grid(row=row, column=1, sticky="w", padx=6, pady=(10, 10))
 
-            # tk.Button(
-            #     btn_row,
-            #     text="Apply Settings",
-            #     command=self._apply_settings,
-            #     width=16
-            # ).pack(side=tk.LEFT)
-
-            # tk.Button(
-            #     btn_row,
-            #     text="Reset to Defaults",
-            #     command=self._reset_to_defaults,
-            #     width=16
-            # ).pack(side=tk.LEFT, padx=(10, 0))
             self.apply_settings_btn = tk.Button(
                 btn_row,
                 text="Apply Settings",
@@ -1957,230 +1095,8 @@ class RAGAppGUI:
             self.reset_defaults_btn.pack(side=tk.LEFT, padx=(10, 0))            
             row += 1
 
-            # # --- Fixed prompt editor area (NOT in canvas) ---
-            # prompts_container = tk.Frame(root)
-            # prompts_container.grid(row=1, column=0, sticky="ew", padx=8, pady=(0, 8))
-            # prompts_container.grid_columnconfigure(0, weight=1)
-            # prompts_container.grid_rowconfigure(0, weight=1)
-
-            # tk.Label(prompts_container, text="Rerank / Answer Prompt Templates:", anchor="w")\
-            #     .grid(row=0, column=0, sticky="ew", pady=(0, 4))
-
-            # paned = tk.PanedWindow(prompts_container, orient=tk.VERTICAL, sashwidth=8, sashrelief="raised")
-            # paned.grid(row=1, column=0, sticky="nsew")
-
-            # # Rerank pane
-            # rerank_pane = tk.Frame(paned)
-            # rerank_pane.grid_columnconfigure(0, weight=1)
-            # rerank_pane.grid_rowconfigure(1, weight=1)
-
-            # tk.Label(rerank_pane, text="Rerank Prompt Template:").grid(row=0, column=0, sticky="w", padx=4, pady=(4, 2))
-            # self.rerank_prompt_text = scrolledtext.ScrolledText(rerank_pane, height=5, font=("Consolas", 10), wrap="word")
-            # self.rerank_prompt_text.grid(row=1, column=0, sticky="nsew", padx=4, pady=(0, 4))
-            # self.rerank_prompt_text.insert("1.0", self.rerank_prompt_var.get())
-
-            # # Answer pane
-            # answer_pane = tk.Frame(paned)
-            # answer_pane.grid_columnconfigure(0, weight=1)
-            # answer_pane.grid_rowconfigure(1, weight=1)
-
-            # tk.Label(answer_pane, text="Answer Prompt Template:").grid(row=0, column=0, sticky="w", padx=4, pady=(4, 2))
-            # self.answer_prompt_text = scrolledtext.ScrolledText(answer_pane, height=6, font=("Consolas", 10), wrap="word")
-            # self.answer_prompt_text.grid(row=1, column=0, sticky="nsew", padx=4, pady=(0, 4))
-            # self.answer_prompt_text.insert("1.0", self.answer_prompt_var.get())
-
-            # paned.add(rerank_pane, minsize=120)
-            # paned.add(answer_pane, minsize=120)
-
-            # # Default split (rerank smaller)
-            # prompts_container.update_idletasks()
-            # total_h = prompts_container.winfo_height() or 400
-            # paned.sash_place(0, 0, max(140, int(total_h * 0.30)))
-
-            # # Give the prompts area a reasonable fixed height (so it’s visible)
-            # prompts_container.configure(height=300)
-            # prompts_container.pack_propagate(False)
-
         # ---------- Thread safe UI queue ----------
     
-    # def _build_tab_settings(self):
-    #     root = self.tab_settings
-
-    #     # Use grid for the whole tab (better control than pack here)
-    #     for w in root.winfo_children():
-    #         w.destroy()
-
-    #     root.grid_rowconfigure(0, weight=1)   # scroll area expands
-    #     root.grid_rowconfigure(1, weight=0)   # prompt pane fixed height
-    #     root.grid_columnconfigure(0, weight=1)
-
-    #     # -------------------------
-    #     # (A) Scrollable area
-    #     # -------------------------
-    #     scroll_parent = tk.Frame(root)
-    #     scroll_parent.grid(row=0, column=0, sticky="nsew")
-
-    #     frm = self._make_scrollable_frame(scroll_parent)
-    #     frm.columnconfigure(1, weight=1)
-
-    #     row = 0
-
-    #     tk.Label(frm, text="Qdrant URL:").grid(row=row, column=0, sticky="w", padx=6, pady=6)
-    #     tk.Entry(frm, textvariable=self.qdrant_url).grid(row=row, column=1, sticky="ew", padx=6, pady=6)
-    #     row += 1
-
-    #     tk.Label(frm, text="Collection Prefix:").grid(row=row, column=0, sticky="w", padx=6, pady=6)
-    #     tk.Entry(frm, textvariable=self.collection_prefix).grid(row=row, column=1, sticky="ew", padx=6, pady=6)
-    #     row += 1
-
-    #     tk.Label(frm, text="Retrieve top_k (Qdrant):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
-    #     tk.Spinbox(frm, from_=1, to=200, textvariable=self.topk_retrieve, width=10).grid(row=row, column=1, sticky="w", padx=6, pady=6)
-    #     row += 1
-
-    #     tk.Label(frm, text="Use top_k (final contexts):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
-    #     tk.Spinbox(frm, from_=1, to=20, textvariable=self.topk_use, width=10).grid(row=row, column=1, sticky="w", padx=6, pady=6)
-    #     row += 1
-
-    #     tk.Checkbutton(frm, text="Enable LLM reranking (top_k=10 → best 3)", variable=self.enable_rerank)\
-    #         .grid(row=row, column=1, sticky="w", padx=6, pady=6)
-    #     row += 1
-
-    #     tk.Label(frm, text="Text Group Lines (For Indexing Txt Files):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
-    #     tk.Spinbox(frm, from_=1, to=20, textvariable=self.text_group_lines, width=10).grid(row=row, column=1, sticky="w", padx=6, pady=6)
-    #     row += 1
-
-    #     # Docs folder (Entry + Browse + Open)
-    #     tk.Label(frm, text="Docs Folder (for indexing):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
-    #     docs_row = tk.Frame(frm)
-    #     docs_row.grid(row=row, column=1, sticky="ew", padx=6, pady=6)
-    #     docs_row.columnconfigure(0, weight=1)
-    #     tk.Entry(docs_row, textvariable=self.docs_dir_var).grid(row=0, column=0, sticky="ew")
-    #     tk.Button(docs_row, text="Browse...", command=self._browse_docs_dir).grid(row=0, column=1, padx=(8, 0))
-    #     tk.Button(docs_row, text="Open Folder", command=self._open_docs_dir).grid(row=0, column=2, padx=(8, 0))
-    #     row += 1
-
-    #     # Providers
-    #     tk.Label(frm, text="Main LLM Provider:").grid(row=row, column=0, sticky="w", padx=6, pady=6)
-    #     ttk.Combobox(
-    #         frm,
-    #         values=ALL_PROVIDERS,
-    #         textvariable=self.main_provider_var,
-    #         state="readonly",
-    #         width=15
-    #     ).grid(row=row, column=1, sticky="w", padx=6, pady=6)
-    #     row += 1
-
-    #     tk.Label(frm, text="Embedding LLM Provider:").grid(row=row, column=0, sticky="w", padx=6, pady=6)
-    #     ttk.Combobox(
-    #         frm,
-    #         values=ALL_PROVIDERS,
-    #         textvariable=self.embedding_provider_var,
-    #         state="readonly",
-    #         width=15
-    #     ).grid(row=row, column=1, sticky="w", padx=6, pady=6)
-    #     row += 1
-
-    #     tk.Label(frm, text=".env File Path:").grid(row=row, column=0, sticky="w", padx=6, pady=6)
-    #     tk.Entry(frm, textvariable=self.env_path_var).grid(row=row, column=1, sticky="ew", padx=6, pady=6)
-    #     row += 1
-
-    #     ttk.Separator(frm, orient="horizontal").grid(row=row, column=0, columnspan=2, sticky="ew", padx=6, pady=(10, 6))
-    #     row += 1
-
-    #     tk.Label(frm, text="Redis URL:").grid(row=row, column=0, sticky="w", padx=6, pady=6)
-    #     tk.Entry(frm, textvariable=self.redis_url_var).grid(row=row, column=1, sticky="ew", padx=6, pady=6)
-    #     row += 1
-
-    #     # Data Ids row
-    #     tk.Label(frm, text="Data Ids:").grid(row=row, column=0, sticky="w", padx=6, pady=6)
-
-    #     ids_frame = tk.Frame(frm)
-    #     ids_frame.grid(row=row, column=1, sticky="w", padx=6, pady=6)
-
-    #     tk.Label(ids_frame, text="App ID:").grid(row=0, column=0, sticky="w")
-    #     tk.Entry(ids_frame, textvariable=self.app_id_var, width=18)\
-    #         .grid(row=0, column=1, padx=(4, 12), sticky="w")
-
-    #     tk.Label(ids_frame, text="Session ID:").grid(row=0, column=2, sticky="w")
-    #     tk.Entry(ids_frame, textvariable=self.session_id_var, width=18)\
-    #         .grid(row=0, column=3, padx=(4, 12), sticky="w")
-
-    #     tk.Label(ids_frame, text="User ID:").grid(row=0, column=4, sticky="w")
-    #     tk.Entry(ids_frame, textvariable=self.user_id_var, width=18)\
-    #         .grid(row=0, column=5, padx=(4, 0), sticky="w")
-
-    #     row += 1
-
-    #     tk.Label(frm, text="History turns (for prompt):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
-    #     tk.Spinbox(frm, from_=0, to=50, textvariable=self.history_turns_var, width=10)\
-    #         .grid(row=row, column=1, sticky="w", padx=6, pady=6)
-    #     row += 1
-
-    #     tk.Button(frm, text="Ping Redis", command=self._ping_redis)\
-    #         .grid(row=row, column=1, sticky="w", padx=6, pady=(0, 10))
-    #     row += 1
-
-    #     # Apply / Reset buttons
-    #     btn_row = tk.Frame(frm)
-    #     btn_row.grid(row=row, column=1, sticky="w", padx=6, pady=(10, 10))
-
-    #     tk.Button(btn_row, text="Apply Settings", command=self._apply_settings, width=16).pack(side=tk.LEFT)
-    #     tk.Button(btn_row, text="Reset to Defaults", command=self._reset_to_defaults, width=16).pack(side=tk.LEFT, padx=(10, 0))
-    #     row += 1
-
-    #     # Add some bottom padding so last buttons aren't tight
-    #     tk.Label(frm, text="").grid(row=row, column=0, pady=10)
-
-    #     # -------------------------
-    #     # (B) Fixed prompt area (NOT scrollable) => sash works
-    #     # -------------------------
-    #     prompts_container = tk.Frame(root)
-    #     prompts_container.grid(row=1, column=0, sticky="ew", padx=8, pady=(0, 8))
-    #     prompts_container.grid_columnconfigure(0, weight=1)
-    #     prompts_container.grid_rowconfigure(1, weight=1)
-
-    #     tk.Label(prompts_container, text="Rerank / Answer Prompt Templates:", anchor="w")\
-    #         .grid(row=0, column=0, sticky="ew", pady=(0, 4))
-
-    #     paned = tk.PanedWindow(prompts_container, orient=tk.VERTICAL, sashwidth=8, sashrelief="raised")
-    #     paned.grid(row=1, column=0, sticky="nsew")
-
-    #     # Rerank pane
-    #     rerank_pane = tk.Frame(paned)
-    #     rerank_pane.grid_columnconfigure(0, weight=1)
-    #     rerank_pane.grid_rowconfigure(1, weight=1)
-
-    #     tk.Label(rerank_pane, text="Rerank Prompt Template:")\
-    #         .grid(row=0, column=0, sticky="w", padx=4, pady=(4, 2))
-    #     self.rerank_prompt_text = scrolledtext.ScrolledText(rerank_pane, height=5, font=("Consolas", 10), wrap="word")
-    #     self.rerank_prompt_text.grid(row=1, column=0, sticky="nsew", padx=4, pady=(0, 4))
-    #     self.rerank_prompt_text.delete("1.0", tk.END)
-    #     self.rerank_prompt_text.insert("1.0", self.rerank_prompt_var.get())
-
-    #     # Answer pane
-    #     answer_pane = tk.Frame(paned)
-    #     answer_pane.grid_columnconfigure(0, weight=1)
-    #     answer_pane.grid_rowconfigure(1, weight=1)
-
-    #     tk.Label(answer_pane, text="Answer Prompt Template:")\
-    #         .grid(row=0, column=0, sticky="w", padx=4, pady=(4, 2))
-    #     self.answer_prompt_text = scrolledtext.ScrolledText(answer_pane, height=6, font=("Consolas", 10), wrap="word")
-    #     self.answer_prompt_text.grid(row=1, column=0, sticky="nsew", padx=4, pady=(0, 4))
-    #     self.answer_prompt_text.delete("1.0", tk.END)
-    #     self.answer_prompt_text.insert("1.0", self.answer_prompt_var.get())
-
-    #     paned.add(rerank_pane, minsize=120)
-    #     paned.add(answer_pane, minsize=120)
-
-    #     # Give prompts area a visible default height
-    #     prompts_container.configure(height=320)
-    #     prompts_container.pack_propagate(False)
-
-    #     # Default split: rerank smaller
-    #     prompts_container.update_idletasks()
-    #     total_h = prompts_container.winfo_height() or 320
-    #     paned.sash_place(0, 0, max(120, int(total_h * 0.35)))
-
     def _open_env_folder(self):
         path = self.env_path_var.get().strip()
         if not path:
@@ -2211,25 +1127,6 @@ class RAGAppGUI:
 
     def _ui_put(self, action: str, payload: Any = None):
         self.ui_queue.put((action, payload))
-
-    # def _pump_ui_queue1(self):
-    #     try:
-    #         while True:
-    #             action, payload = self.ui_queue.get_nowait()
-    #             if action == "title":
-    #                 self.root.title(str(payload))
-    #             elif action == "log":
-    #                 self._append_log(str(payload))
-    #             elif action == "results":
-    #                 self._set_results(str(payload))
-    #             elif action == "warn":
-    #                 messagebox.showwarning("Warning", str(payload))
-    #             elif action == "info":
-    #                 messagebox.showinfo("Info", str(payload))
-    #     except queue.Empty:
-    #         pass
-    #     self.root.after(50, self._pump_ui_queue)
-
 
     def _pump_ui_queue(self):
         try:
@@ -2296,11 +1193,6 @@ class RAGAppGUI:
             pass
         self.logs_text.see(tk.END)
 
-    # def _set_results(self, text: str):
-    #     self.results_text.delete("1.0", tk.END)
-    #     self.results_text.insert(tk.END, text)
-    #     self.results_text.see(tk.END)
-    #     self.nb.select(self.tab_results)
         try:
             if getattr(self, 'redis_store', None) and self.redis_store.enabled:
                 self.redis_store.add_result({'rendered': text})
@@ -2322,30 +1214,6 @@ class RAGAppGUI:
         self.chat_text.delete("1.0", tk.END)
         self.chat_text.configure(state="disabled")
 
-    # def _chat_stream_begin(self) -> None:
-    #     if not getattr(self, "chat_text", None):
-    #         return
-    #     ts = time.strftime("%H:%M:%S")
-    #     self.chat_text.configure(state="normal")
-    #     self.chat_text.insert(tk.END, f"Assistant [{ts}]:\n", "assistant_hdr")
-    #     self.chat_text.configure(state="disabled")
-
-    # def _chat_stream_chunk(self, chunk: str) -> None:
-    #     if not getattr(self, "chat_text", None):
-    #         return
-    #     self.chat_text.configure(state="normal")
-    #     self.chat_text.insert(tk.END, chunk, "assistant_msg")
-    #     self.chat_text.see(tk.END)
-    #     self.chat_text.configure(state="disabled")
-
-    # def _chat_stream_end(self) -> None:
-    #     if not getattr(self, "chat_text", None):
-    #         return
-    #     self.chat_text.configure(state="normal")
-    #     self.chat_text.insert(tk.END, "\n\n", "assistant_msg")
-    #     self.chat_text.see(tk.END)
-    #     self.chat_text.configure(state="disabled")
-
     def _chat_stream_begin(self) -> None:
         # self._ui_put("log", "[UI] chat_stream_begin called")  # proof
         if not getattr(self, "chat_text", None):
@@ -2354,16 +1222,6 @@ class RAGAppGUI:
         self.chat_text.configure(state="normal")
         self.chat_text.insert(tk.END, f"Assistant [{ts}]:\n", "assistant_hdr")
         self.chat_text.configure(state="disabled")
-
-
-    # def _chat_stream_chunk(self, chunk: str) -> None:
-    #     self._ui_put("log", f"[UI] chat_stream_chunk: {len(chunk)} chars")  # proof
-    #     if not getattr(self, "chat_text", None):
-    #         return
-    #     self.chat_text.configure(state="normal")
-    #     self.chat_text.insert(tk.END, chunk, "assistant_msg")
-    #     self.chat_text.see(tk.END)
-    #     self.chat_text.configure(state="disabled")
 
     def _chat_stream_chunk(self, chunk: str) -> None:
         if not getattr(self, "chat_text", None):
@@ -2409,232 +1267,9 @@ class RAGAppGUI:
     def _load_settings_file(self) -> Dict[str, Any]:
         return load_settings(self.settings_path)
 
-    # def _save_settings_file(self) -> None:
-    #     data = {
-    #         # "api_base_url": self.api_base_url_var.get(),
-    #         "qdrant_url": self.qdrant_url.get(),
-    #         "collection_prefix": self.collection_prefix.get(),
-    #         "topk_retrieve": int(self.topk_retrieve.get()),
-    #         "topk_use": int(self.topk_use.get()),
-    #         "enable_rerank": bool(self.enable_rerank.get()),
-
-    #         "text_group_lines": int(self.text_group_lines_var.get()),
-    #         "txt_chunk_chars": int(self.txt_chunk_chars_var.get()),
-    #         "txt_overlap": int(self.txt_overlap_var.get()),
-    #         "batch_size": int(self.batch_size_var.get()),
-
-    #         "is_paragraph_enable": bool(self.is_paragraph_enable.get()),
-    #         "paragraph_end_str": self.paragraph_end_str_var.get(),
-    #         "include_marker": bool(self.include_marker_var.get()),
-    #         "marker_contains": bool(self.marker_contains_var.get()),  
-
-    #         "enable_structured_csv_lookup": bool(self.enable_structured_csv_lookup_var.get()),
-    #         "enable_exact_filter_first": bool(self.enable_exact_filter_first_var.get()),
-            
-    #         "docs_dir": self.docs_dir_var.get(),
-
-    #         "rerank_prompt_template": self.rerank_prompt_var.get(),
-    #         "answer_prompt_template": self.answer_prompt_var.get(),
-    #         "translate_prompt_template": self.translate_prompt_var.get(),
-    #         "enable_auto_translate": self.enable_auto_translate_var.get(),
-
-    #         "embedding_model": self.embedding_model,
-    #         "main_model": self.main_model,
-    #         "translate_model": self.translate_model,
-
-    #         "main_provider": self.main_provider_var.get(),
-    #         "embedding_provider": self.embedding_provider_var.get(),
-    #         "translate_provider": self.translate_provider_var.get(),
-
-    #         "env_path": self.env_path_var.get(),
-
-    #         "redis_url": self.redis_url_var.get(),
-    #         "redis_store_key": self.redis_store_key_var.get(),
-    #         "redis_prefix": self.redis_prefix_var.get(),
-
-    #         "app_id": self.app_id_var.get(),
-    #         "session_id": self.session_id_var.get(),
-    #         "user_id": self.user_id_var.get(),
-
-    #         "history_turns": int(self.history_turns_var.get()),
-    #         "history_max_turns": int(self.history_max_turns_var.get()),
-    #         "history_ttl_seconds": int(self.history_ttl_seconds_var.get())
-    #     }
-    #     # dataForSave : dict[str, Any]= {"api_base_url": self.api_base_url_var.get()}
-    #     dataForSave = {
-    #         "api_base_url": self.api_base_url_var.get(),
-    #         **data
-    #     }
-    #     save_settings(self.settings_path, dataForSave)
-
-    #     #---
-    #     # Update API client base url
-    #     self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
-
-    #     # Push settings to the API (API owns the engine + Redis)
-    #     # settings_patch = {
-    #     #     "qdrant_url": self.qdrant_url.get(),
-    #     #     "collection_prefix": self.collection_prefix.get(),
-    #     #     "topk_retrieve": int(self.topk_retrieve.get()),
-    #     #     "topk_use": int(self.topk_use.get()),
-    #     #     "enable_rerank": bool(self.enable_rerank.get()),
-    #     #     "text_group_lines": int(self.text_group_lines.get()),
-    #     #     "docs_dir": self.docs_dir_var.get(),
-    #     #     "rerank_prompt_template": self.rerank_prompt_var.get(),
-    #     #     "answer_prompt_template": self.answer_prompt_var.get(),
-    #     #     "translate_prompt_template": self.translate_prompt_var.get(),
-    #     #     "enable_auto_translate": self.enable_auto_translate_var.get(),            
-    #     #     "embedding_model": self.embedding_model,
-    #     #     "main_model": self.main_model,
-    #     #     "translate_model": self.translate_model,
-    #     #     "main_provider": self.main_provider_var.get(),
-    #     #     "embedding_provider": self.embedding_provider_var.get(),
-    #     #     "translate_provider": self.translate_provider_var.get(),
-    #     #     "env_path": self.env_path_var.get(),
-    #     #     "redis_url": self.redis_url_var.get(),
-    #     #     "app_id": self.app_id_var.get(),
-    #     #     "session_id": self.session_id_var.get(),
-    #     #     "user_id": self.user_id_var.get(),
-    #     #     "history_turns": int(self.history_turns_var.get()),
-    #     # }
-
-    #     try:
-    #         self.api.update_settings(data)
-    #         self._append_log(f"[API] Settings pushed to: {self.api.base_url}")
-    #     except Exception as e:
-    #         self._append_log(f"[ERROR] Failed pushing settings to API: {e}")
-
-    #-- thread-safe helpers for settings apply --
-    # def _append_log_threadsafe(self, msg: str) -> None:
-    #     # Uses your existing queue → safe from threads
-    #     self._ui_put("log", msg)
-
-    # def _set_settings_buttons_enabled(self, enabled: bool) -> None:
-    #     state = tk.NORMAL if enabled else tk.DISABLED
-
-    #     def _apply():
-    #         if hasattr(self, "apply_settings_btn"):
-    #             self.apply_settings_btn.config(state=state)
-    #         if hasattr(self, "reset_defaults_btn"):
-    #             self.reset_defaults_btn.config(state=state)
-
-    #     # UI updates must be on main thread
-    #     self.root.after(0, _apply)
-
-    # def _collect_settings_payload(self) -> dict:
-    #     # Pull latest templates from text widgets (must be done on UI thread)
-    #     if hasattr(self, "rerank_prompt_text"):
-    #         self.rerank_prompt_var.set(self.rerank_prompt_text.get("1.0", tk.END).rstrip())
-    #     if hasattr(self, "answer_prompt_text"):
-    #         self.answer_prompt_var.set(self.answer_prompt_text.get("1.0", tk.END).rstrip())
-    #     if hasattr(self, "translate_prompt_text"):
-    #         self.translate_prompt_var.set(self.translate_prompt_text.get("1.0", tk.END).rstrip())
-
-    #     return {
-    #         "qdrant_url": self.qdrant_url.get(),
-    #         "collection_prefix": self.collection_prefix.get(),
-    #         "topk_retrieve": int(self.topk_retrieve.get()),
-    #         "topk_use": int(self.topk_use.get()),
-    #         "enable_rerank": bool(self.enable_rerank.get()),
-    #         "text_group_lines": int(self.text_group_lines_var.get()),
-    #         "txt_chunk_chars": int(self.txt_chunk_chars_var.get()),
-    #         "txt_overlap": int(self.txt_overlap_var.get()),
-    #         "batch_size": int(self.batch_size_var.get()),
-    #         "is_paragraph_enable": bool(self.is_paragraph_enable.get()),
-    #         "paragraph_end_str": self.paragraph_end_str_var.get(),
-    #         "include_marker": bool(self.include_marker_var.get()),
-    #         "marker_contains": bool(self.marker_contains_var.get()),
-    #         "docs_dir": self.docs_dir_var.get(),
-    #         "rerank_prompt_template": self.rerank_prompt_var.get(),
-    #         "answer_prompt_template": self.answer_prompt_var.get(),
-    #         "translate_prompt_template": self.translate_prompt_var.get(),
-    #         "enable_auto_translate": bool(self.enable_auto_translate_var.get()),
-    #         "embedding_model": self.embedding_model,
-    #         "main_model": self.main_model,
-    #         "translate_model": self.translate_model,
-    #         "main_provider": self.main_provider_var.get(),
-    #         "embedding_provider": self.embedding_provider_var.get(),
-    #         "translate_provider": self.translate_provider_var.get(),
-    #         "env_path": self.env_path_var.get(),
-    #         "redis_url": self.redis_url_var.get(),
-    #         "redis_store_key": self.redis_store_key_var.get(),
-    #         "redis_prefix": self.redis_prefix_var.get(),
-    #         "app_id": self.app_id_var.get(),
-    #         "session_id": self.session_id_var.get(),
-    #         "user_id": self.user_id_var.get(),
-    #         "history_turns": int(self.history_turns_var.get()),
-    #         "history_max_turns": int(self.history_max_turns_var.get()),
-    #         "history_ttl_seconds": int(self.history_ttl_seconds_var.get()),
-    #     }
-
-    # def _push_settings_async(self, payload: dict) -> None:
-    #     # Disable buttons immediately (UI)
-    #     self._set_settings_buttons_enabled(False)
-
-    #     # Set base URL (UI thread ok)
-    #     self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
-
-    #     def worker():
-    #         try:
-    #             # 1) Save locally (fast)
-    #             data_for_save = {"api_base_url": self.api_base_url_var.get(), **payload}
-    #             save_settings(self.settings_path, data_for_save)
-    #             self._append_log_threadsafe(f"[Settings] Saved to: {self.settings_path}")
-
-    #             # 2) Push to API (can block → thread)
-    #             self.api.update_settings(payload)
-    #             self._append_log_threadsafe(f"[API] Settings pushed to: {self.api.base_url}")
-
-    #             # 3) Redis init/ping can block → do it in thread too
-    #             # BUT: _init_redis_store logs into UI; so call it via UI thread safely.
-    #             self.root.after(0, self._init_redis_store)
-
-    #             self._append_log_threadsafe("[Settings] Apply finished.")
-    #         except Exception as e:
-    #             self._append_log_threadsafe(f"[ERROR] Apply failed: {e}")
-    #             self._ui_put("warn", f"Apply failed: {e}")
-    #         finally:
-    #             self._set_settings_buttons_enabled(True)
-
-    #     threading.Thread(target=worker, daemon=True).start()
-
     def _append_log_threadsafe(self, msg: str) -> None:
         # Safe from any thread (your UI queue pump will render it)
         self._ui_put("log", msg)
-
-    # def _set_settings_buttons_enabled1(self, enabled: bool) -> None:
-    #     state = tk.NORMAL if enabled else tk.DISABLED
-
-    #     # def apply_state():
-    #     #     btn = getattr(self, "apply_settings_btn", None)
-    #     #     if btn is not None:
-    #     #         btn.config(state=state)
-
-    #     #     btn = getattr(self, "reset_defaults_btn", None)
-    #     #     if btn is not None:
-    #     #         btn.config(state=state)
-
-    #     def apply_state():
-    #         apply_state_obj("apply_settings_btn")
-    #         apply_state_obj("reset_defaults_btn")
-    #         apply_state_obj("main_combo")
-    #         apply_state_obj("embedding_combo")
-    #         apply_state_obj("translate_combo")
-    #         # btn = getattr(self, "apply_settings_btn", None)
-    #         # if btn is not None:
-    #         #     btn.config(state=state)
-
-    #         # btn = getattr(self, "reset_defaults_btn", None)
-    #         # if btn is not None:
-    #         #     btn.config(state=state)
-
-    #     def apply_state_obj(objStr: str):
-    #         obj = getattr(self, objStr, None)
-    #         if obj is not None:
-    #             obj.config(state=state)
-
-    #     # Always update widgets on main thread
-    #     self.root.after(0, apply_state)
 
     def _set_settings_buttons_enabled(self, enabled: bool) -> None:
         btn_state = tk.NORMAL if enabled else tk.DISABLED
@@ -2801,107 +1436,6 @@ class RAGAppGUI:
         threading.Thread(target=worker, daemon=True).start()
 
 # ---------- Settings apply ----------
-    # def _apply_settings1(self):
-    #     # Pull latest templates from text widgets
-    #     if hasattr(self, "rerank_prompt_text"):
-    #         self.rerank_prompt_var.set(self.rerank_prompt_text.get("1.0", tk.END).rstrip())
-    #     if hasattr(self, "answer_prompt_text"):
-    #         self.answer_prompt_var.set(self.answer_prompt_text.get("1.0", tk.END).rstrip())
-
-    #     # Update docs folder path
-    #     self.csv_dir = self._resolve_docs_dir(self.docs_dir_var.get())
-    #     self.csv_dir.mkdir(parents=True, exist_ok=True)
-    #     self._append_log(f"[Docs] Using folder: {self.csv_dir}")
-
-    #     self._load_env_from_settings()
-
-    #     # Update API client base url
-    #     self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
-
-    #     # # Push settings to the API (API owns the engine + Redis)
-    #     # settings_patch = {
-    #     #     "qdrant_url": self.qdrant_url.get(),
-    #     #     "collection_prefix": self.collection_prefix.get(),
-    #     #     "topk_retrieve": int(self.topk_retrieve.get()),
-    #     #     "topk_use": int(self.topk_use.get()),
-    #     #     "enable_rerank": bool(self.enable_rerank.get()),
-    #     #     "text_group_lines": int(self.text_group_lines.get()),
-    #     #     "docs_dir": self.docs_dir_var.get(),
-    #     #     "rerank_prompt_template": self.rerank_prompt_var.get(),
-    #     #     "answer_prompt_template": self.answer_prompt_var.get(),
-    #     #     "embedding_model": self.embedding_model,
-    #     #     "main_model": self.main_model,
-    #     #     "main_provider": self.main_provider_var.get(),
-    #     #     "embedding_provider": self.embedding_provider_var.get(),
-    #     #     "env_path": self.env_path_var.get(),
-    #     #     "redis_url": self.redis_url_var.get(),
-    #     #     "app_id": self.app_id_var.get(),
-    #     #     "session_id": self.session_id_var.get(),
-    #     #     "user_id": self.user_id_var.get(),
-    #     #     "history_turns": int(self.history_turns_var.get()),
-    #     # }
-
-    #     # try:
-    #     #     self.api.update_settings(settings_patch)
-    #     #     self._append_log(f"[API] Settings pushed to: {self.api.base_url}")
-    #     # except Exception as e:
-    #     #     self._append_log(f"[ERROR] Failed pushing settings to API: {e}")
-
-    #     self._append_log(f"[Settings] Applied. API={self.api.base_url}, Qdrant={self.qdrant_url.get()}, prefix={self.collection_prefix.get()}, docs_dir={self.csv_dir}")
-        
-    #     self._append_log_for_provider()
-
-    #     # env_path_var_text = ""
-    #     # if(self.provider_var.get() != OLLAMA_PROVIDER):
-    #     #     env_path_var_text = f", env={self.env_path_var.get()}"
-
-    #     # self._append_log(
-    #     #     f"[Settings] Applied. provider={self.provider_var.get()} {env_path_var_text}"
-    #     # )
-
-    #     # SAVE to rag_settings.json
-    #     try:
-    #         self._save_settings_file()
-    #         self._append_log(f"[Settings] Saved to: {self.settings_path}")
-    #     except Exception as e:
-    #         self._append_log(f"[ERROR] Failed saving settings: {e}")        
-
-    # # def _apply_settings(self):
-    # #     # recreate engine with new qdrant url/prefix; keep models
-    # #     self.engine = self._make_engine()
-    # #     self._append_log(f"[Settings] Applied. Qdrant={self.qdrant_url.get()}, prefix={self.collection_prefix.get()}")
-
-    #     # (Redis runs in the API)
-    #     # re-init Redis
-    #     self._init_redis_store()
-   
-    #     # SAVE to rag_settings.json
-    #     try:
-    #         self._save_settings_file()
-    #         self._append_log(f"[Settings] Saved to: {self.settings_path}")
-    #     except Exception as e:
-    #         self._append_log(f"[ERROR] Failed saving settings: {e}")        
-
-    # def _apply_settings2(self):
-    #     # Update docs folder on UI thread (fast)
-    #     self.csv_dir = self._resolve_docs_dir(self.docs_dir_var.get())
-    #     self.csv_dir.mkdir(parents=True, exist_ok=True)
-    #     self._append_log(f"[Docs] Using folder: {self.csv_dir}")
-
-    #     # Load env on UI thread (usually fast)
-    #     self._load_env_from_settings()
-
-    #     payload = self._collect_settings_payload()
-
-    #     self._append_log(
-    #         f"[Settings] Applying... API={self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL}"
-    #     )
-
-    #     self._append_log_for_provider()
-
-    #     # Do slow parts in background:
-    #     self._push_settings_async(payload)
-
     def _apply_settings(self):
         # Update docs folder path (UI thread)
         self.csv_dir = self._resolve_docs_dir(self.docs_dir_var.get())
@@ -2922,114 +1456,6 @@ class RAGAppGUI:
         )
 
     # ---------- Settings reset ----------
-    # def _reset_to_defaults1(self):
-    #     try:
-    #         # Reset in the API first, then mirror locally
-    #         self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
-    #         try:
-    #             defaults = self.api.reset_settings()
-    #             self._append_log(f"[API] Settings reset on: {self.api.base_url}")
-    #         except Exception as e:
-    #             # Fallback to local defaults if API is unreachable
-    #             self._append_log(f"[WARN] API reset failed, using local defaults. Reason: {e}")
-    #             defaults = default_settings()
-
-    #         self._set_vars_from_data(loaded=defaults)
-    #         '''
-    #         # Reset TK variables (Settings tab)
-    #         self.qdrant_url.set(defaults["qdrant_url"])
-    #         self.collection_prefix.set(defaults["collection_prefix"])
-    #         self.topk_retrieve.set(int(defaults["topk_retrieve"]))
-    #         self.topk_use.set(int(defaults["topk_use"]))
-    #         self.enable_rerank.set(bool(defaults["enable_rerank"]))
-    #         self.text_group_lines.set(int(defaults["text_group_lines"]))
-
-    #         # Reset models too (optional but consistent with saved file)
-    #         self.embedding_model = defaults["embedding_model"]
-    #         self.main_model = defaults["main_model"]
-    #         self.translate_model = defaults["translate_model"]
-
-    #         # Reflect in UI combos if built
-    #         if hasattr(self, "embedding_combo"):
-    #             self.embedding_combo.set(self.embedding_model)
-    #         if hasattr(self, "main_combo"):
-    #             self.main_combo.set(self.main_model)
-    #         if hasattr(self, "translate_combo"):
-    #             self.translate_combo.set(self.translate_model)
-
-    #         # Reset prompt templates and docs dir
-    #         self.docs_dir_var.set(defaults["docs_dir"])
-    #         self.rerank_prompt_var.set(defaults["rerank_prompt_template"])
-    #         self.answer_prompt_var.set(defaults["answer_prompt_template"])
-    #         self.translate_prompt_var.set(defaults["translate_prompt_template"])
-    #         self.enable_auto_translate_var.set(bool(defaults["enable_auto_translate"]))
-
-    #         # Reflect in text widgets if built
-    #         if hasattr(self, "rerank_prompt_text"):
-    #             self.rerank_prompt_text.delete("1.0", tk.END)
-    #             self.rerank_prompt_text.insert("1.0", self.rerank_prompt_var.get())
-    #         if hasattr(self, "answer_prompt_text"):
-    #             self.answer_prompt_text.delete("1.0", tk.END)
-    #             self.answer_prompt_text.insert("1.0", self.answer_prompt_var.get())
-    #         if hasattr(self, "translate_prompt_text"):
-    #             self.translate_prompt_text.delete("1.0", tk.END)
-    #             self.translate_prompt_text.insert("1.0", self.translate_prompt_var.get())
-
-    #         self.csv_dir = self._resolve_docs_dir(self.docs_dir_var.get())
-    #         self.csv_dir.mkdir(parents=True, exist_ok=True)
-    #         '''
-
-    #         # Apply base url to API client
-    #         self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
-
-    #         # Save immediately
-    #         self._save_settings_file()
-
-    #         self._append_log("[Settings] Reset to defaults and saved.")
-    #         messagebox.showinfo("Info", "Settings reset to defaults.")
-    #     except Exception as e:
-    #         self._append_log(f"[ERROR] reset_to_defaults: {e}")
-    #         messagebox.showwarning("Warning", f"Reset failed: {e}")
-
-    # def _reset_to_defaults2(self):
-    #     self._set_settings_buttons_enabled(False)
-
-    #     self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
-
-    #     def worker():
-    #         try:
-    #             try:
-    #                 defaults = self.api.reset_settings()  # network → thread
-    #                 self._append_log_threadsafe(f"[API] Settings reset on: {self.api.base_url}")
-    #             except Exception as e:
-    #                 self._append_log_threadsafe(f"[WARN] API reset failed, using local defaults. Reason: {e}")
-    #                 defaults = default_settings()
-
-    #             # Apply defaults to UI vars on main thread
-    #             def apply_defaults_ui():
-    #                 self._set_vars_from_data(loaded=defaults)
-
-    #                 # Save locally
-    #                 try:
-    #                     payload = self._collect_settings_payload()
-    #                     data_for_save = {"api_base_url": self.api_base_url_var.get(), **payload}
-    #                     save_settings(self.settings_path, data_for_save)
-    #                     self._append_log(f"[Settings] Reset + saved to: {self.settings_path}")
-    #                     messagebox.showinfo("Info", "Settings reset to defaults.")
-    #                 except Exception as e:
-    #                     self._append_log(f"[ERROR] Reset save failed: {e}")
-    #                     messagebox.showwarning("Warning", f"Reset save failed: {e}")
-
-    #                 # Re-init Redis safely after UI updated
-    #                 self._init_redis_store()
-
-    #             self.root.after(0, apply_defaults_ui)
-
-    #         finally:
-    #             self._set_settings_buttons_enabled(True)
-
-    #     threading.Thread(target=worker, daemon=True).start()
-
     def _reset_to_defaults(self):
         try:
             defaults = default_settings()
@@ -3076,12 +1502,6 @@ class RAGAppGUI:
                     self.embedding_provider_var.set(OPENAI_PROVIDER)            
         self._append_log_for_provider()
 
-        # try:
-        #     self._save_settings_file()
-        #     self._append_log("[Settings] _on_embedding_changed  and saved.")
-        # except Exception:
-        #     pass
-
         self._run_settings_job_async(action_name="Apply (Embedding model changed)")
     
     def _on_main_changed(self, _event):
@@ -3094,12 +1514,6 @@ class RAGAppGUI:
         if(self.main_model in CHAT_MODELS_OPENAI):
             self.main_provider_var.set(OPENAI_PROVIDER)
         self._append_log_for_provider()
-
-        # try:
-        #     self._save_settings_file()
-        #     self._append_log("[Settings] _on_main_changed  and saved.")
-        # except Exception:
-        #     pass
 
         self._run_settings_job_async(action_name="Apply (Main model changed)")
 
@@ -3114,13 +1528,7 @@ class RAGAppGUI:
         if(self.translate_model in CHAT_MODELS_OPENAI):
             self.translate_provider_var.set(OPENAI_PROVIDER)
         self._append_log_for_provider()
-
-        # try:
-        #     self._save_settings_file()
-        #     self._append_log("[Settings] _on_translate_changed  and saved.")
-        # except Exception:
-        #     pass  
-              
+             
         self._run_settings_job_async(action_name="Apply (Translate model changed)")
 
     def _on_rewrite_changed(self, _event):
@@ -3133,13 +1541,7 @@ class RAGAppGUI:
         if(self.rewrite_model in CHAT_MODELS_OPENAI):
             self.rewrite_provider_var.set(OPENAI_PROVIDER)
         self._append_log_for_provider()
-
-        # try:
-        #     self._save_settings_file()
-        #     self._append_log("[Settings] _on_translate_changed  and saved.")
-        # except Exception:
-        #     pass  
-              
+             
         self._run_settings_job_async(action_name="Apply (Rewrite model changed)")
 
     # ---------- Worker thread wrappers ----------
@@ -3207,19 +1609,6 @@ class RAGAppGUI:
         finally:
             self._ui_put("title", APP_TITLE)
 
-    # def _ping_qdrant(self):
-    #     self._ui_put("title", APP_TITLE + " : ping_qdrant ...")
-    #     try:            
-    #         # simple ping: list collections
-    #         cols = self.engine.client.get_collections()
-    #         self._ui_put("log", f"[Qdrant] Connected OK, Collections: {len(cols.collections)} , {self.engine.collection_name}")
-    #         self._ui_put("info", f"Qdrant is reachable, Collections: {len(cols.collections)}, {self.engine.collection_name}")
-    #     except Exception as e:
-    #         self._ui_put("log", f"[ERROR] Qdrant ping failed: {e}")
-    #         self._ui_put("warn", f"Qdrant not reachable at {self.qdrant_url.get()}\nStart Qdrant and try again.")
-    #     finally:
-    #         self._ui_put("title", APP_TITLE)
-
     def _ping_qdrant(self):
         self._ui_put("title", APP_TITLE + " : ping_qdrant ...")
         try:
@@ -3237,31 +1626,6 @@ class RAGAppGUI:
             self._ui_put("warn", f"Qdrant/API not reachable.\nAPI: {self.api_base_url_var.get()}\n{e}")
         finally:
             self._ui_put("title", APP_TITLE)
-
-    # def _ping_qdrant1(self):
-    #     self._ui_put("title", APP_TITLE + " : ping_qdrant ...")
-    #     try:
-    #         self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
-    #         ping = self.api.ping_qdrant()
-    #         cols = self.api.list_collections()
-    #         latest = self.api.latest_collection()
-
-    #         collections = cols.get("collections", [])
-    #         msg = (
-    #             f"[Qdrant] Connected OK (via API)\n"
-    #             f"API: {self.api.base_url}\n"
-    #             f"Collections: {len(collections)}\n"
-    #             f"Latest Collection: {latest.get('latest', '')}"
-    #         )
-
-    #         self._ui_put("log", msg.replace("\n", " | "))
-    #         self._ui_put("info", msg)
-
-    #     except Exception as e:
-    #         self._ui_put("log", f"[ERROR] Qdrant ping failed: {e}")
-    #         self._ui_put("warn", f"Qdrant/API not reachable.\nAPI: {self.api_base_url_var.get()}\n{e}")
-    #     finally:
-    #         self._ui_put("title", APP_TITLE)
 
     def _build_index(self):
         self._ui_put("title", APP_TITLE + " : build_index (Qdrant) ...")
@@ -3292,319 +1656,6 @@ class RAGAppGUI:
             self._ui_put("warn", f"Index build failed. Check API/Qdrant/provider are running.\nAPI: {self.api.base_url}\n{e}")
         finally:
             self._ui_put("title", APP_TITLE)
-
-    # def _run_query1(self):
-    #     query = self.query_text.get("1.0", tk.END).strip()
-    #     if not query:
-    #         self._ui_put("warn", "Please enter a query.")
-    #         return
-
-    #     self._ui_put("title", APP_TITLE + " : run_query ...")
-    #     try:
-    #         self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
-
-    #         topk_retrieve = int(self.topk_retrieve.get())
-    #         topk_use = int(self.topk_use.get())
-    #         enable_rerank = bool(self.enable_rerank.get())
-
-    #         # original_query = query
-    #         payload = self.api.query(
-    #             query=query,
-    #             topk_retrieve=topk_retrieve,
-    #             topk_use=topk_use,
-    #             enable_rerank=enable_rerank,
-    #             app_id=self.app_id_var.get(),
-    #             session_id=self.session_id_var.get(),
-    #             user_id=self.user_id_var.get(),
-    #             history_turns=int(self.history_turns_var.get()),
-    #             history_max_turns=int(self.history_max_turns_var.get()),
-    #             history_ttl_seconds=int(self.history_ttl_seconds_var.get()),
-    #         )
-
-    #         result = payload.get("result", {}) or {}
-    #         hits = result.get("hits", []) or []
-    #         selected = result.get("selected", []) or []
-    #         context = result.get("context", "") or ""
-    #         answer = result.get("answer", "") or ""
-    #         latency = float(result.get("latency", 0.0) or 0.0)
-    #         collection = result.get("collection", "") or ""
-    #         history_used = int(payload.get("history_used", 0) or 0)
-    #         query_for_display = payload.get("query") or query
-
-    #         # Build a clean, production-style report   orginal_query if query != orginal_query else c
-    #         lines = []
-    #         # lines.append(f"Query: {query} {'' if query == orginal_query else f'/n(modified from original:/n {orginal_query})'}")
-    #         # lines.append(
-    #         #     f"Query: {query}" 
-    #         #     f"{'' if query == orginal_query else f'\n(modified from original:\n{orginal_query})'}"
-    #         # )
-    #         lines.append(str(query_for_display))
-    #         lines.append("")
-    #         lines.append("Answer:")
-    #         lines.append(answer)
-    #         lines.append("")            
-    #         lines.append(f"Collection: {collection}")
-    #         lines.append(f"Provider: main={self.main_provider_var.get()} | embedding={self.embedding_provider_var.get()} | translate={self.translate_provider_var.get()} | rewrite={self.rewrite_provider_var.get()}")
-    #         lines.append(f"Models: main={self.main_model} | embedding={self.embedding_model} | translate={self.translate_model} | rewrite={self.rewrite_model}")
-    #         lines.append(f"structured_csv: enable_structured_csv_lookup={payload.get('enable_structured_csv_lookup', False)}, enable_exact_filter_first= {payload.get('enable_exact_filter_first', False)}")
-    #         lines.append(f"enable_rewrite_query: {payload.get('enable_rewrite', False)}")
-    #         lines.append(f"rewrite_query: {payload.get('rewrite_query', '')}")
-    #         lines.append(f"Retrieve top_k={topk_retrieve} | Use top_k={topk_use} | Rerank={enable_rerank}")
-    #         lines.append(f"Ids: App_id={self.app_id_var.get()} | Session_id={self.session_id_var.get()} | User_id={self.user_id_var.get()}")
-    #         lines.append(f"Latency: {latency:.3f} seconds")
-    #         lines.append("")
-    #         lines.append("Selected Context:")
-    #         lines.append(context or "(empty)")
-    #         lines.append("")
-    #         lines.append("history_block: From Redis History Store : for rewrite prompt context")
-    #         lines.append(f"(managed by API/Redis; turns used in prompt: {history_used})")
-    #         if(payload.get("needs_history", False)):
-    #             lines.append(payload.get("history_block", ""))
-    #         else:
-    #             lines.append("(not_need_history)")
-    #         # lines.append("")            
-    #         # lines.append("Answer:")
-    #         # lines.append(answer)
-
-    #         # Show all hits in logs for debugging
-    #         self._ui_put("log", "\n---\n".join([
-    #             f"[Query] {query}",
-    #             f"[RAG] via API={self.api.base_url} collection={collection} retrieve={topk_retrieve} use={topk_use} rerank={enable_rerank}",
-    #             f"[RAG] selected_indices={selected}",
-    #             f"[RAG] hits_count={len(hits)} latency={latency:.3f}s history_used={history_used}",
-    #         ]))
-
-    #         self._ui_put("results", "\n".join(lines))
-
-    #     except Exception as e:
-    #         self._ui_put("log", f"[ERROR] run_query: {e}")
-    #         self._ui_put("warn", f"Query failed: {e}")
-    #     finally:
-    #         self._ui_put("title", APP_TITLE)
-
-    # def _run_query_stream(self):
-    #     query = self.query_text.get("1.0", tk.END).strip()
-    #     if not query:
-    #         self._ui_put("warn", "Please enter a query.")
-    #         return
-
-    #     self._ui_put("title", APP_TITLE + " : run_query_stream ...")
-    #     try:
-    #         self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
-
-    #         topk_retrieve = int(self.topk_retrieve.get())
-    #         topk_use = int(self.topk_use.get())
-    #         enable_rerank = bool(self.enable_rerank.get())
-
-    #         # show user message same as normal query
-    #         self._ui_put("chat_append", {"role": "user", "text": query})
-    #         self._ui_put("query_clear")
-
-    #         # streaming begins
-    #         started = False
-    #         answer_parts = []
-    #         final_payload = None
-
-    #         for ev, data in self.api.query_stream(
-    #             query=query,
-    #             topk_retrieve=topk_retrieve,
-    #             topk_use=topk_use,
-    #             enable_rerank=enable_rerank,
-    #             app_id=self.app_id_var.get(),
-    #             session_id=self.session_id_var.get(),
-    #             user_id=self.user_id_var.get(),
-    #             history_turns=int(self.history_turns_var.get()),
-    #             history_max_turns=int(self.history_max_turns_var.get()),
-    #             history_ttl_seconds=int(self.history_ttl_seconds_var.get()),
-    #         ):
-    #             self._ui_put("log", f"[Stream] event={ev}")  # proof
-    #             if ev == "token":
-    #                 if not started:
-    #                     started = True
-    #                     self._ui_put("chat_stream_begin", None)
-    #                 t = data.get("t", "") if isinstance(data, dict) else str(data)
-    #                 if t:
-    #                     answer_parts.append(t)
-    #                     self._ui_put("chat_stream_chunk", t)
-
-    #                     # # break into smaller UI chunks for smoother typing feel
-    #                     # step = 2  # try 1..5 chars; 2 is a good start
-    #                     # for i in range(0, len(t), step):
-    #                     #     self._ui_put("chat_stream_chunk", t[i:i+step])
-    #                     #     time.sleep(0.01)  # tiny delay so user sees streaming                        
-
-    #                     # step = 20  # 10..30 is safe
-    #                     # for i in range(0, len(t), step):
-    #                     #     self._ui_put("chat_stream_chunk", t[i:i+step])
-
-    #             elif ev == "done":
-    #                 final_payload = data
-    #                 break
-
-    #         if started:
-    #             self._ui_put("chat_stream_end", None)
-
-    #         # Build results/logs similar to _run_query()
-    #         if final_payload is None:
-    #             answerStr = "".join(answer_parts)
-    #             self._ui_put("log", "[Stream] done event not received (connection closed early).")
-    #             self._ui_put("chat_append", {"role": "assistant", "text": answerStr})
-    #             return
-
-    #         result = final_payload.get("result", {}) or {}
-    #         hits = result.get("hits", []) or []
-    #         selected = result.get("selected", []) or []
-    #         context = result.get("context", "") or ""
-    #         answer = result.get("answer", "") or "".join(answer_parts)
-    #         latency = float(result.get("latency", 0.0) or 0.0)
-    #         collection = result.get("collection", "") or ""
-    #         history_used = int(final_payload.get("history_used", 0) or 0)
-    #         history_rewrite_used = int(final_payload.get("history_rewrite_used", 0) or 0)
-    #         query_for_display = final_payload.get("query") or query
-
-    #         lines = []
-    #         lines.append(str(query_for_display))
-    #         lines.append("")
-    #         lines.append("Answer:")
-    #         lines.append(answer)
-    #         lines.append("")
-    #         lines.append(f"Collection: {collection}")
-    #         lines.append(f"Provider: main={self.main_provider_var.get()} | embedding={self.embedding_provider_var.get()} | translate={self.translate_provider_var.get()} | rewrite={self.rewrite_provider_var.get()}")
-    #         lines.append(f"Models: main={self.main_model} | embedding={self.embedding_model} | translate={self.translate_model} | rewrite={self.rewrite_model}")
-    #         lines.append(f"Structured_csv: enable_structured_csv_lookup={final_payload.get('enable_structured_csv_lookup', False)}, enable_exact_filter_first= {final_payload.get('enable_exact_filter_first', False)}")
-    #         lines.append(f"Enable_Rewrite_Query: {final_payload.get('enable_rewrite', False)}")
-    #         lines.append(f"Rewrite_Query: {final_payload.get('rewrite_query', '')}")
-    #         lines.append(f"Retrieve top_k={topk_retrieve} | Use top_k={topk_use} | Rerank={enable_rerank}")
-    #         lines.append(f"Ids: App_id={self.app_id_var.get()} | Session_id={self.session_id_var.get()} | User_id={self.user_id_var.get()}")
-    #         lines.append(f"Latency: {latency:.3f} seconds")
-    #         lines.append("")
-    #         lines.append("Selected Context:")
-    #         lines.append(context or "(empty)")
-    #         lines.append("")
-    #         lines.append("History_Block: From Redis History Store : for rewrite prompt context")
-    #         lines.append(f"(Managed by API/Redis; turns used in prompt: {history_used})")
-    #         if final_payload.get("needs_history", False):
-    #             lines.append(final_payload.get("history_block", ""))
-    #             lines.append("")
-    #             lines.append(f"(history_rewrite_block; turns used in prompt: {history_rewrite_used})")
-    #             lines.append(final_payload.get("history_rewrite_block", ""))
-    #         else:
-    #             lines.append("(not_need_history)")
-
-    #         self._ui_put("log", "\n---\n".join([
-    #             f"[Query(Stream)] {query}",
-    #             f"[RAG] via API={self.api.base_url} collection={collection} retrieve={topk_retrieve} use={topk_use} rerank={enable_rerank}",
-    #             f"[RAG] selected_indices={selected}",
-    #             f"[RAG] hits_count={len(hits)} latency={latency:.3f}s history_used={history_used}",
-    #         ]))
-
-    #         self._ui_put("results", "\n".join(lines))
-
-    #     except Exception as e:
-    #         self._ui_put("log", f"[ERROR] run_query_stream: {e}")
-    #         self._ui_put("warn", f"Streaming query failed: {e}")
-    #     finally:
-    #         self._ui_put("title", APP_TITLE)
-
-    # def _run_query(self):
-    #     query = self.query_text.get("1.0", tk.END).strip()
-    #     if not query:
-    #         self._ui_put("warn", "Please enter a query.")
-    #         return
-
-    #     self._ui_put("title", APP_TITLE + " : run_query ...")
-    #     try:
-    #         self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
-
-    #         topk_retrieve = int(self.topk_retrieve.get())
-    #         topk_use = int(self.topk_use.get())
-    #         enable_rerank = bool(self.enable_rerank.get())
-
-    #         # Chat-like view in Query tab
-    #         self._ui_put("chat_append", {"role": "user", "text": query})
-    #         self._ui_put("query_clear")
-
-    #         # original_query = query
-    #         payload = self.api.query(
-    #             query=query,
-    #             topk_retrieve=topk_retrieve,
-    #             topk_use=topk_use,
-    #             enable_rerank=enable_rerank,
-    #             app_id=self.app_id_var.get(),
-    #             session_id=self.session_id_var.get(),
-    #             user_id=self.user_id_var.get(),
-    #             history_turns=int(self.history_turns_var.get()),
-    #             history_max_turns=int(self.history_max_turns_var.get()),
-    #             history_ttl_seconds=int(self.history_ttl_seconds_var.get()),
-    #         )
-
-    #         result = payload.get("result", {}) or {}
-    #         hits = result.get("hits", []) or []
-    #         selected = result.get("selected", []) or []
-    #         context = result.get("context", "") or ""
-    #         answer = result.get("answer", "") or ""
-    #         latency = float(result.get("latency", 0.0) or 0.0)
-    #         collection = result.get("collection", "") or ""
-    #         history_used = int(payload.get("history_used", 0) or 0)
-    #         history_rewrite_used = int(payload.get("history_rewrite_used", 0) or 0)
-    #         query_for_display = payload.get("query") or query
-
-    #         # Build a clean, production-style report   orginal_query if query != orginal_query else c
-    #         lines = []
-    #         # lines.append(f"Query: {query} {'' if query == orginal_query else f'/n(modified from original:/n {orginal_query})'}")
-    #         # lines.append(
-    #         #     f"Query: {query}" 
-    #         #     f"{'' if query == orginal_query else f'\n(modified from original:\n{orginal_query})'}"
-    #         # )
-    #         lines.append(str(query_for_display))
-    #         lines.append("")
-    #         lines.append("Answer:")
-    #         lines.append(answer)
-    #         lines.append("")            
-    #         lines.append(f"Collection: {collection}")
-    #         lines.append(f"Provider: main={self.main_provider_var.get()} | embedding={self.embedding_provider_var.get()} | translate={self.translate_provider_var.get()} | rewrite={self.rewrite_provider_var.get()}")
-    #         lines.append(f"Models: main={self.main_model} | embedding={self.embedding_model} | translate={self.translate_model} | rewrite={self.rewrite_model}")
-    #         lines.append(f"Structured_csv: enable_structured_csv_lookup={payload.get('enable_structured_csv_lookup', False)}, enable_exact_filter_first= {payload.get('enable_exact_filter_first', False)}")
-    #         lines.append(f"Enable_Rewrite_Query: {payload.get('enable_rewrite', False)}")
-    #         lines.append(f"Rewrite_Query: {payload.get('rewrite_query', '')}")
-    #         lines.append(f"Retrieve top_k={topk_retrieve} | Use top_k={topk_use} | Rerank={enable_rerank}")
-    #         lines.append(f"Ids: App_id={self.app_id_var.get()} | Session_id={self.session_id_var.get()} | User_id={self.user_id_var.get()}")
-    #         lines.append(f"Latency: {latency:.3f} seconds")
-    #         lines.append("")
-    #         lines.append("Selected Context:")
-    #         lines.append(context or "(empty)")
-    #         lines.append("")
-    #         lines.append("History_Block: From Redis History Store : for rewrite prompt context")
-    #         lines.append(f"(Managed by API/Redis; turns used in prompt: {history_used})")
-    #         if(payload.get("needs_history", False)):
-    #             lines.append(payload.get("history_block", ""))
-    #             lines.append("")                
-    #             lines.append(f"(history_rewrite_block; turns used in prompt: {history_rewrite_used})")
-    #             lines.append(payload.get("history_rewrite_block", ""))
-    #         else:
-    #             lines.append("(not_need_history)")
-    #         # lines.append("")            
-    #         # lines.append("Answer:")
-    #         # lines.append(answer)
-
-    #         # Show all hits in logs for debugging
-    #         self._ui_put("log", "\n---\n".join([
-    #             f"[Query] {query}",
-    #             f"[RAG] via API={self.api.base_url} collection={collection} retrieve={topk_retrieve} use={topk_use} rerank={enable_rerank}",
-    #             f"[RAG] selected_indices={selected}",
-    #             f"[RAG] hits_count={len(hits)} latency={latency:.3f}s history_used={history_used}",
-    #         ]))
-    #         # Also append answer to chat view
-    #         self._ui_put("chat_append", {"role": "assistant", "text": answer})
-
-    #         self._ui_put("results", "\n".join(lines))
-
-    #     except Exception as e:
-    #         self._ui_put("log", f"[ERROR] run_query: {e}")
-    #         self._ui_put("warn", f"Query failed: {e}")
-    #     finally:
-    #         self._ui_put("title", APP_TITLE)
-
 
 # =========================
 # Shared helpers (add these inside your GUI class, e.g. RagGuiApp)
@@ -3769,34 +1820,6 @@ class RAGAppGUI:
             ),
         )
 
-
-    # def _finish_query_ui_ok(self, *, fields: dict, topk_retrieve: int, topk_use: int, enable_rerank: bool, ids: dict, mode: str):
-    #     # assistant message
-    #     self._ui_put("chat_append", {"role": "assistant", "text": fields["answer"]})
-
-    #     # logs + results
-    #     self._log_rag_summary(
-    #         mode=mode,
-    #         query=str(fields["query_for_display"]),
-    #         collection=str(fields["collection"]),
-    #         topk_retrieve=topk_retrieve,
-    #         topk_use=topk_use,
-    #         enable_rerank=enable_rerank,
-    #         selected=fields["selected"],
-    #         hits_count=len(fields["hits"]),
-    #         latency=fields["latency"],
-    #         history_used=fields["history_used"],
-    #     )
-
-    #     lines = self._build_results_report_lines(
-    #         fields=fields,
-    #         topk_retrieve=topk_retrieve,
-    #         topk_use=topk_use,
-    #         enable_rerank=enable_rerank,
-    #         ids=ids,
-    #     )
-    #     self._ui_put("results", "\n".join(lines))
-
     def _finish_query_ui_ok(
         self,
         *,
@@ -3934,15 +1957,6 @@ class RAGAppGUI:
                 fallback_query=query,
                 fallback_answer="".join(answer_parts),
             )
-
-            # self._finish_query_ui_ok(
-            #     fields=fields,
-            #     topk_retrieve=topk_retrieve,
-            #     topk_use=topk_use,
-            #     enable_rerank=enable_rerank,
-            #     ids=ids,
-            #     mode="Stream",
-            # )
 
             self._finish_query_ui_ok(
                 fields=fields,

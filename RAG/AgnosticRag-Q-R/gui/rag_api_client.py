@@ -21,14 +21,12 @@ class RAGApiClient:
         path = path if path.startswith("/") else f"/{path}"
         return self.base_url.rstrip("/") + path
 
-    # def _request(self, method: str, path: str, *, params: Optional[Dict[str, Any]] = None, json: Any = None) -> Any:
     def _request(self, method: str, path: str, *, params: Optional[Dict[str, Any]] = None, json: Any = None, timeout: Optional[Any] = None) -> Any:
         resp = requests.request(
             method,
             self._url(path),
             params=params,
             json=json,
-            # timeout=self.timeout_seconds,
             timeout=timeout if timeout is not None else (3, self.timeout_seconds),
         )
         # Raise with a useful message
