@@ -8,11 +8,13 @@ import { Subscription, interval, switchMap } from 'rxjs';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './logs.component.html',
+  styleUrl: './logs.component.css',
 })
 export class LogsComponent implements OnInit, OnDestroy {
   @ViewChild('logsContainer') logsContainer!: ElementRef;
 
   logs: string[] = [];
+  errorMessage = '';
   private pollSub?: Subscription;
 
   constructor(private api: RagApiService) {}
@@ -22,7 +24,13 @@ export class LogsComponent implements OnInit, OnDestroy {
     this.pollSub = interval(5000)
       .pipe(switchMap(() => this.api.getLogs(200)))
       .subscribe({
-        next: (data) => this.handleLogs(data),
+        next: (data) => {
+          this.errorMessage = '';
+          this.handleLogs(data);
+        },
+        error: (err) => {
+          this.errorMessage = `Polling failed: ${err.error?.detail || err.message}`;
+        },
       });
   }
 
@@ -31,8 +39,12 @@ export class LogsComponent implements OnInit, OnDestroy {
   }
 
   fetchLogs(): void {
+    this.errorMessage = '';
     this.api.getLogs(200).subscribe({
       next: (data) => this.handleLogs(data),
+      error: (err) => {
+        this.errorMessage = `Failed to load logs: ${err.error?.detail || err.message}`;
+      },
     });
   }
 
@@ -40,14 +52,16 @@ export class LogsComponent implements OnInit, OnDestroy {
     this.api.clearLogs().subscribe({
       next: () => {
         this.logs = [];
+        this.errorMessage = '';
       },
     });
   }
 
   private handleLogs(data: any): void {
-    if (Array.isArray(data)) {
-      this.logs = data.map((entry: any) =>
-        typeof entry === 'string' ? entry : JSON.stringify(entry),
+    const items = Array.isArray(data) ? data : data?.items;
+    if (Array.isArray(items)) {
+      this.logs = items.map((entry: any) =>
+        typeof entry === 'string' ? entry : (entry.line || JSON.stringify(entry)),
       );
     }
     this.scrollToBottom();
