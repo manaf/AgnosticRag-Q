@@ -80,6 +80,73 @@ export class RagApiService {
     return this.http.post<QueryResponse>(`${this.baseUrl}/query`, params);
   }
 
+  /**
+   * Streaming query using Server-Sent Events (SSE).
+   * Calls /query_stream and yields token-by-token via a callback.
+   * Returns the final full payload when the "done" event fires.
+   */
+  async queryStream(
+    params: QueryParams,
+    onToken: (token: string) => void,
+    signal?: AbortSignal,
+  ): Promise<QueryResponse> {
+    const res = await fetch(`${this.baseUrl}/query_stream`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(params),
+      signal,
+    });
+
+    if (!res.ok) {
+      const err = await res.text();
+      throw new Error(err || `HTTP ${res.status}`);
+    }
+
+    const reader = res.body!.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let finalPayload: QueryResponse | null = null;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+
+      // Parse SSE frames from the buffer
+      const parts = buffer.split('\n\n');
+      buffer = parts.pop()!; // keep incomplete frame
+
+      for (const frame of parts) {
+        let eventType = '';
+        let data = '';
+        for (const line of frame.split('\n')) {
+          if (line.startsWith('event: ')) {
+            eventType = line.slice(7).trim();
+          } else if (line.startsWith('data: ')) {
+            data = line.slice(6);
+          }
+        }
+
+        if (eventType === 'token' && data) {
+          try {
+            const parsed = JSON.parse(data);
+            onToken(parsed.t || '');
+          } catch {}
+        } else if (eventType === 'done' && data) {
+          try {
+            finalPayload = JSON.parse(data) as QueryResponse;
+          } catch {}
+        }
+      }
+    }
+
+    if (!finalPayload) {
+      throw new Error('Stream ended without a done event');
+    }
+    return finalPayload;
+  }
+
   // ── Logs & Results ────────────────────────────────
 
   getLogs(limit = 200, offset = 0): Observable<any[]> {

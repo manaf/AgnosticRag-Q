@@ -14,6 +14,7 @@ export interface Settings {
   marker_contains: boolean;
   enable_structured_csv_lookup: boolean;
   enable_exact_filter_first: boolean;
+  enable_qdrant_hybrid_search_csv: boolean;
   docs_dir: string;
   rerank_prompt_template: string;
   answer_prompt_template: string;
@@ -60,6 +61,10 @@ export interface QueryParams {
   marker_contains?: boolean;
   enable_structured_csv_lookup?: boolean;
   enable_exact_filter_first?: boolean;
+  enable_qdrant_hybrid_search_csv?: boolean;
+  collection_prefix?: string;
+  answer_prompt_template?: string;
+  enable_rewrite?: boolean;
 }
 
 export interface QueryResponse {
@@ -87,6 +92,7 @@ export interface QueryResponse {
   };
   enable_structured_csv_lookup: boolean;
   enable_exact_filter_first: boolean;
+  enable_qdrant_hybrid_search_csv: boolean;
 }
 
 export interface BuildIndexParams {
@@ -101,6 +107,8 @@ export interface BuildIndexParams {
   marker_contains?: boolean;
   enable_structured_csv_lookup?: boolean;
   enable_exact_filter_first?: boolean;
+  enable_qdrant_hybrid_search_csv?: boolean;
+  collection_prefix?: string;
 }
 
 export interface ChatMessage {

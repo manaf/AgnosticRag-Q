@@ -1,0 +1,18 @@
+# Node
+frontend/node_modules/
+frontend/.angular/
+frontend/dist/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Data
+qdrant_data/
+redis_data/
+redisinsight_data/
+
+# Env
+*.env
+!keys.env.example

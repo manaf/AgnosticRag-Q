@@ -72,14 +72,14 @@
           </div>
           <div class="message-content">
             <div class="message-role">{{ msg.role === 'user' ? 'You' : 'AI Assistant' }}</div>
-            <div class="message-text">{{ msg.content }}</div>
+            <div class="message-text" dir="auto">{{ msg.content }}</div>
             <div class="message-time">{{ msg.timestamp }}</div>
           </div>
         </div>
       </div>
     }
 
-    @if (loading) {
+    @if (loading && messages.length > 0 && messages[messages.length - 1].role === 'assistant' && messages[messages.length - 1].content === '') {
       <div class="message-wrapper">
         <div class="message-bubble assistant loading">
           <div class="message-avatar">
@@ -109,17 +109,30 @@
         placeholder="Type your message here... (Enter to send, Shift+Enter for new line)"
         rows="1"
         class="chat-textarea"
+        dir="auto"
       ></textarea>
-      <button
-        (click)="sendQuery()"
-        [disabled]="loading || !queryText.trim()"
-        class="chat-send-btn"
-        [class.disabled]="loading || !queryText.trim()"
-      >
-        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-        </svg>
-      </button>
+      @if (loading) {
+        <button
+          (click)="stopStreaming()"
+          class="chat-stop-btn"
+          title="Stop streaming"
+        >
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h12v12H6z" />
+          </svg>
+        </button>
+      } @else {
+        <button
+          (click)="sendQuery()"
+          [disabled]="!queryText.trim()"
+          class="chat-send-btn"
+          [class.disabled]="!queryText.trim()"
+        >
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+          </svg>
+        </button>
+      }
     </div>
   </div>
 </div>

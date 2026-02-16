@@ -207,22 +207,9 @@
 .page-content {
   flex: 1;
   overflow-y: auto;
-  padding: 32px;
+  padding: 20px;
   background: rgba(255, 255, 255, 0.4);
   backdrop-filter: blur(10px);
-}
-
-/* Chat page: no scroll on page-content — chat manages its own scroll internally */
-.page-content:has(app-chat) {
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  padding: 16px;
-}
-
-.page-content:has(app-chat) app-chat {
-  flex: 1;
-  min-height: 0;
   display: flex;
   flex-direction: column;
 }
