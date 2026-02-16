@@ -170,6 +170,10 @@
                 <input type="checkbox" [(ngModel)]="settings.enable_exact_filter_first" id="exact_filter" />
                 <label for="exact_filter">Apply Exact Filter First</label>
               </div>
+              <div class="checkbox-field">
+                <input type="checkbox" [(ngModel)]="settings.enable_qdrant_hybrid_search_csv" id="hybrid_search" />
+                <label for="hybrid_search">Enable Qdrant Hybrid Search (CSV)</label>
+              </div>
             </div>
           </div>
         }

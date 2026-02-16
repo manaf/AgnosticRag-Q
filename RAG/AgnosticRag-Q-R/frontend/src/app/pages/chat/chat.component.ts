@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, ViewChild } from '@angular/core';
+import { Component, ElementRef, ViewChild, NgZone, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs/operators';
@@ -25,7 +25,13 @@ export class ChatComponent {
   statusMessage = '';
   settings: Settings | null = null;
 
-  constructor(private api: RagApiService, private cdr: ChangeDetectorRef) {
+  private abortController: AbortController | null = null;
+
+  constructor(
+    private api: RagApiService,
+    private zone: NgZone,
+    private cdr: ChangeDetectorRef,
+  ) {
     this.api.settings$.subscribe((s) => (this.settings = s));
   }
 
@@ -49,38 +55,61 @@ export class ChatComponent {
       params.user_id = this.settings.user_id;
     }
 
-    this.api.query(params).pipe(
-      finalize(() => {
-        this.loading = false;
-        this.scrollToBottom();
-      })
-    ).subscribe({
-      next: (res) => {
-        const answer = res.result?.answer || res.answer || 'No answer returned.';
-        this.messages.push({
-          role: 'assistant',
-          content: answer,
-          timestamp: new Date().toLocaleTimeString(),
+    // Create a placeholder assistant message for streaming tokens
+    const assistantMsg: ChatMessage = {
+      role: 'assistant',
+      content: '',
+      timestamp: new Date().toLocaleTimeString(),
+    };
+    this.messages.push(assistantMsg);
+    this.scrollToBottom();
+
+    this.abortController = new AbortController();
+
+    this.api.queryStream(
+      params,
+      (token: string) => {
+        this.zone.run(() => {
+          assistantMsg.content += token;
+          this.cdr.detectChanges();
+          this.scrollToBottom();
         });
-        console.log('Query response:', res, new Date().toLocaleTimeString(), this.loading);
-        // this.api.setLastQueryResult(res);
-        this.loading = false;
-        console.log('Query response:', res, new Date().toLocaleTimeString(), this.loading);
-        this.cdr.detectChanges();          // ← this usually solves exactly your problem
-        this.scrollToBottom();
+      },
+      this.abortController.signal,
+    ).then((res) => {
+      this.zone.run(() => {
+        // Ensure final answer is complete
+        const finalAnswer = res.result?.answer || res.answer || assistantMsg.content;
+        if (finalAnswer && finalAnswer !== assistantMsg.content) {
+          assistantMsg.content = finalAnswer;
+        }
+        assistantMsg.timestamp = new Date().toLocaleTimeString();
         this.api.setLastQueryResult(res);
-      },
-      error: (err) => {
-        const detail = err.error?.detail || err.message || 'Query failed';
-        this.messages.push({
-          role: 'assistant',
-          content: `Error: ${detail}`,
-          timestamp: new Date().toLocaleTimeString(),
-        });
         this.loading = false;
+        this.abortController = null;
+        this.cdr.detectChanges();
         this.scrollToBottom();
-      },
+      });
+    }).catch((err) => {
+      this.zone.run(() => {
+        if (err.name === 'AbortError') {
+          assistantMsg.content += '\n[Cancelled]';
+        } else {
+          const detail = err.message || 'Query failed';
+          assistantMsg.content = `Error: ${detail}`;
+        }
+        this.loading = false;
+        this.abortController = null;
+        this.cdr.detectChanges();
+        this.scrollToBottom();
+      });
     });
+  }
+
+  stopStreaming(): void {
+    if (this.abortController) {
+      this.abortController.abort();
+    }
   }
 
   onKeydown(event: KeyboardEvent): void {

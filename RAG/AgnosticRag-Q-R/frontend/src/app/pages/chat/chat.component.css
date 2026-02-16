@@ -290,6 +290,8 @@
   line-height: 1.6;
   white-space: pre-wrap;
   word-wrap: break-word;
+  unicode-bidi: plaintext;
+  text-align: start;
 }
 
 .message-bubble.user .message-text {
@@ -406,6 +408,37 @@
 }
 
 .chat-send-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Stop Button */
+.chat-stop-btn {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  border: none;
+  border-radius: 12px;
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+.chat-stop-btn:hover {
+  box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
+  transform: translateY(-2px);
+}
+
+.chat-stop-btn:active {
+  transform: translateY(0);
+}
+
+.chat-stop-btn svg {
   width: 20px;
   height: 20px;
 }
