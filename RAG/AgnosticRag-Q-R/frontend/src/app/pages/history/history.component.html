@@ -1,42 +1,31 @@
-<div class="flex flex-col h-full">
-  <div class="flex items-center gap-2 mb-3">
-    <h2 class="text-sm font-semibold text-gray-700">Conversation History (from Redis)</h2>
-    <button
-      (click)="refresh()"
-      [disabled]="loading"
-      class="px-3 py-1 text-xs bg-blue-500 text-white rounded hover:bg-blue-600 disabled:opacity-50 transition"
-    >
-      Refresh
-    </button>
-    <button
-      (click)="clearHistory()"
-      class="px-3 py-1 text-xs bg-red-500 text-white rounded hover:bg-red-600 transition"
-    >
-      Clear History
-    </button>
-  </div>
+<div class="history-header">
+  <h2>Conversation History (from Redis)</h2>
+  <button class="refresh" (click)="refresh()" [disabled]="loading">Refresh</button>
+  <button class="clear" (click)="clearHistory()">Clear History</button>
+</div>
 
-  <div class="flex-1 overflow-y-auto bg-white rounded-lg border p-4 space-y-3">
-    @if (loading) {
-      <p class="text-gray-400 text-sm">Loading...</p>
-    } @else if (turns.length === 0) {
-      <p class="text-gray-400 text-sm">No history yet.</p>
-    } @else {
-      @for (turn of turns; track $index) {
-        <div class="border-b pb-3 last:border-b-0">
-          @if (turn.ts) {
-            <div class="text-[10px] text-gray-400 mb-1">{{ turn.ts }}</div>
-          }
-          <div class="text-sm">
-            <span class="font-semibold text-blue-600">User:</span>
-            <span class="ml-1">{{ turn.question }}</span>
-          </div>
-          <div class="text-sm mt-1">
-            <span class="font-semibold text-green-600">Assistant:</span>
-            <span class="ml-1 whitespace-pre-wrap">{{ turn.answer }}</span>
-          </div>
+<div class="history-list">
+  @if (loading) {
+    <p class="status-text">Loading...</p>
+  } @else if (errorMessage) {
+    <p class="error-text">{{ errorMessage }}</p>
+  } @else if (turns.length === 0) {
+    <p class="status-text">No history yet.</p>
+  } @else {
+    @for (turn of turns; track $index) {
+      <div class="history-turn">
+        @if (turn.ts) {
+          <div class="turn-timestamp">{{ turn.ts }}</div>
+        }
+        <div class="turn-question">
+          <span class="turn-label-user">User:</span>
+          <span>{{ turn.question }}</span>
         </div>
-      }
+        <div class="turn-answer">
+          <span class="turn-label-assistant">Assistant:</span>
+          <span>{{ turn.answer }}</span>
+        </div>
+      </div>
     }
-  </div>
+  }
 </div>
