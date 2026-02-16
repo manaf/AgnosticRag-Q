@@ -569,6 +569,50 @@ async def run_query(body: QueryIn, request: Request):
             await redis_store.add_log(f"[ERROR] query: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
+@router.post("/query_simple")
+async def run_query_simple(body: QueryIn, request: Request):
+    ctx = await _prepare_query_context(body, request)
+
+    s = ctx["s"]
+    eng: RAGEngineQdrant = ctx["eng"]
+    redis_store: RedisStore = ctx["redis_store"]
+    Ids = ctx["Ids"]
+    original_query = ctx["original_query"]
+
+    try:
+        result = eng.answer_query(
+            params=get_answer_query_params(ctx=ctx, body=body)
+        )
+
+        payload = _build_payload(
+            params=get_build_payload_params(ctx=ctx, result=result, query_result=result)
+        )
+
+        if redis_store is not None:
+            try:
+                await redis_store.append_turn(
+                    app_id=Ids["app_id"],
+                    user_id=Ids["user_id"],
+                    session_id=Ids["session_id"],
+                    question=body.query,
+                    answer=str(result.get("answer", "")),
+                )
+            except Exception as e:
+                await redis_store.add_log(f"[Redis] append_turn failed: {e}")
+
+            await redis_store.add_result(payload)
+
+        # return payload
+        return {
+            "answer": str(result.get("answer", "")),
+            "session_id": Ids["session_id"],
+            "user_id": Ids["user_id"],
+        }
+    
+    except Exception as e:
+        if redis_store is not None:
+            await redis_store.add_log(f"[ERROR] query_simple: {e}")
+        raise HTTPException(status_code=500, detail=str(e))    
 
 @router.post("/query_stream")
 async def run_query_stream(body: QueryIn, request: Request):

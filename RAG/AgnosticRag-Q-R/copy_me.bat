@@ -13,7 +13,7 @@ REM Final destination folder
 set DEST=%DEST_BASE%\temp_%TS%\AgnosticRag-Q-R
 
 REM Copy excluding unwanted folders
-robocopy "%SRC%" "%DEST%" /E /XD "__pycache__" ".venv"
+robocopy "%SRC%" "%DEST%" /E /XD "__pycache__" ".venv" "node_modules" ".angular" "dist" "build" "out" "target" ".git" ".idea"
 
 echo.
 echo Copy completed to:

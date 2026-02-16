@@ -1,16 +1,16 @@
 from __future__ import annotations
 
 from fastapi import FastAPI
-import redis as redis_sync
+# import redis as redis_sync
 
-import redis.asyncio as redis
+# import redis.asyncio as redis
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import router #, PROJECT_ROOT_API
 from app.history_api import router as history_router
-from backend.app.app_state import get_redis_by_app
-from backend.app.project_root import PROJECT_ROOT_API
-from backend.core.redis_store import RedisStore, build_redis_store
+from app.app_state import get_redis_by_app
+from app.project_root import PROJECT_ROOT_API
+from core.redis_store import build_redis_store
 from core.engine_factory import make_engine
 from core.settings_store import APP_TITLE, load_settings, load_env_from_settings
 
@@ -60,7 +60,8 @@ async def _startup():
             )
             await app.state.redis.ping()
         except Exception as e:
-            await log_redis(app, f"[Redis] Unreachable: {e}")
+            # await log_redis(app, f"[Redis] Unreachable: {e}")
+            print(f"[Redis] Unreachable: {e}")
             app.state.redis = None
             app.state.redis_store = None
             return     
@@ -94,7 +95,7 @@ async def _startup():
         await log_redis(app, f"Models: embedding={s.get('embedding_model')} main={s.get('main_model')} translate={s.get('translate_model')}")
 
         try:
-            await log_redis(app, "[Redis] Connected OK: {redis_url}")
+            await log_redis(app, f"[Redis] Connected OK: {redis_url}")
         except Exception as e:
             await log_redis(app, f"[Redis] Unreachable: {e}")
             app.state.redis_store = None

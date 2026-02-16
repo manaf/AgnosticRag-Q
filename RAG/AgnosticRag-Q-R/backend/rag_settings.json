@@ -35,7 +35,7 @@
   "redis_store": "redis_store",
   "redis_prefix": "rag",
   "app_id": "rag_api1123s1",
-  "session_id": "default10",
+  "session_id": "default101",
   "user_id": "local_user",
   "history_turns": 5,
   "history_rewrite_turns": 2,
