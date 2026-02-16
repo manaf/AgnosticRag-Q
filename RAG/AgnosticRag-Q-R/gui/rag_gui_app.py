@@ -1499,7 +1499,7 @@ class RAGAppGUI:
         if(self.embedding_model in EMBEDDING_MODELS_GEMINI):
             self.embedding_provider_var.set(GEMINI_PROVIDER)
         if(self.embedding_model in EMBEDDING_MODELS_OPENAI):
-                    self.embedding_provider_var.set(OPENAI_PROVIDER)            
+            self.embedding_provider_var.set(OPENAI_PROVIDER)            
         self._append_log_for_provider()
 
         self._run_settings_job_async(action_name="Apply (Embedding model changed)")
@@ -1615,10 +1615,14 @@ class RAGAppGUI:
             self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
             ping = self.api.qdrantWithInfo()
 
-            msg = ping.get("collections_info", [])
+            # msg = ping.get("collections_info", [])
+            # self._ui_put("log", msg.replace("\n", " | "))
 
-
+            msg = ping.get("collections_info", "")
+            if isinstance(msg, list):
+                msg = "\n".join(msg)
             self._ui_put("log", msg.replace("\n", " | "))
+
             self._ui_put("info", msg)
 
         except Exception as e:
@@ -1636,14 +1640,14 @@ class RAGAppGUI:
                 docs_dir=docs_dir,
                 # txt_chunk_chars=900,
                 # txt_overlap=120,
-                group_lines=int(self.text_group_lines_var.get()),
-                batch_size=int(self.batch_size_var.get()),
-                txt_chunk_chars=int(self.txt_chunk_chars_var.get()),
-                txt_overlap=int(self.txt_overlap_var.get()),
-                is_paragraph_enable=bool(self.is_paragraph_enable.get()),
+                group_lines=int(self.text_group_lines_var.get() or 0),
+                batch_size=int(self.batch_size_var.get() or 0),
+                txt_chunk_chars=int(self.txt_chunk_chars_var.get() or 0),
+                txt_overlap=int(self.txt_overlap_var.get() or 0),
+                is_paragraph_enable=bool(self.is_paragraph_enable.get() or False),
                 paragraph_end_str_var=self.paragraph_end_str_var.get(),
-                include_marker_var=bool(self.include_marker_var.get()),
-                marker_contains_var=bool(self.marker_contains_var.get()),                
+                include_marker_var=bool(self.include_marker_var.get() or False),
+                marker_contains_var=bool(self.marker_contains_var.get() or False),                
             )
             upserted = int(resp.get("upserted", 0) or 0)
             collection = resp.get("collection", "")
@@ -1668,9 +1672,9 @@ class RAGAppGUI:
 
         self.api.base_url = self.api_base_url_var.get().strip() or DEFAULT_API_BASE_URL
 
-        topk_retrieve = int(self.topk_retrieve.get())
-        topk_use = int(self.topk_use.get())
-        enable_rerank = bool(self.enable_rerank.get())
+        topk_retrieve = int(self.topk_retrieve.get() or 0)
+        topk_use = int(self.topk_use.get() or 0)
+        enable_rerank = bool(self.enable_rerank.get() or False)
 
         ids = {
             "app_id": self.app_id_var.get(),
@@ -1679,9 +1683,9 @@ class RAGAppGUI:
         }
 
         history = {
-            "history_turns": int(self.history_turns_var.get()),
-            "history_max_turns": int(self.history_max_turns_var.get()),
-            "history_ttl_seconds": int(self.history_ttl_seconds_var.get()),
+            "history_turns": int(self.history_turns_var.get() or 0),
+            "history_max_turns": int(self.history_max_turns_var.get() or 0),
+            "history_ttl_seconds": int(self.history_ttl_seconds_var.get() or 0),
         }
 
         return query, topk_retrieve, topk_use, enable_rerank, ids, history
@@ -1942,6 +1946,8 @@ class RAGAppGUI:
                 elif ev == "done":
                     final_payload = data
                     break
+                else:
+                    self._ui_put("log", f"[Stream] Unknown event: {ev}")
 
             if started:
                 self._ui_put("chat_stream_end", None)
