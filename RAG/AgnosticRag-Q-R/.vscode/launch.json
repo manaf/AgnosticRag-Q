@@ -28,6 +28,39 @@
             "justMyCode": false,
             "preLaunchTask": "Compile Backend + GUI"
         },
+        // ── NEW: Angular UI / Frontend configurations ──
+        {
+            "name": "Run Angular UI (ng serve)",
+            "type": "node",
+            "request": "launch",
+            "cwd": "${workspaceFolder}/ui",
+            "runtimeExecutable": "npm",
+            "runtimeArgs": [
+                "run",
+                "start"               // or "dev" if your script is named differently
+            ],
+            "port": 9229,           // optional – for Node inspector if needed
+            "console": "integratedTerminal",
+            "skipFiles": [
+                "<node_internals>/**"
+            ]
+        },
+        {
+            "name": "Run Angular frontend (ng serve)",
+            "type": "node",
+            "request": "launch",
+            "cwd": "${workspaceFolder}/frontend",
+            "runtimeExecutable": "npm",
+            "runtimeArgs": [
+                "run",
+                "start"               // or "dev" if your script is named differently
+            ],
+            "port": 9229,           // optional – for Node inspector if needed
+            "console": "integratedTerminal",
+            "skipFiles": [
+                "<node_internals>/**"
+            ]
+        },        
         {
             "name": "Run Backend",
             "type": "debugpy",

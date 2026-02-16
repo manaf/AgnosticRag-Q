@@ -6,18 +6,11 @@ from typing import Any, Dict
 from models_config import DEFAULT_MODEL, EMBEDDING_MODEL
 
 
-# OLLAMA = "ollama"
-# OPENAI = "openai"
-# GEMINI = "gemini"
-# ALL_PROVIDERS = [OLLAMA, OPENAI, GEMINI]
-
 RAG_DATA_0_FOLDER_NAME = "rag_data"
 RAG_DATA_1_FOLDER_NAME = "my_csvs"
 RAG_DATA_2_FOLDER_NAME = "docs"
 
-# Path(__file__).resolve().parent
 DEFAULT_DOCS_DIR = str(
-    #Path(RAG_DATA_0_FOLDER_NAME) / RAG_DATA_1_FOLDER_NAME / RAG_DATA_2_FOLDER_NAME
     Path(__file__).resolve().parent / Path(RAG_DATA_0_FOLDER_NAME) / RAG_DATA_1_FOLDER_NAME / RAG_DATA_2_FOLDER_NAME
 )
 print(f"DEFAULT_DOCS_DIR: 1 {DEFAULT_DOCS_DIR}")
@@ -51,13 +44,6 @@ DEFAULT_TXT_CHUNK_CHARS = 900
 DEFAULT_TXT_OVERLAP = 120
 DEFAULT_BATCH_SIZE = 64
 
-# DEFAULT_TXT_CHUNK_CHARS = 1000
-# DEFAULT_TXT_OVERLAP = 150
-# DEFAULT_BATCH_SIZE = 64
-
-# DEFAULT_HISTORY_MAX_TURNS = 10
-# DEFAULT_HISTORY_TTL_SECONDS = 3600
-
 # Case 1: Store fields for debugging/analytics, but keep semantic search
     # enable_payload_fields=true
     # enable_exact_filter_first=false
@@ -67,13 +53,12 @@ DEFAULT_BATCH_SIZE = 64
 # Case 3: Pure semantic
     # both false
 
-# ENABLE_QDRANT_HYBRID_SEARCH_CSV = False  # True to enable Qdrant hybrid search (BM25 sparse + dense) for CSV queries/index
+                                         # True to enable Qdrant hybrid search (BM25 sparse + dense) for CSV queries/index
 ENABLE_QDRANT_HYBRID_SEARCH_CSV = False  # True to enable hybrid search (vector + payload filter)
 
 # For Qdrant engine : csv row to payload fields
 ENABLE_STRUCTURED_CSV_LOOKUP = False  # True to store CSV fields in payload
 ENABLE_EXACT_FILTER_FIRST = False # True to do exact filter search first (in search query)
-# ENABLE_STRUCTURED_CSV_LOOKUP = ENABLE_PAYLOAD_FIELDS
 
 DEFAULT_REDIS_URL = "redis://localhost:6381" #6379
 DEFAULT_HISTORY_TURNS = 5
@@ -102,23 +87,6 @@ DEFAULT_PARAGRAPH_END_STR = ""
 DEFAULT_INCLUDE_MARKER = False
 DEFAULT_MARKER_CONTAINS = False
 
-# DEFAULT_RERANK_PROMPT_TEMPLATE = (
-#     "You are a retrieval re-ranker.\n"
-#     "Given a user question and a list of candidate contexts, select the most relevant items.\n"
-#     "Rules:\n"
-#     "- Choose exactly {choose_k} distinct indices.\n"
-#     "- Prefer contexts that directly contain facts needed to answer.\n"
-#     "- Avoid redundant/duplicate contexts.\n"
-#     "- Output ONLY valid JSON, no extra text.\n\n"
-#     "Return JSON format:\n"
-#     "{{\n"
-#     '  "selected_indices": [0, 2, 5],\n'
-#     '  "reasons": ["short reason 1", "short reason 2", "short reason 3"]\n'
-#     "}}\n\n"
-#     "Question:\n{query}\n\n"
-#     "Candidates:\n{candidates}\n"
-# )
-
 DEFAULT_RERANK_PROMPT_TEMPLATE = (
 """
 You are a retrieval re-ranker.
@@ -144,20 +112,6 @@ Candidates:
 
 """.strip()
 )
-
-# DEFAULT_ANSWER_PROMPT_TEMPLATE = (
-#     "You are an assistant that answers using BOTH the retrieved context and the recent conversation history.\n"
-#     "IMPORTANT RULES:\n"
-#     "- Prefer the Context for factual answers.\n"
-#     "- Use History only to keep continuity (follow-ups, pronouns).\n"
-#     "- If neither History nor Context contains the answer, reply exactly: "
-#     '"\"I don\'t know based on the provided context.\"\n"\n'
-#     "- Keep the answer clear and concise.\n\n"
-#     "History (last turns):\n{history}\n\n"
-#     "Context:\n{context}\n\n"
-#     "Question: {query}\n\n"
-#     "Answer:"
-# )
 
 DEFAULT_ANSWER_PROMPT_TEMPLATE = (
 """
@@ -229,7 +183,6 @@ def default_settings() -> Dict[str, Any]:
     print(f"DEFAULT_DOCS_DIR::- {DEFAULT_DOCS_DIR}")
     return {
         "qdrant_url": DEFAULT_QDRANT_URL,
-        # "qdrant_api_key": DEFAULT_QDRANT_API_KEY,
         "collection_prefix": DEFAULT_COLLECTION_PREFIX,
         "topk_retrieve": DEFAULT_TOPK_RETRIEVE,
         "topk_use": DEFAULT_TOPK_USE,
@@ -245,7 +198,7 @@ def default_settings() -> Dict[str, Any]:
         "enable_structured_csv_lookup": ENABLE_STRUCTURED_CSV_LOOKUP,
         "enable_exact_filter_first": ENABLE_EXACT_FILTER_FIRST,
         "enable_qdrant_hybrid_search_csv": ENABLE_QDRANT_HYBRID_SEARCH_CSV,
-        "docs_dir": DEFAULT_DOCS_DIR, #default_docs_dir(project_root),
+        "docs_dir": DEFAULT_DOCS_DIR,
         "rerank_prompt_template": DEFAULT_RERANK_PROMPT_TEMPLATE,
         "answer_prompt_template": DEFAULT_ANSWER_PROMPT_TEMPLATE,
         "translate_prompt_template": DEFAULT_TRANSLATE_PROMPT_TEMPLATE,
@@ -271,9 +224,4 @@ def default_settings() -> Dict[str, Any]:
         "history_rewrite_turns": DEFAULT_HISTORY_REWRITE_TURNS,
         "history_max_turns": DEFAULT_HISTORY_MAX_TURNS,
         "history_ttl_seconds": DEFAULT_HISTORY_TTL_SECONDS,       
-        # Providers (separate main/embedding)
-        # Optional: dotenv file path (relative to project root or absolute)
-        # Optional: keys also may be passed here, but env vars are recommended.
-        # "openai_api_key": "",
-        # "gemini_api_key": "",
     }
