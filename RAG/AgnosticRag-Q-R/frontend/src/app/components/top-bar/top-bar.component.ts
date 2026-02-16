@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RagApiService } from '../../services/rag-api.service';
+import { ThemeService } from '../../services/theme.service';
 import { Settings } from '../../models/api.models';
 
 @Component({
@@ -21,7 +22,7 @@ export class TopBarComponent implements OnInit {
 
   providers = ['ollama', 'openai', 'gemini'];
 
-  constructor(private api: RagApiService) {}
+  constructor(private api: RagApiService, public theme: ThemeService) {}
 
   ngOnInit(): void {
     // Use cached settings immediately if available
