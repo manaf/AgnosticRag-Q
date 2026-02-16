@@ -1,0 +1,9 @@
+in Angular.json
+
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "polyfills": [
+                        "zone.js"
+                      ], 

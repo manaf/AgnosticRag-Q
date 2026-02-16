@@ -1,0 +1,14 @@
+
+<div style="padding:20px">
+  <h2>Chat Bot</h2>
+
+  <div *ngFor="let msg of chatHistory">
+    <b>{{msg.role}}:</b> {{msg.content}}
+  </div>
+
+  <div *ngIf="loading">Thinking...</div>
+
+  <textarea [(ngModel)]="message" rows="3"></textarea>
+  <br>
+  <button (click)="send()">Send</button>
+</div>

@@ -1,0 +1,122 @@
+import { Component, signal, computed, ViewChild } from '@angular/core';
+import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
+import { CommonModule, DatePipe } from '@angular/common';
+
+// Material Modules
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatListModule } from '@angular/material/list';
+import { MatIconModule } from '@angular/material/icon';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatInputModule } from '@angular/material/input';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSidenav } from '@angular/material/sidenav';
+
+interface ChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: Date;
+}
+
+type View = 'chat' | 'logs' | 'settings' | 'results';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    HttpClientModule,
+    DatePipe,
+
+    // Material
+    MatSidenavModule,
+    MatListModule,
+    MatIconModule,
+    MatToolbarModule,
+    MatButtonModule,
+    MatCardModule,
+    MatProgressSpinnerModule,
+    MatInputModule,
+    MatFormFieldModule,
+  ],
+  templateUrl: './app.component.html',
+  styleUrl: './app.component.css' // optional - you can create this file
+})
+export class AppComponent {
+  @ViewChild('sidenav') sidenav!: MatSidenav;
+
+  // Navigation
+  currentView = signal<View>('chat');
+
+  // Chat
+  question = signal<string>('');
+  messages = signal<ChatMessage[]>([]);
+  chatLog = computed(() => this.messages());
+  loading = signal<boolean>(false);
+
+  // Placeholder data for other sections
+  logs = signal<string[]>([
+    '[2026-02-16 13:36:22] Query received: "Who is Asil?"',
+    '[2026-02-16 13:36:45] Retrieved 4 relevant chunks (avg. score: 0.82)',
+    '[2026-02-16 13:36:58] LLM inference completed in 1.4s',
+    '[2026-02-16 14:19:03] Vector store query latency: 187ms'
+  ]);
+
+  resultsHistory = signal<any[]>([]); // you can push real results here later
+
+  settings = signal({
+    theme: 'light',
+    model: 'llama-3.1-70b',
+    temperature: 0.7,
+    maxTokens: 2048
+  });
+
+  constructor(private http: HttpClient) {}
+
+  async ask() {
+    const currentQuestion = this.question().trim();
+    if (!currentQuestion) return;
+
+    // Add user message immediately (optimistic UI)
+    this.messages.update(msgs => [
+      ...msgs,
+      { role: 'user', content: currentQuestion, timestamp: new Date() }
+    ]);
+
+    this.question.set('');
+    this.loading.set(true);
+
+    try {
+      const response = await this.http.post<any>('http://localhost:8000/query', {
+        query: currentQuestion
+      }).toPromise();
+
+      const answer = response.answer ?? response.response ?? JSON.stringify(response);
+
+      this.messages.update(msgs => [
+        ...msgs,
+        { role: 'assistant', content: answer, timestamp: new Date() }
+      ]);
+    } catch (err: any) {
+      console.error('Query failed', err);
+      this.messages.update(msgs => [
+        ...msgs,
+        {
+          role: 'assistant',
+          content: `Error: ${err.message || 'Could not get response from server'}`,
+          timestamp: new Date()
+        }
+      ]);
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  clearChat() {
+    this.messages.set([]);
+  }
+}

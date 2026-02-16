@@ -1,0 +1,125 @@
+<div class="chat-container">
+  <!-- Header Actions -->
+  <div class="chat-header">
+    <div class="header-title">
+      <h2 class="gradient-text">AI Chat Assistant</h2>
+      <p class="header-subtitle">Ask questions about your indexed documents</p>
+    </div>
+    <div class="header-actions">
+      <button (click)="buildIndex()" [disabled]="buildingIndex" class="btn-action btn-action-warning">
+        @if (buildingIndex) {
+          <svg class="btn-icon animate-spin" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        } @else {
+          <svg class="btn-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+          </svg>
+        }
+        <span>{{ buildingIndex ? 'Building...' : 'Build Index' }}</span>
+      </button>
+      <button (click)="pingQdrant()" [disabled]="pingingQdrant" class="btn-action btn-action-success">
+        @if (pingingQdrant) {
+          <svg class="btn-icon animate-spin" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        } @else {
+          <svg class="btn-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        }
+        <span>{{ pingingQdrant ? 'Pinging...' : 'Ping Qdrant' }}</span>
+      </button>
+    </div>
+  </div>
+
+  @if (statusMessage) {
+    <div class="status-banner">
+      <svg class="status-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span>{{ statusMessage }}</span>
+    </div>
+  }
+
+  <!-- Chat Messages -->
+  <div #chatContainer class="chat-messages">
+    @if (messages.length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon">
+          <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+          </svg>
+        </div>
+        <h3>Start a Conversation</h3>
+        <p>Ask me anything about your documents. I'm here to help!</p>
+      </div>
+    }
+
+    @for (msg of messages; track $index) {
+      <div class="message-wrapper" [class.user-message]="msg.role === 'user'">
+        <div class="message-bubble" [class.user]="msg.role === 'user'" [class.assistant]="msg.role === 'assistant'">
+          <div class="message-avatar" [class.user]="msg.role === 'user'">
+            @if (msg.role === 'user') {
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+            } @else {
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+              </svg>
+            }
+          </div>
+          <div class="message-content">
+            <div class="message-role">{{ msg.role === 'user' ? 'You' : 'AI Assistant' }}</div>
+            <div class="message-text">{{ msg.content }}</div>
+            <div class="message-time">{{ msg.timestamp }}</div>
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (loading) {
+      <div class="message-wrapper">
+        <div class="message-bubble assistant loading">
+          <div class="message-avatar">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+            </svg>
+          </div>
+          <div class="message-content">
+            <div class="message-role">AI Assistant</div>
+            <div class="typing-indicator">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Input Area -->
+  <div class="chat-input-container">
+    <div class="chat-input-wrapper">
+      <textarea
+        [(ngModel)]="queryText"
+        (keydown)="onKeydown($event)"
+        placeholder="Type your message here... (Enter to send, Shift+Enter for new line)"
+        rows="1"
+        class="chat-textarea"
+      ></textarea>
+      <button
+        (click)="sendQuery()"
+        [disabled]="loading || !queryText.trim()"
+        class="chat-send-btn"
+        [class.disabled]="loading || !queryText.trim()"
+      >
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
