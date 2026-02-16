@@ -1,0 +1,210 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
+import {
+  Settings,
+  QueryParams,
+  QueryResponse,
+  BuildIndexParams,
+  ModelsResponse,
+  ChatMessage,
+} from '../models/api.models';
+
+@Injectable({ providedIn: 'root' })
+export class RagApiService {
+  private baseUrl = environment.apiBaseUrl;
+
+  /** Stores the last full query response so the Results page can display it. */
+  private lastQueryResult = new BehaviorSubject<QueryResponse | null>(null);
+  lastQueryResult$ = this.lastQueryResult.asObservable();
+
+  /** Persists chat messages across navigation. */
+  chatMessages: ChatMessage[] = [];
+
+  /** Cached settings (loaded once, updated on apply/reset). */
+  private settingsCache = new BehaviorSubject<Settings | null>(null);
+  settings$ = this.settingsCache.asObservable();
+
+  constructor(private http: HttpClient) {}
+
+  setLastQueryResult(result: QueryResponse): void {
+    this.lastQueryResult.next(result);
+  }
+
+  updateSettingsCache(s: Settings): void {
+    this.settingsCache.next(s);
+  }
+
+  // ── Core ──────────────────────────────────────────
+
+  health(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/health`);
+  }
+
+  getSettings(): Observable<Settings> {
+    return this.http.get<Settings>(`${this.baseUrl}/settings`);
+  }
+
+  updateSettings(patch: Partial<Settings>): Observable<Settings> {
+    return this.http.post<Settings>(`${this.baseUrl}/settings`, patch);
+  }
+
+  resetSettings(): Observable<Settings> {
+    return this.http.post<Settings>(`${this.baseUrl}/settings/reset`, {});
+  }
+
+  // ── Qdrant ────────────────────────────────────────
+
+  pingQdrant(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/ping/qdrant`);
+  }
+
+  pingQdrantWithInfo(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/ping/qdrantWithInfo`);
+  }
+
+  listCollections(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/qdrant/collections`);
+  }
+
+  // ── Index ─────────────────────────────────────────
+
+  buildIndex(params?: BuildIndexParams): Observable<any> {
+    return this.http.post(`${this.baseUrl}/index/build`, params || {});
+  }
+
+  // ── Query ─────────────────────────────────────────
+
+  query(params: QueryParams): Observable<QueryResponse> {
+    return this.http.post<QueryResponse>(`${this.baseUrl}/query`, params);
+  }
+
+  /**
+   * Streaming query using Server-Sent Events (SSE).
+   * Calls /query_stream and yields token-by-token via a callback.
+   * Returns the final full payload when the "done" event fires.
+   */
+  async queryStream(
+    params: QueryParams,
+    onToken: (token: string) => void,
+    signal?: AbortSignal,
+  ): Promise<QueryResponse> {
+    const res = await fetch(`${this.baseUrl}/query_stream`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(params),
+      signal,
+    });
+
+    if (!res.ok) {
+      const err = await res.text();
+      throw new Error(err || `HTTP ${res.status}`);
+    }
+
+    const reader = res.body!.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let finalPayload: QueryResponse | null = null;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+
+      // Parse SSE frames from the buffer
+      const parts = buffer.split('\n\n');
+      buffer = parts.pop()!; // keep incomplete frame
+
+      for (const frame of parts) {
+        let eventType = '';
+        let data = '';
+        for (const line of frame.split('\n')) {
+          if (line.startsWith('event: ')) {
+            eventType = line.slice(7).trim();
+          } else if (line.startsWith('data: ')) {
+            data = line.slice(6);
+          }
+        }
+
+        if (eventType === 'token' && data) {
+          try {
+            const parsed = JSON.parse(data);
+            onToken(parsed.t || '');
+          } catch {}
+        } else if (eventType === 'done' && data) {
+          try {
+            finalPayload = JSON.parse(data) as QueryResponse;
+          } catch {}
+        }
+      }
+    }
+
+    if (!finalPayload) {
+      throw new Error('Stream ended without a done event');
+    }
+    return finalPayload;
+  }
+
+  // ── Logs & Results ────────────────────────────────
+
+  getLogs(limit = 200, offset = 0): Observable<any[]> {
+    const p = new HttpParams()
+      .set('limit', limit)
+      .set('offset', offset);
+    return this.http.get<any[]>(`${this.baseUrl}/logs`, { params: p });
+  }
+
+  clearLogs(): Observable<any> {
+    return this.http.delete(`${this.baseUrl}/logs`);
+  }
+
+  getResults(limit = 100, offset = 0): Observable<any[]> {
+    const p = new HttpParams()
+      .set('limit', limit)
+      .set('offset', offset);
+    return this.http.get<any[]>(`${this.baseUrl}/results`, { params: p });
+  }
+
+  clearResults(): Observable<any> {
+    return this.http.delete(`${this.baseUrl}/results`);
+  }
+
+  // ── History ───────────────────────────────────────
+
+  historyLast(
+    appId: string, userId: string, sessionId: string, n = 5,
+  ): Observable<any> {
+    const p = new HttpParams()
+      .set('app_id', appId)
+      .set('user_id', userId)
+      .set('session_id', sessionId)
+      .set('n', n);
+    return this.http.get(`${this.baseUrl}/history/last`, { params: p });
+  }
+
+  historyClear(
+    appId: string, userId: string, sessionId: string,
+  ): Observable<any> {
+    const p = new HttpParams()
+      .set('app_id', appId)
+      .set('user_id', userId)
+      .set('session_id', sessionId);
+    return this.http.post(`${this.baseUrl}/history/clear`, null, { params: p });
+  }
+
+  // ── Models ────────────────────────────────────────
+
+  getMainModels(provider: string): Observable<ModelsResponse> {
+    return this.http.get<ModelsResponse>(
+      `${this.baseUrl}/models/main/${provider}`,
+    );
+  }
+
+  getEmbeddingModels(provider: string): Observable<ModelsResponse> {
+    return this.http.get<ModelsResponse>(
+      `${this.baseUrl}/models/embedding/${provider}`,
+    );
+  }
+}
