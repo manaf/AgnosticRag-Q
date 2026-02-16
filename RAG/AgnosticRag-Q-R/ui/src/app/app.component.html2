@@ -1,0 +1,61 @@
+<!-- <div style="padding:20px;font-family:Arial;">
+  <h2>RAG Angular UI</h2>
+  <textarea [(ngModel)]="query" rows="4" cols="60" placeholder="Enter your query"></textarea>
+  <br><br>
+  <button (click)="ask()">Ask</button>
+  <h3>Response:</h3>
+  <pre>{{response}}</pre>
+</div> -->
+
+
+
+<div class="chat-container" style="padding: 20px; font-family: Arial; max-width: 800px; margin: auto; height: 90vh; display: flex; flex-direction: column;">
+
+  <h2>RAG Chat</h2>
+
+  <!-- Chat log / message history -->
+  <div class="messages" style="flex: 1; overflow-y: auto; margin-bottom: 16px; border: 1px solid #ddd; padding: 12px; border-radius: 8px;">
+    @for (msg of chatLog(); track $index) {
+      <div [ngClass]="{
+        'user-message': msg.role === 'user',
+        'assistant-message': msg.role === 'assistant'
+      }" style="margin: 8px 0; padding: 10px; border-radius: 12px; max-width: 80%;">
+        <strong>{{ msg.role === 'user' ? 'You' : 'Assistant' }}:</strong>
+        <div [innerHTML]="msg.content | replaceNewlines"></div>   <!-- if you want line breaks -->
+        <!-- <small *ngIf="msg.timestamp" style="opacity: 0.6;">
+          {{ msg.timestamp | date:'shortTime' }}
+        </small> -->
+        <small *ngIf="msg.timestamp" style="opacity: 0.6; font-size: 0.8em;">
+          {{ msg.timestamp | date:'h:mm:ss a' }}
+        </small>        
+      </div>
+    }
+
+    @if (loading()) {
+      <div style="text-align: center; padding: 16px;">
+        Thinking...
+      </div>
+    }
+  </div>
+
+  <!-- Input area -->
+  <div style="display: flex; gap: 8px;">
+    <textarea
+      [(ngModel)]="question"
+      rows="3"
+      placeholder="Ask your question..."
+      style="flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #ccc;"
+      (keyup.enter)="ask(); $event.preventDefault()"
+    ></textarea>
+
+    <button (click)="ask()" [disabled]="loading() || !question().trim()" style="padding: 0 20px;">
+      Send
+    </button>
+
+    <button (click)="clearChat()" style="padding: 0 16px; background: #f44336; color: white;">
+      Clear
+    </button>
+  </div>
+
+</div>
+

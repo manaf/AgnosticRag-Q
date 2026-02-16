@@ -1,0 +1,135 @@
+<!-- <div style="padding:20px;font-family:Arial;">
+  <h2>RAG Angular UI</h2>
+  <textarea [(ngModel)]="query" rows="4" cols="60" placeholder="Enter your query"></textarea>
+  <br><br>
+  <button (click)="ask()">Ask</button>
+  <h3>Response:</h3>
+  <pre>{{response}}</pre>
+</div> -->
+
+
+
+<div class="app-wrapper">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" [class.collapsed]="!sidebarOpen()">
+    <div class="sidebar-header">
+      <h2>RAG App</h2>
+      <button class="toggle-btn" (click)="toggleSidebar()">
+        {{ sidebarOpen() ? '◄' : '►' }}
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item" [class.active]="currentView() === 'chat'" (click)="currentView.set('chat')">
+        <span class="icon">💬</span> Chat
+      </button>
+      <button class="nav-item" [class.active]="currentView() === 'logs'" (click)="currentView.set('logs')">
+        <span class="icon">📜</span> Logs
+      </button>
+      <button class="nav-item" [class.active]="currentView() === 'results'" (click)="currentView.set('results')">
+        <span class="icon">📊</span> Results
+      </button>
+      <button class="nav-item" [class.active]="currentView() === 'settings'" (click)="currentView.set('settings')">
+        <span class="icon">⚙️</span> Settings
+      </button>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content" [class.sidebar-open]="sidebarOpen()">
+
+    <header class="top-bar">
+      <button class="mobile-menu-btn" (click)="toggleSidebar()">☰</button>
+      <h1>{{ currentView() | titlecase }}</h1>
+      <div class="spacer"></div>
+      <button *ngIf="currentView() === 'chat'" class="clear-btn" (click)="clearChat()">Clear Chat</button>
+    </header>
+
+    <!-- Chat View -->
+    <section class="view chat-view" *ngIf="currentView() === 'chat'">
+      <div class="messages-container">
+        @for (msg of chatLog(); track $index) {
+          <div class="message" [ngClass]="msg.role">
+            <div class="message-header">
+              <strong>{{ msg.role === 'user' ? 'You  ' : 'Assistant: ' }}</strong>
+              &nbsp;&nbsp;
+              <time>{{ msg.timestamp | date:'h:mm:ss a' }}</time>
+            </div>
+            <div class="message-content" [innerHTML]="msg.content | replaceNewlines"></div>
+          </div>
+        }
+
+        @if (loading()) {
+          <div class="loading">Thinking...</div>
+        }
+
+        @if (chatLog().length === 0) {
+          <div class="empty-state">Ask something to start the conversation</div>
+        }
+      </div>
+
+      <div class="input-container">
+        <textarea
+          [(ngModel)]="question"
+          rows="3"
+          placeholder="Ask your question..."
+          (keyup.enter)="ask(); $event.preventDefault()"
+          [disabled]="loading()"
+        ></textarea>
+        <button class="send-btn" (click)="ask()" [disabled]="loading() || !question().trim()">Send</button>
+      </div>
+    </section>
+
+    <!-- Logs View -->
+    <section class="view" *ngIf="currentView() === 'logs'">
+      <h2>Application Logs</h2>
+      <div class="log-list">
+        @for (entry of logs(); track $index) {
+          <div class="log-entry">{{ entry }}</div>
+        }
+        @if (logs().length === 0) {
+          <p class="empty">No logs recorded yet.</p>
+        }
+      </div>
+    </section>
+
+    <!-- Results View -->
+    <section class="view" *ngIf="currentView() === 'results'">
+      <h2>Query Results History</h2>
+      @for (item of resultsHistory(); track $index) {
+        <div class="result-card">
+          <div class="result-query"><strong>Q:</strong> {{ item.query }}</div>
+          <div class="result-answer">{{ item.answer }}</div>
+          <div class="result-time">{{ item.timestamp | date:'short' }}</div>
+        </div>
+      }
+      @if (resultsHistory().length === 0) {
+        <p class="empty">No results saved yet.</p>
+      }
+    </section>
+
+    <!-- Settings View -->
+    <section class="view" *ngIf="currentView() === 'settings'">
+      <h2>Settings</h2>
+      <div class="settings-grid">
+        <label>Theme</label>
+        <select [(ngModel)]="settings().theme">
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="system">System</option>
+        </select>
+
+        <label>Model</label>
+        <select [(ngModel)]="settings().model">
+          <option value="llama-3.1-70b">Llama 3.1 70B</option>
+          <option value="gpt-4o">GPT-4o</option>
+        </select>
+
+        <label>Temperature</label>
+        <input type="range" min="0" max="2" step="0.1" [(ngModel)]="settings().temperature" />
+        <span>{{ settings().temperature }}</span>
+      </div>
+    </section>
+  </main>
+</div>

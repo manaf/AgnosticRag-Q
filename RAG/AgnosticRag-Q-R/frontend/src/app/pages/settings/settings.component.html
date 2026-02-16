@@ -1,0 +1,389 @@
+@if (!settings) {
+  <div class="loading-state">
+    <div class="loading-spinner"></div>
+    <p class="loading-text">Loading Settings...</p>
+  </div>
+} @else {
+  <div class="settings-container">
+    <!-- Header -->
+    <div class="settings-header">
+      <div class="header-content">
+        <h2 class="gradient-text">Configuration Settings</h2>
+        <p class="header-subtitle">Customize your RAG system configuration</p>
+      </div>
+      <div class="header-actions">
+        <button (click)="applySettings()" [disabled]="saving" class="btn btn-primary">
+          <svg class="btn-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          Apply Settings
+        </button>
+        <button (click)="resetSettings()" [disabled]="saving" class="btn btn-secondary">
+          <svg class="btn-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Reset Defaults
+        </button>
+        <button (click)="pingRedis()" class="btn btn-primary">
+          <svg class="btn-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Test Connection
+        </button>
+      </div>
+    </div>
+
+    @if (statusMessage) {
+      <div class="status-message">
+        <svg class="status-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        {{ statusMessage }}
+      </div>
+    }
+
+    <!-- Settings Sections -->
+    <div class="settings-sections">
+      <!-- RAG Configuration -->
+      <div class="section-card">
+        <div class="section-header" [class.expanded]="sections['rag']" (click)="toggleSection('rag')">
+          <div class="section-title-wrapper">
+            <svg class="section-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <h3 class="section-title">RAG Configuration</h3>
+          </div>
+          <svg class="section-toggle" [class.expanded]="sections['rag']" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+        @if (sections['rag']) {
+          <div class="section-content">
+            <div class="form-grid">
+              <div class="form-field">
+                <label>Qdrant URL</label>
+                <input type="text" [(ngModel)]="settings.qdrant_url" placeholder="http://localhost:6333" />
+              </div>
+              <div class="form-field">
+                <label>Collection Prefix</label>
+                <input type="text" [(ngModel)]="settings.collection_prefix" placeholder="rag_collection" />
+              </div>
+              <div class="form-field">
+                <label>Top-K Retrieve</label>
+                <input type="number" [(ngModel)]="settings.topk_retrieve" min="1" max="200" />
+                <span class="helper-text">Number of documents to retrieve (1-200)</span>
+              </div>
+              <div class="form-field">
+                <label>Top-K Use</label>
+                <input type="number" [(ngModel)]="settings.topk_use" min="1" max="20" />
+                <span class="helper-text">Number of documents to use for answer (1-20)</span>
+              </div>
+              <div class="checkbox-field">
+                <input type="checkbox" [(ngModel)]="settings.enable_rerank" id="enable_rerank" />
+                <label for="enable_rerank">Enable LLM Reranking</label>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Text Chunking -->
+      <div class="section-card">
+        <div class="section-header" [class.expanded]="sections['chunking']" (click)="toggleSection('chunking')">
+          <div class="section-title-wrapper">
+            <svg class="section-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <h3 class="section-title">Text Chunking & Indexing</h3>
+          </div>
+          <svg class="section-toggle" [class.expanded]="sections['chunking']" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+        @if (sections['chunking']) {
+          <div class="section-content">
+            <div class="form-grid">
+              <div class="form-field">
+                <label>Group Lines</label>
+                <input type="number" [(ngModel)]="settings.text_group_lines" min="1" />
+              </div>
+              <div class="form-field">
+                <label>Chunk Size (characters)</label>
+                <input type="number" [(ngModel)]="settings.txt_chunk_chars" min="100" />
+              </div>
+              <div class="form-field">
+                <label>Overlap (characters)</label>
+                <input type="number" [(ngModel)]="settings.txt_overlap" min="0" />
+              </div>
+              <div class="form-field">
+                <label>Batch Size</label>
+                <input type="number" [(ngModel)]="settings.batch_size" min="1" />
+              </div>
+              <div class="form-field form-field-full">
+                <label>Documents Folder</label>
+                <input type="text" [(ngModel)]="settings.docs_dir" placeholder="/path/to/documents" />
+              </div>
+              <div class="checkbox-field">
+                <input type="checkbox" [(ngModel)]="settings.is_paragraph_enable" id="paragraph_enable" />
+                <label for="paragraph_enable">Enable Paragraph Mode</label>
+              </div>
+              @if (settings.is_paragraph_enable) {
+                <div class="form-field">
+                  <label>Paragraph End Marker</label>
+                  <input type="text" [(ngModel)]="settings.paragraph_end_str" placeholder="\\n\\n" />
+                </div>
+                <div class="checkbox-field">
+                  <input type="checkbox" [(ngModel)]="settings.include_marker" id="include_marker" />
+                  <label for="include_marker">Include Marker in Text</label>
+                </div>
+                <div class="checkbox-field">
+                  <input type="checkbox" [(ngModel)]="settings.marker_contains" id="marker_contains" />
+                  <label for="marker_contains">Marker Contains Mode</label>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- CSV Processing -->
+      <div class="section-card">
+        <div class="section-header" [class.expanded]="sections['csv']" (click)="toggleSection('csv')">
+          <div class="section-title-wrapper">
+            <svg class="section-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <h3 class="section-title">CSV Processing</h3>
+          </div>
+          <svg class="section-toggle" [class.expanded]="sections['csv']" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+        @if (sections['csv']) {
+          <div class="section-content">
+            <div class="form-grid">
+              <div class="checkbox-field">
+                <input type="checkbox" [(ngModel)]="settings.enable_structured_csv_lookup" id="csv_lookup" />
+                <label for="csv_lookup">Enable Structured CSV Lookup</label>
+              </div>
+              <div class="checkbox-field">
+                <input type="checkbox" [(ngModel)]="settings.enable_exact_filter_first" id="exact_filter" />
+                <label for="exact_filter">Apply Exact Filter First</label>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Prompt Templates -->
+      <div class="section-card">
+        <div class="section-header" [class.expanded]="sections['prompts']" (click)="toggleSection('prompts')">
+          <div class="section-title-wrapper">
+            <svg class="section-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+            <h3 class="section-title">Prompt Templates</h3>
+          </div>
+          <svg class="section-toggle" [class.expanded]="sections['prompts']" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+        @if (sections['prompts']) {
+          <div class="section-content">
+            <div class="form-grid">
+              <div class="form-field form-field-full">
+                <label>Rerank Prompt Template</label>
+                <textarea [(ngModel)]="settings.rerank_prompt_template" rows="6"></textarea>
+              </div>
+              <div class="form-field form-field-full">
+                <label>Answer Prompt Template</label>
+                <textarea [(ngModel)]="settings.answer_prompt_template" rows="6"></textarea>
+              </div>
+              <div class="form-field form-field-full">
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+                  <label style="margin: 0;">Translate Prompt Template</label>
+                  <div class="checkbox-field" style="margin: 0;">
+                    <input type="checkbox" [(ngModel)]="settings.enable_auto_translate" id="auto_translate" />
+                    <label for="auto_translate">Auto Translate</label>
+                  </div>
+                </div>
+                <textarea [(ngModel)]="settings.translate_prompt_template" rows="6"></textarea>
+              </div>
+              <div class="form-field form-field-full">
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+                  <label style="margin: 0;">Rewrite Prompt Template</label>
+                  <div class="checkbox-field" style="margin: 0;">
+                    <input type="checkbox" [(ngModel)]="settings.enable_rewrite" id="enable_rewrite_setting" />
+                    <label for="enable_rewrite_setting">Enable Rewrite</label>
+                  </div>
+                </div>
+                <textarea [(ngModel)]="settings.rewrite_prompt_template" rows="6"></textarea>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- LLM Providers -->
+      <div class="section-card">
+        <div class="section-header" [class.expanded]="sections['llm']" (click)="toggleSection('llm')">
+          <div class="section-title-wrapper">
+            <svg class="section-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+            </svg>
+            <h3 class="section-title">LLM Providers</h3>
+          </div>
+          <svg class="section-toggle" [class.expanded]="sections['llm']" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+        @if (sections['llm']) {
+          <div class="section-content">
+            <div class="form-grid">
+              <div class="form-field">
+                <label>Embedding Provider</label>
+                <select [(ngModel)]="settings.embedding_provider">
+                  @for (p of providers; track p) {
+                    <option [ngValue]="p">{{ p }}</option>
+                  }
+                </select>
+              </div>
+              <div class="form-field">
+                <label>Main LLM Provider</label>
+                <select [(ngModel)]="settings.main_provider">
+                  @for (p of providers; track p) {
+                    <option [ngValue]="p">{{ p }}</option>
+                  }
+                </select>
+              </div>
+              <div class="form-field">
+                <label>Translate Provider</label>
+                <select [(ngModel)]="settings.translate_provider">
+                  @for (p of providers; track p) {
+                    <option [ngValue]="p">{{ p }}</option>
+                  }
+                </select>
+              </div>
+              <div class="form-field">
+                <label>Rewrite Provider</label>
+                <select [(ngModel)]="settings.rewrite_provider">
+                  @for (p of providers; track p) {
+                    <option [ngValue]="p">{{ p }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Environment -->
+      <div class="section-card">
+        <div class="section-header" [class.expanded]="sections['environment']" (click)="toggleSection('environment')">
+          <div class="section-title-wrapper">
+            <svg class="section-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+            </svg>
+            <h3 class="section-title">Environment & Connection</h3>
+          </div>
+          <svg class="section-toggle" [class.expanded]="sections['environment']" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+        @if (sections['environment']) {
+          <div class="section-content">
+            <div class="form-grid">
+              <div class="form-field">
+                <label>Environment File Path</label>
+                <input type="text" [(ngModel)]="settings.env_path" placeholder="keys.env" />
+              </div>
+              <div class="form-field">
+                <label>Redis URL</label>
+                <input type="text" [(ngModel)]="settings.redis_url" placeholder="redis://localhost:6379" />
+              </div>
+              <div class="form-field">
+                <label>Redis Store Key</label>
+                <input type="text" [(ngModel)]="settings.redis_store" />
+              </div>
+              <div class="form-field">
+                <label>Redis Prefix</label>
+                <input type="text" [(ngModel)]="settings.redis_prefix" />
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Data IDs -->
+      <div class="section-card">
+        <div class="section-header" [class.expanded]="sections['ids']" (click)="toggleSection('ids')">
+          <div class="section-title-wrapper">
+            <svg class="section-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+            </svg>
+            <h3 class="section-title">Data Identifiers</h3>
+          </div>
+          <svg class="section-toggle" [class.expanded]="sections['ids']" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+        @if (sections['ids']) {
+          <div class="section-content">
+            <div class="form-grid">
+              <div class="form-field">
+                <label>Application ID</label>
+                <input type="text" [(ngModel)]="settings.app_id" />
+              </div>
+              <div class="form-field">
+                <label>Session ID</label>
+                <input type="text" [(ngModel)]="settings.session_id" />
+              </div>
+              <div class="form-field">
+                <label>User ID</label>
+                <input type="text" [(ngModel)]="settings.user_id" />
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- History Settings -->
+      <div class="section-card">
+        <div class="section-header" [class.expanded]="sections['history']" (click)="toggleSection('history')">
+          <div class="section-title-wrapper">
+            <svg class="section-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <h3 class="section-title">Conversation History</h3>
+          </div>
+          <svg class="section-toggle" [class.expanded]="sections['history']" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+        @if (sections['history']) {
+          <div class="section-content">
+            <div class="form-grid">
+              <div class="form-field">
+                <label>History Turns (for prompt)</label>
+                <input type="number" [(ngModel)]="settings.history_turns" min="0" max="50" />
+              </div>
+              <div class="form-field">
+                <label>History Rewrite Turns</label>
+                <input type="number" [(ngModel)]="settings.history_rewrite_turns" min="0" max="50" />
+              </div>
+              <div class="form-field">
+                <label>Max Turns (Redis Storage)</label>
+                <input type="number" [(ngModel)]="settings.history_max_turns" min="0" />
+              </div>
+              <div class="form-field">
+                <label>TTL (seconds)</label>
+                <input type="number" [(ngModel)]="settings.history_ttl_seconds" min="0" />
+                <span class="helper-text">Time to live for history in Redis</span>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}
