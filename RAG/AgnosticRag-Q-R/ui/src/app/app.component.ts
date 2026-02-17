@@ -246,12 +246,57 @@ export class AppComponent {
     this.question.set('');
     this.loading.set(true);
 
+    // Add an empty assistant message that we'll stream into
+    const assistantMsg: ChatMessage = { role: 'assistant', content: '', timestamp: new Date() };
+    this.messages.update(m => [...m, assistantMsg]);
+
     try {
-      const res = await this.http.post<any>('http://localhost:8000/query', { query: q }).toPromise();
-      const answer = res.answer ?? JSON.stringify(res);
-      this.messages.update(m => [...m, { role: 'assistant', content: answer, timestamp: new Date() }]);
+      const response = await fetch('http://localhost:8000/query_stream', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: q }),
+      });
+
+      if (!response.ok || !response.body) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+
+        let eventType = '';
+        for (const line of lines) {
+          if (line.startsWith('event: ')) {
+            eventType = line.slice(7).trim();
+          } else if (line.startsWith('data: ')) {
+            const jsonStr = line.slice(6);
+            try {
+              const parsed = JSON.parse(jsonStr);
+              if (eventType === 'token' && parsed.t) {
+                assistantMsg.content += parsed.t;
+                // Trigger change detection by replacing the array
+                this.messages.update(m => [...m]);
+              }
+            } catch { /* skip malformed JSON */ }
+          }
+        }
+      }
     } catch (err) {
-      this.messages.update(m => [...m, { role: 'assistant', content: 'Error: ' + (err as any).message, timestamp: new Date() }]);
+      const msgs = this.messages();
+      const last = msgs[msgs.length - 1];
+      if (last && last.role === 'assistant' && !last.content) {
+        last.content = 'Error: ' + (err as any).message;
+        this.messages.update(m => [...m]);
+      }
     } finally {
       this.loading.set(false);
     }
