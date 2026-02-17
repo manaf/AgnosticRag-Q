@@ -670,7 +670,7 @@ class RAGEngineQdrant:
                     collection_name=self.collection_name,
                     query=qvec,
                     limit=int(top_k),
-                    using="dense",
+                    using="dense", # meaning: only consider the dense vector for initial search, ignore BM25 sparse vector for speed, only semantic search. We will check confidence and do hybrid if needed.
                     with_payload=True,
                     with_vectors=False,
                 )

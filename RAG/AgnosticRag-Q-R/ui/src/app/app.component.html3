@@ -1,0 +1,148 @@
+<mat-sidenav-container class="sidenav-container" autosize>
+
+  <!-- Sidebar -->
+  <mat-sidenav #sidenav mode="side" opened class="sidenav">
+    <mat-toolbar color="primary">RAG App</mat-toolbar>
+    <mat-nav-list>
+      <a mat-list-item 
+         (click)="currentView.set('chat')" 
+         [class.active]="currentView() === 'chat'">
+        <mat-icon>chat</mat-icon>
+        <span>Chat</span>
+      </a>
+      <a mat-list-item 
+         (click)="currentView.set('logs')" 
+         [class.active]="currentView() === 'logs'">
+        <mat-icon>history</mat-icon>
+        <span>Logs</span>
+      </a>
+      <a mat-list-item 
+         (click)="currentView.set('results')" 
+         [class.active]="currentView() === 'results'">
+        <mat-icon>analytics</mat-icon>
+        <span>Results</span>
+      </a>
+      <a mat-list-item 
+         (click)="currentView.set('settings')" 
+         [class.active]="currentView() === 'settings'">
+        <mat-icon>settings</mat-icon>
+        <span>Settings</span>
+      </a>
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <!-- Main content -->
+  <mat-sidenav-content class="content">
+
+    <mat-toolbar color="primary">
+      <button mat-icon-button (click)="sidenav.toggle()" *ngIf="!sidenav.opened">
+        <mat-icon>menu</mat-icon>
+      </button>
+      <span>{{ currentView() | titlecase }}</span>
+      <span class="spacer"></span>
+      <button mat-button (click)="clearChat()" *ngIf="currentView() === 'chat'">
+        Clear Chat
+      </button>
+    </mat-toolbar>
+
+    <!-- Chat View -->
+    <div class="view-padding" *ngIf="currentView() === 'chat'">
+      <div class="chat-messages">
+        @for (msg of chatLog(); track $index) {
+          <mat-card 
+            appearance="outlined"
+            [ngClass]="msg.role === 'user' ? 'user-message' : 'assistant-message'">
+            <mat-card-subtitle>
+              {{ msg.role === 'user' ? 'You' : 'Assistant' }}
+              <small class="timestamp">{{ msg.timestamp | date:'h:mm:ss a' }}</small>
+            </mat-card-subtitle>
+            <mat-card-content>
+              <div [innerHTML]="msg.content"></div>
+            </mat-card-content>
+          </mat-card>
+        }
+
+        @if (loading()) {
+          <div class="loading-container">
+            <mat-spinner diameter="48"></mat-spinner>
+            <span>Thinking...</span>
+          </div>
+        }
+
+        @if (chatLog().length === 0 && !loading()) {
+          <div class="empty-state">
+            Start asking questions about your documents
+          </div>
+        }
+      </div>
+
+      <div class="input-area">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Ask your question...</mat-label>
+          <textarea matInput 
+                    [(ngModel)]="question" 
+                    rows="3"
+                    (keyup.enter)="ask(); $event.preventDefault()"
+                    [disabled]="loading()"></textarea>
+        </mat-form-field>
+        <button mat-raised-button 
+                color="primary" 
+                (click)="ask()"
+                [disabled]="loading() || !question().trim()">
+          Send
+        </button>
+      </div>
+    </div>
+
+    <!-- Logs View -->
+    <div class="view-padding" *ngIf="currentView() === 'logs'">
+      <h2>Application Logs</h2>
+      <mat-list>
+        @for (log of logs(); track $index) {
+          <mat-list-item>
+            <mat-icon matListItemIcon>info</mat-icon>
+            {{ log }}
+          </mat-list-item>
+        }
+      </mat-list>
+      @if (logs().length === 0) {
+        <p>No logs recorded yet.</p>
+      }
+    </div>
+
+    <!-- Results View -->
+    <div class="view-padding" *ngIf="currentView() === 'results'">
+      <h2>Query Results History</h2>
+      <p>Coming soon - saved query results and retrieved documents</p>
+      <!-- You can extend this later with real data -->
+    </div>
+
+    <!-- Settings View -->
+    <div class="view-padding" *ngIf="currentView() === 'settings'">
+      <h2>Settings</h2>
+      <mat-card>
+        <mat-card-content>
+          <mat-form-field appearance="outline">
+            <mat-label>Theme</mat-label>
+            <!-- <mat-select [(ngModel)]="settings().theme">
+              <mat-option value="light">Light</mat-option>
+              <mat-option value="dark">Dark</mat-option>
+              <mat-option value="system">System</mat-option>
+            </mat-select> -->
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Model</mat-label>
+            <!-- <mat-select [(ngModel)]="settings().model">
+              <mat-option value="llama-3.1-70b">Llama 3.1 70B</mat-option>
+              <mat-option value="gpt-4o">GPT-4o</mat-option>
+            </mat-select> -->
+          </mat-form-field>
+
+          <!-- Add more settings controls as needed -->
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+  </mat-sidenav-content>
+</mat-sidenav-container>
