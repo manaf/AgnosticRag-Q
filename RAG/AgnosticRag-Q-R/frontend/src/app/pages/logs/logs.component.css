@@ -4,3 +4,73 @@
   display: flex;
   flex-direction: column;
 }
+
+.logs-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+
+.logs-header h2 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.logs-header button {
+  padding: 4px 12px;
+  font-size: 12px;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.logs-header button.refresh {
+  background: #3b82f6;
+}
+
+.logs-header button.refresh:hover {
+  background: #2563eb;
+}
+
+.logs-header button.clear {
+  background: #ef4444;
+}
+
+.logs-header button.clear:hover {
+  background: #dc2626;
+}
+
+.logs-header .auto-label {
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+.logs-container {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--logs-bg);
+  color: var(--logs-text);
+  border-radius: 12px;
+  padding: 16px;
+  font-family: monospace;
+  font-size: 12px;
+}
+
+.logs-container .error {
+  color: #f87171;
+}
+
+.logs-container .empty {
+  color: var(--text-faint);
+}
+
+.log-line {
+  padding: 2px 0;
+}
