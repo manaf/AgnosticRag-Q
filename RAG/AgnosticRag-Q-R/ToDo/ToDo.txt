@@ -1,3 +1,18 @@
+https://github.com/M-kadi/AgnosticRag-Q
+
+https://www.youtube.com/watch?v=GIbtlLuHlyg
+full RAG with translation : AgnosticRag-Q
+
+
+https://drive.google.com/file/d/1xpm7qknlNZw_m_U8JFNnK26WoFJdT7e-/view?usp=sharing
+
+
+D:\LLM\LLM_Tests\qdrant\colpali>colpali-env\Scripts\activate
+(colpali-env) D:\LLM\LLM_Tests\qdrant\colpali>pip install -r multi_vector/L2/requirements.txt
+
+-----
+
+
 D:\LLM\LLM_Tests\LLMs_Tests\RAG\AgnosticRag-Q-R\frontend>npm install          --- Angular install packages
 D:\LLM\LLM_Tests\LLMs_Tests\RAG\AgnosticRag-Q-R\frontend>ng serve            --- Angular Run App
 
@@ -8,7 +23,10 @@ D:\LLM\LLM_Tests\LLMs_Tests\RAG\AgnosticRag-Q-R\ui>npm install
 ----
 https://learn.deeplearning.ai/courses/multi-vector-image-retrieval/lesson/opbx8g/introduction
 Multi-vector Image Retrieval
-colpali
+colpali MUVERA
+
+Multi-vector Text Retrieval: ColBERT
+L1.ipynb
 
 https://learn.deeplearning.ai/courses/multi-vector-image-retrieval/lesson/opbx8g/introduction
 Multi-vector Image Retrieval : Qdrant
@@ -29,6 +47,23 @@ all-minilm:latest
 mxbai-embed-large:latest
 qwen3-embedding:8b
 BAAI-bge-small-en-v1.5
+
+| Model          | Params | Context | Speed     | Quality   | Best For    |
+| -------------- | ------ | ------- | --------- | --------- | ----------- |
+| colbertv2      | 110M   | ~512    | Medium    | Very High | IR research |
+| all-minilm     | 22M    | ~384    | Very Fast | Good      | MVP / Dev   |
+| mxbai-large    | 300M   | 512–1K  | Medium    | High      | Production  |
+| qwen3-embed-8b | 8B     | ~8K     | Slow      | Very High | Enterprise  |
+| bge-small      | 33M    | 512     | Fast      | Good+     | Balanced    |
+
+
+| Model              | Dimension                |
+| ------------------ | ------------------------ |
+| all-minilm         | 384                      |
+| bge-small          | 384                      |
+| mxbai-embed-large  | **1024**                 |
+| qwen3-embedding-8b | 4096 (varies by version) |
+| colbert-ir/colbertv2.0 | 128                  |
 
 ---------
 https://github.com/manaf/AgnosticRag-Q
@@ -922,3 +957,9 @@ AgnosticRag-Q
 
 
 viewBox="0 0 541.9375 2475.4375" role="graphics-document document"
+
+
+
+**************
+No timeout / circuit-breaker on Qdrant calls ? what did you mean, how to do your recomanded?
+
