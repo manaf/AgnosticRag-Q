@@ -1,5 +1,61 @@
 @import "tailwindcss";
 
+/* ── Theme Variables ─────────────────────────────── */
+:root {
+  --bg-app: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --bg-app-overlay1: rgba(120, 119, 198, 0.3);
+  --bg-app-overlay2: rgba(99, 102, 241, 0.3);
+  --surface: #ffffff;
+  --surface-alpha: rgba(255, 255, 255, 0.95);
+  --surface-secondary: #f8fafc;
+  --surface-hover: rgba(102, 126, 234, 0.08);
+  --page-bg: rgba(255, 255, 255, 0.4);
+  --text: #1e293b;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-faint: #94a3b8;
+  --border: #e2e8f0;
+  --border-light: rgba(0, 0, 0, 0.05);
+  --shadow: rgba(0, 0, 0, 0.06);
+  --shadow-lg: rgba(0, 0, 0, 0.1);
+  --input-bg: #ffffff;
+  --code-bg: #f1f5f9;
+  --logs-bg: #111827;
+  --logs-text: #4ade80;
+}
+
+html.dark {
+  --bg-app: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  --bg-app-overlay1: rgba(30, 30, 60, 0.5);
+  --bg-app-overlay2: rgba(22, 33, 62, 0.5);
+  --surface: #1e1e2e;
+  --surface-alpha: rgba(30, 30, 46, 0.95);
+  --surface-secondary: #252536;
+  --surface-hover: rgba(102, 126, 234, 0.15);
+  --page-bg: rgba(30, 30, 46, 0.6);
+  --text: #e2e8f0;
+  --text-secondary: #a0aec0;
+  --text-muted: #718096;
+  --text-faint: #4a5568;
+  --border: #2d3748;
+  --border-light: rgba(255, 255, 255, 0.06);
+  --shadow: rgba(0, 0, 0, 0.2);
+  --shadow-lg: rgba(0, 0, 0, 0.4);
+  --input-bg: #252536;
+  --code-bg: #252536;
+  --logs-bg: #0d1117;
+  --logs-text: #4ade80;
+}
+
+/* ── Smooth theme transition on key layout elements ── */
+body,
+.app-container,
+.sidebar,
+.topbar,
+.page-content {
+  transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+}
+
 /* Modern Typography & Base Styles */
 @layer base {
   * {
@@ -19,7 +75,7 @@
       'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
       sans-serif;
     line-height: 1.6;
-    color: #1e293b;
+    color: var(--text);
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -39,7 +95,7 @@
 /* Modern Card Styles */
 @layer components {
   .card {
-    background: white;
+    background: var(--surface);
     border-radius: 16px;
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
     padding: 24px;
@@ -92,7 +148,7 @@
   }
 
   .btn-secondary {
-    background: white;
+    background: var(--surface);
     color: #667eea;
     border: 2px solid #667eea;
   }
@@ -125,11 +181,12 @@
   .form-textarea {
     width: 100%;
     padding: 12px 16px;
-    border: 2px solid #e2e8f0;
+    border: 2px solid var(--border);
     border-radius: 10px;
     font-size: 14px;
     transition: all 0.2s;
-    background: white;
+    background: var(--input-bg);
+    color: var(--text);
   }
 
   .form-input:focus,
@@ -144,7 +201,7 @@
     display: block;
     font-size: 13px;
     font-weight: 600;
-    color: #475569;
+    color: var(--text-secondary);
     margin-bottom: 6px;
     letter-spacing: 0.3px;
   }

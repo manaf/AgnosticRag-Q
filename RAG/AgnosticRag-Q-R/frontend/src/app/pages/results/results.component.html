@@ -1,51 +1,51 @@
-<div class="h-full overflow-y-auto">
+<div class="results-container">
   @if (!result) {
-    <div class="text-center text-gray-400 mt-20">
-      <p class="text-lg">No results yet</p>
-      <p class="text-sm">Run a query from the Chat tab to see detailed results here</p>
+    <div class="empty-state">
+      <p class="title">No results yet</p>
+      <p class="subtitle">Run a query from the Chat tab to see detailed results here</p>
     </div>
   } @else {
-    <div class="space-y-4">
+    <div class="results-list">
       <!-- Answer -->
-      <section class="bg-white rounded-lg border p-4">
-        <h3 class="text-sm font-semibold text-gray-700 mb-2">Answer</h3>
-        <p class="text-sm whitespace-pre-wrap">{{ result.result?.answer || result.answer }}</p>
+      <section class="result-section">
+        <h3>Answer</h3>
+        <p class="result-text">{{ result.result?.answer || result.answer }}</p>
       </section>
 
       <!-- Query Info -->
-      <section class="bg-white rounded-lg border p-4">
-        <h3 class="text-sm font-semibold text-gray-700 mb-2">Query</h3>
-        <p class="text-sm">{{ result.query }}</p>
+      <section class="result-section">
+        <h3>Query</h3>
+        <p class="result-small">{{ result.query }}</p>
         @if (result.enable_rewrite && result.rewrite_query) {
-          <p class="text-xs text-gray-500 mt-1">Rewritten: {{ result.rewrite_query }}</p>
+          <p class="result-muted" style="margin-top: 4px;">Rewritten: {{ result.rewrite_query }}</p>
         }
       </section>
 
       <!-- IDs & Timestamp -->
-      <section class="bg-white rounded-lg border p-4 grid grid-cols-2 md:grid-cols-4 gap-3">
+      <section class="result-section result-grid-4">
         <div>
-          <span class="text-xs text-gray-500 block">Timestamp</span>
-          <span class="text-sm">{{ result.ts }}</span>
+          <span class="result-label">Timestamp</span>
+          <span class="result-value">{{ result.ts }}</span>
         </div>
         <div>
-          <span class="text-xs text-gray-500 block">App ID</span>
-          <span class="text-sm">{{ result.Ids?.app_id }}</span>
+          <span class="result-label">App ID</span>
+          <span class="result-value">{{ result.Ids?.app_id }}</span>
         </div>
         <div>
-          <span class="text-xs text-gray-500 block">User ID</span>
-          <span class="text-sm">{{ result.Ids?.user_id }}</span>
+          <span class="result-label">User ID</span>
+          <span class="result-value">{{ result.Ids?.user_id }}</span>
         </div>
         <div>
-          <span class="text-xs text-gray-500 block">Session ID</span>
-          <span class="text-sm">{{ result.Ids?.session_id }}</span>
+          <span class="result-label">Session ID</span>
+          <span class="result-value">{{ result.Ids?.session_id }}</span>
         </div>
       </section>
 
       <!-- Providers & Models -->
-      <section class="bg-white rounded-lg border p-4 grid grid-cols-2 gap-3">
+      <section class="result-section result-grid-2">
         <div>
-          <h3 class="text-sm font-semibold text-gray-700 mb-1">Providers</h3>
-          <div class="text-xs space-y-0.5">
+          <h3>Providers</h3>
+          <div class="detail-list">
             <p>Main: {{ result.provider?.main }}</p>
             <p>Embedding: {{ result.provider?.embedding }}</p>
             <p>Translate: {{ result.provider?.translate }}</p>
@@ -53,8 +53,8 @@
           </div>
         </div>
         <div>
-          <h3 class="text-sm font-semibold text-gray-700 mb-1">Models</h3>
-          <div class="text-xs space-y-0.5">
+          <h3>Models</h3>
+          <div class="detail-list">
             <p>Main: {{ result.models?.main }}</p>
             <p>Embedding: {{ result.models?.embedding }}</p>
             <p>Translate: {{ result.models?.translate }}</p>
@@ -64,9 +64,9 @@
       </section>
 
       <!-- Settings Used -->
-      <section class="bg-white rounded-lg border p-4">
-        <h3 class="text-sm font-semibold text-gray-700 mb-2">Retrieval Settings</h3>
-        <div class="text-xs grid grid-cols-3 gap-2">
+      <section class="result-section">
+        <h3>Retrieval Settings</h3>
+        <div class="result-grid-3">
           <p>top_k retrieve: {{ result.settings?.topk_retrieve }}</p>
           <p>top_k use: {{ result.settings?.topk_use }}</p>
           <p>Rerank: {{ result.settings?.enable_rerank }}</p>
@@ -74,37 +74,37 @@
       </section>
 
       <!-- Flags -->
-      <section class="bg-white rounded-lg border p-4">
-        <h3 class="text-sm font-semibold text-gray-700 mb-2">Flags</h3>
-        <div class="text-xs grid grid-cols-2 md:grid-cols-4 gap-2">
-          <p>Auto Translate: {{ result.enable_auto_translate }}</p>
-          <p>Rewrite: {{ result.enable_rewrite }}</p>
-          <p>History Used: {{ result.history_used }}</p>
-          <p>Rewrite History: {{ result.history_rewrite_used }}</p>
-          <p>Needs History: {{ result.needs_history }}</p>
-          <p>CSV Lookup: {{ result.enable_structured_csv_lookup }}</p>
-          <p>Exact Filter: {{ result.enable_exact_filter_first }}</p>
+      <section class="result-section">
+        <h3>Flags</h3>
+        <div class="result-grid-4">
+          <p class="result-small">Auto Translate: {{ result.enable_auto_translate }}</p>
+          <p class="result-small">Rewrite: {{ result.enable_rewrite }}</p>
+          <p class="result-small">History Used: {{ result.history_used }}</p>
+          <p class="result-small">Rewrite History: {{ result.history_rewrite_used }}</p>
+          <p class="result-small">Needs History: {{ result.needs_history }}</p>
+          <p class="result-small">CSV Lookup: {{ result.enable_structured_csv_lookup }}</p>
+          <p class="result-small">Exact Filter: {{ result.enable_exact_filter_first }}</p>
         </div>
       </section>
 
       <!-- History Blocks -->
       @if (result.history_block) {
-        <section class="bg-white rounded-lg border p-4">
-          <h3 class="text-sm font-semibold text-gray-700 mb-2">History Block</h3>
-          <pre class="text-xs bg-gray-50 p-2 rounded overflow-x-auto whitespace-pre-wrap">{{ result.history_block }}</pre>
+        <section class="result-section">
+          <h3>History Block</h3>
+          <pre class="code-block">{{ result.history_block }}</pre>
         </section>
       }
       @if (result.history_rewrite_block) {
-        <section class="bg-white rounded-lg border p-4">
-          <h3 class="text-sm font-semibold text-gray-700 mb-2">Rewrite History Block</h3>
-          <pre class="text-xs bg-gray-50 p-2 rounded overflow-x-auto whitespace-pre-wrap">{{ result.history_rewrite_block }}</pre>
+        <section class="result-section">
+          <h3>Rewrite History Block</h3>
+          <pre class="code-block">{{ result.history_rewrite_block }}</pre>
         </section>
       }
 
       <!-- Context / Full Result -->
-      <section class="bg-white rounded-lg border p-4">
-        <h3 class="text-sm font-semibold text-gray-700 mb-2">Full Result</h3>
-        <pre class="text-xs bg-gray-50 p-2 rounded overflow-x-auto max-h-96 whitespace-pre-wrap">{{ formatJson(result.result) }}</pre>
+      <section class="result-section">
+        <h3>Full Result</h3>
+        <pre class="code-block">{{ formatJson(result.result) }}</pre>
       </section>
     </div>
   }

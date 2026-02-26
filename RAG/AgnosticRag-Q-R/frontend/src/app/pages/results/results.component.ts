@@ -8,6 +8,7 @@ import { QueryResponse } from '../../models/api.models';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './results.component.html',
+  styleUrl: './results.component.css',
 })
 export class ResultsComponent {
   result: QueryResponse | null = null;
