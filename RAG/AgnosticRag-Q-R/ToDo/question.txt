@@ -1,0 +1,81 @@
+I have qdrant collection hybrid search : text as dense and key:value as bm25
+the collection create is :
+                self.client.create_collection(
+                    collection_name=collection,
+                    vectors_config={
+                        "dense": qmodels.VectorParams(size=dim, distance=qmodels.Distance.COSINE)
+                    },
+                    sparse_vectors_config={
+                        "bm25": qmodels.SparseVectorParams(modifier=qmodels.Modifier.IDF)
+                    },
+                )
+
+the data in collection like:
+
+{"text":"ClaimType=OP | InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | Initial_EncounterType=No Bed + No emergency room | Initial_PayerId=INS574 | Initial_PlanName=Plan 498 | Initial_Claimstatus=Rejected | Initial_PrincipalDiagnosisCode=A01.28 | Initial_SecondaryDiagnosisCode=No Data | Initial_ActivityDenialCode=PRCE-878","source_file":"claims_300.csv","row_index":128,"embedding_model":"mxbai-embed-large:latest","ClaimType":"OP","InitialEncounterStartType":"Elective","Initial_EncounterEndType":"Discharged with approval","Initial_EncounterType":"No Bed + No emergency room","Initial_PayerId":"INS574","Initial_PlanName":"Plan 498","Initial_Claimstatus":"Rejected","Initial_PrincipalDiagnosisCode":"A01.28","Initial_SecondaryDiagnosisCode":"No Data","Initial_ActivityDenialCode":"PRCE-878"}
+
+the query of dense (when the query user not have key:value):
+
+                res = self.client.query_points(
+                    collection_name=self.collection_name,
+                    query=qvec,
+                    limit=int(top_k),
+                    using="dense", # meaning: only consider the dense vector for initial search, ignore BM25 sparse vector for speed, only semantic search. We will check confidence and do hybrid if needed.
+                    with_payload=True,
+                    with_vectors=False,
+                )
+                hits = res.points or [] 
+
+but when send query like paragragh (that mean not key:value), the results from qdrant not have the true row (although the true row is storeed in qdrant)
+
+example:
+user query :
+what is the ActivityDenialCode of :
+This is an outpatient (OP) claim where the initial encounter was elective and ended with discharged with approval. The encounter type was no bed + no emergency room. The claim is associated with payer INS649 under plan Plan 68, and its current status is partially rejected. The principal diagnosis code recorded is A02.43. Secondary diagnosis codes include H04.82, H91.61, G57.39.
+
+the result from qdrant (after apply dense):
+
+[#1 | score=0.8204 | file=claims_300.csv | row=200]
+ClaimType=OP | InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | Initial_EncounterType=No Bed + No emergency room | Initial_PayerId=INS366 | Initial_PlanName=Plan 37 | Initial_Claimstatus=Under Review | Initial_PrincipalDiagnosisCode=A02.00 | Initial_SecondaryDiagnosisCode=A56.45, E95.29 | Initial_ActivityDenialCode=CODE-679
+
+---
+
+[#2 | score=0.8104 | file=claims_300.csv | row=219]
+ClaimType=OP | InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | Initial_EncounterType=No Bed + No emergency room | Initial_PayerId=INS901 | Initial_PlanName=Plan 442 | Initial_Claimstatus=Approved | Initial_PrincipalDiagnosisCode=A02.19 | Initial_SecondaryDiagnosisCode=No Data | Initial_ActivityDenialCode=CODE-029
+
+---
+
+[#3 | score=0.8039 | file=claims_300.csv | row=109]
+ClaimType=OP | InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | Initial_EncounterType=No Bed + No emergency room | Initial_PayerId=INS704 | Initial_PlanName=Plan 310 | Initial_Claimstatus=Under Review | Initial_PrincipalDiagnosisCode=A01.09 | Initial_SecondaryDiagnosisCode=No Data | Initial_ActivityDenialCode=CODE-063
+
+---
+
+[#4 | score=0.8021 | file=claims_300.csv | row=251]
+ClaimType=OP | InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | Initial_EncounterType=No Bed + No emergency room | Initial_PayerId=INS494 | Initial_PlanName=Plan 349 | Initial_Claimstatus=Approved | Initial_PrincipalDiagnosisCode=A02.51 | Initial_SecondaryDiagnosisCode=No Data | Initial_ActivityDenialCode=MISS-949
+
+---
+
+[#5 | score=0.7991 | file=claims_300.csv | row=13]
+ClaimType=OP | InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | Initial_EncounterType=No Bed + No emergency room | Initial_PayerId=INS760 | Initial_PlanName=Plan 239 | Initial_Claimstatus=Under Review | Initial_PrincipalDiagnosisCode=A00.13 | Initial_SecondaryDiagnosisCode=No Data | Initial_ActivityDenialCode=ELIG-047
+
+the data is csv : I convert it to a simple text for dense
+and key:value for bm25
+
+why in case dense , not return the true row in the results of qdrant?
+
+grok:
+
+Embedding Model Limitations: mxbai-embed-large is strong for general semantics, 
+but for domain-specific data like medical/insurance codes, it might not emphasize identifiers as much as needed. 
+If codes are rare or out-of-vocab, they're embedded weakly.
+
+    Model,                          Best For,                               Handles Codes Well?,    Approx. Size,   Open-Source?,2025–2026 Status
+    MedCPT(-v2),                    Biomedical retrieval & search,          Excellent,              Medium,         Yes,Top / SOTA for medical IR
+    SapBERT,                        Medical entity & code semantics,        Very good,              ~110–340M,      Yes,Strong in clinical benchmarks
+    PubMedBERT / Modern variants,   General biomedical text & retrieval,    Good–Very good,         ~110–340M,      Yes,"Reliable, many strong updates"
+    GatorTron,                      Clinical notes / EHR,                   Good,                   Large,          Yes,Excellent for real clinical data
+    mxbai-embed-large(current),     General semantics,                      Weak,                   Large,          Yes,Not domain-adapted
+
+Always Use Hybrid Search for Paragraph Queries: Switch to Qdrant's hybrid query mode 
+(e.g., combine dense and sparse with query=HybridQuery(...) or similar). 
+This would leverage BM25 for keyword hits on terms like "INS649" or "A02.43" extracted implicitly from the paragraph.

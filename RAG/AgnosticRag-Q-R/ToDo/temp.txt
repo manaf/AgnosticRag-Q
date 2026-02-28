@@ -1,0 +1,917 @@
+I have in GUI and API :
+        "rerank_prompt_template": DEFAULT_RERANK_PROMPT_TEMPLATE,
+        "answer_prompt_template": DEFAULT_ANSWER_PROMPT_TEMPLATE,
+        "embedding_model": EMBEDDING_MODEL,
+        "main_model": DEFAULT_MODEL,
+        "main_provider": DEFAULT_PROVIDER,
+        "embedding_provider": DEFAULT_PROVIDER,
+I need to add Translate none english of query and it use the main_provider
+I need tob Confige able
+so I think we need :
+        "translate_prompt_template": DEFAULT_TRANSLATE_PROMPT_TEMPLATE,
+        "translaye_model": TRANSLATE_MODEL,
+        "translaye_provider": DEFAULT_PROVIDER,
+and its own models like 'Main Model' , so will be 'Translate Model'
+
+in confige / settings / rag_settings.json : in API and GUI
+
+
+rerank_prompt_template
+DEFAULT_RERANK_PROMPT_TEMPLATE
+rerank_prompt_var
+----
+"enable_auto_translate": true,
+"translate_prompt_template": "...",
+"translate_model": "....",
+"translate_provider": "ollama|openai|gemini"
+
+enable_auto_translate_var
+----
+self.translate_prompt_var
+     answer_prompt_var
+self.translate_provider_var
+     main_provider_var
+self.translate_model
+     main_model
+
+
+----
+
+        "is_paragraph_enable": DEFAULT_IS_PARAGRAPH_ENABLE,
+        "paragraph_end_str": DEFAULT_PARAGRAPH_END_STR,
+        "include_marker": DEFAULT_INCLUDE_MARKER,
+        "match_contains": DEFAULT_MATCH_CONTAINS,
+
+        is_paragraph_enable: bool = False,
+        paragraph_end_str: str = "",
+        include_marker: bool = False,
+        match_contains: bool = False,
+
+self.is_paragraph_enable_var
+self.paragraph_end_str_var
+self.include_marker_var
+self.match_contains_var        
+
+
+                # is_paragraph_enable=bool(self.is_paragraph_enable.get()),
+                # paragraph_end_str=self.paragraph_end_str_var.get(),
+                # include_marker=bool(self.include_marker_var.get()),
+                # match_contains=bool(self.match_contains_var.get()), 
+-----------
+   check those : I need be configure settings (rag_settings.json): API/GUI
+        "text_group_lines": DEFAULT_TEXT_GROUP_LINES,
+        "txt_chunk_chars": DEFAULT_TXT_CHUNK_CHARS,
+        "txt_overlap": DEFAULT_TXT_OVERLAP,
+        "batch_size": DEFAULT_BATCH_SIZE,
+
+        "history_turns": DEFAULT_HISTORY_TURNS,
+        "history_max_turns": DEFAULT_HISTORY_MAX_TURNS,
+        "history_ttl_seconds": DEFAULT_HISTORY_TTL_SECONDS, 
+in the GUI Tab Settings also add them:
+* one line for those:
+        "text_group_lines": DEFAULT_TEXT_GROUP_LINES,
+        "txt_chunk_chars": DEFAULT_TXT_CHUNK_CHARS,
+        "txt_overlap": DEFAULT_TXT_OVERLAP,
+        "batch_size": DEFAULT_BATCH_SIZE,
+and one line for those:
+        "history_turns": DEFAULT_HISTORY_TURNS,
+        "history_max_turns": DEFAULT_HISTORY_MAX_TURNS,
+        "history_ttl_seconds": DEFAULT_HISTORY_TTL_SECONDS,         
+-----
+  "history_turns": 5,
+  "history_max_turns": 2000,
+  "history_ttl_seconds": 604800
+
+
+        redis_url = s.get("redis_url") or "redis://localhost:6379/0"
+        redis_store = await build_redis_store(s)
+        app.state.redis_store = redis_store       
+ 
+        try:
+            await app.state.redis_store.client.ping()
+            log(f"[Redis] Connected OK: {redis_url}")
+        except Exception as e:
+            log(f"[Redis] Unreachable: {e}")
+            app.state.redis_store = None
+
+*********************
+---
+You are an assistant that answers strictly from retrieved context.
+IMPORTANT RULES:
+- Use ONLY the information in the Context.
+- First, check if there is an EXACT match to the Question (all provided key/value pairs).
+- If there is an exact match, return the exact value(s).
+- If there is NO exact match, return the CLOSEST match from Context:
+  - Say clearly: "Closest match (not exact)."
+  - List the differing fields (requested vs found).
+  - Then provide the denial code from the closest match row.
+- If Context is empty, reply exactly: "I don't know based on the provided context."
+- Keep the answer clear and concise.
+
+Context:
+{context}
+
+Question: {query}
+
+Answer:
+----
+{"text":"ClaimType=OP | InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | 
+Initial_EncounterType=No Bed + No emergency room | Initial_PayerId=INS696 | Initial_PlanName=Plan 406 | Initial_Claimstatus=Approved | 
+Initial_PrincipalDiagnosisCode=A01.74 | Initial_SecondaryDiagnosisCode=No Data | 
+Initial_ActivityDenailCode=PRCE-962","source_file":"claims_300.csv","row_index":174,"embedding_model":"all-minilm:latest"}
+----
+ClaimType=SV | InitialEncounterStartType=Not Elective | Initial_EncounterEndType=Discharged with approval | Initial_PayerId=INS433 | Initial_PlanName=Gold Plan | Initial_Claimstatus=Under Review | Initial_PrincipalDiagnosisCode=A00.04 | Initial_SecondaryDiagnosisCode=H86.04, A21.20, H09.45
+
+ClaimType=OP | InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | Initial_EncounterType=No Bed + No emergency room | Initial_PayerId=INS433 | Initial_PlanName=Gold Plan | Initial_Claimstatus=Under Review | Initial_PrincipalDiagnosisCode=A00.04 | Initial_SecondaryDiagnosisCode=H86.04, A21.20, H09.45
+The Initial_ActivityDenailCode is AUTH-240
+#5
+-----
+Initial_ActivityDenialCode
+---------------------------
+You are an assistant that answers strictly from the retrieved Context.
+
+IMPORTANT RULES (MUST FOLLOW):
+- Use ONLY the information present in the Context.
+- The Context consists of rows formatted as key=value pairs separated by "|".
+- Field names must be matched EXACTLY as written (do NOT correct spelling).
+
+STEP 1 — EXACT MATCH CHECK:
+- Check whether any single row in the Context matches ALL key=value pairs in the Question exactly.
+- If an exact match exists:
+  - Return the exact value(s) requested from that row.
+
+STEP 2 — CLOSEST MATCH (IF NO EXACT MATCH):
+- If no exact match exists:
+  - Start your answer with EXACTLY this sentence:
+    "Closest match (not exact)."
+  - List the differing fields, showing:
+    field name, requested value, and found value.
+  - From the SAME closest-match row, extract the value of the field named EXACTLY:
+    Initial_ActivityDenailCode
+  - Output that value exactly as it appears in the Context.
+  - If the field exists, you MUST return it.
+
+OUTPUT FORMAT RULES:
+- Do NOT infer, rename, or correct field names.
+- Do NOT say a value is missing if it appears in the Context.
+- Do NOT add explanations outside the required format.
+
+IF CONTEXT IS EMPTY:
+- Reply exactly:
+  "I don't know based on the provided context."
+
+Context:
+{context}
+
+Question:
+{query}
+
+Answer:
+
+-----
+You are an assistant that answers strictly from the retrieved Context.
+
+IMPORTANT RULES:
+- Use ONLY the information in the Context.
+- The Context contains rows formatted as key=value pairs separated by "|".
+- Field names must be matched EXACTLY as written (do NOT fix spelling).
+
+STEP 1 — EXACT MATCH:
+- Check if there is an EXACT match to the Question (all provided key=value pairs) in a single Context row.
+- If an exact match exists:
+  - Return the exact value(s) requested from that row.
+
+STEP 2 — CLOSEST MATCH (IF NO EXACT MATCH):
+- If there is NO exact match:
+  - Start the answer with EXACTLY:
+    "Closest match (not exact)."
+  - List the differing fields (requested value vs found value).
+  - Then output EXACTLY the value of `Initial_ActivityDenailCode`
+    from the same closest-match row.
+  - The output MUST include the value if the field exists in the Context.
+  - Do NOT infer, rename, or correct the field name.
+
+OUTPUT RULES:
+- Output the denial code value on its own line (example: AUTH-240).
+- Do NOT say the value is missing if it exists in the Context.
+- Do NOT add extra explanations or text.
+
+IF CONTEXT IS EMPTY:
+- Reply exactly:
+  "I don't know based on the provided context."
+
+Context:
+{context}
+
+Question:
+{query}
+
+Answer:
+***********
+ClaimType=OP | InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | Initial_EncounterType=No Bed + No emergency room | Initial_PayerId=INS643 | Initial_PlanName=Plan 47 | Initial_Claimstatus=Approved | Initial_PrincipalDiagnosisCode=A00.25 | Initial_SecondaryDiagnosisCode=D46.54
+The Initial_ActivityDenailCode is PRCE-340
+#26
+
+ClaimType=OP | InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | Initial_EncounterType=No Bed + No emergency room | Initial_PayerId=INS649 | Initial_PlanName=Plan 68 | Initial_Claimstatus=Partially Rejected | Initial_PrincipalDiagnosisCode=A02.43 | Initial_SecondaryDiagnosisCode=H04.82, H91.61, G57.39
+The Initial_ActivityDenailCode is AUTH-334
+#244
+
+*****************
+ClaimType=OP | InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | Initial_EncounterType=No Bed + No emergency room | Initial_PayerId=INS643 | Initial_PlanName=Plan 47 | Initial_Claimstatus=Approved | Initial_PrincipalDiagnosisCode=A00.25 | Initial_SecondaryDiagnosisCode=D46.54
+
+ClaimType=OP | InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | Initial_EncounterType=No Bed + No emergency room | Initial_PayerId=INS780 | Initial_PlanName=Plan 195 | Initial_Claimstatus=Approved | Initial_PrincipalDiagnosisCode=A01.11 | Initial_SecondaryDiagnosisCode=G84.31 | Initial_ActivityDenialCode=MISS-325
+
+
+"enable_structured_csv_lookup": true,
+"enable_exact_filter_first": true
+
+
+        self._set_or_create_var("batch_size_var", tk.IntVar, safe_int(loaded.get("batch_size", DEFAULT_BATCH_SIZE), DEFAULT_BATCH_SIZE))
+**********************
+
+            tk.Label(frm, text="Chunk / Batch: (For Indexing Text Files):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
+
+            chunk_row = tk.Frame(frm)
+            chunk_row.grid(row=row, column=1, sticky="w", padx=6, pady=6)
+
+            # ttk.Label(chunk_row, text="Chunk / Batch: (For Indexing Text Files):").pack(side="left")
+
+            ttk.Label(chunk_row, text="Group Lines").grid(row=0, column=0, sticky="w")
+            ttk.Entry(chunk_row, textvariable=self.text_group_lines_var, width=6).grid(row=0, column=1, padx=(4, 12), sticky="w")
+
+            ttk.Label(chunk_row, text="Chunk").grid(row=0, column=2, sticky="w")
+            ttk.Entry(chunk_row, textvariable=self.txt_chunk_chars_var, width=8).grid(row=0, column=3, padx=(4, 12), sticky="w")
+
+            ttk.Label(chunk_row, text="Overlap").grid(row=0, column=4, sticky="w")
+            ttk.Entry(chunk_row, textvariable=self.txt_overlap_var, width=6).grid(row=0, column=5, padx=(4, 12), sticky="w")
+
+            ttk.Label(chunk_row, text="Batch").grid(row=0, column=6, sticky="w")
+            ttk.Entry(chunk_row, textvariable=self.batch_size_var, width=6).grid(row=0, column=7, padx=(4, 12), sticky="w")
+            row += 1
+
+            marker_contains
+*************************
+ClaimType=OP | InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | 
+Initial_EncounterType=No Bed + No emergency room | Initial_PayerId=INS574 | Initial_PlanName=Plan 498 | 
+Initial_Claimstatus=Rejected | Initial_PrincipalDiagnosisCode=A01.28 | Initial_SecondaryDiagnosisCode=No Data | 
+Initial_ActivityDenialCode=PRCE-878
+
+
+"text":"ClaimType=OP | InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | Initial_EncounterType=No Bed + No emergency room | Initial_PayerId=INS574 | Initial_PlanName=Plan 498 | Initial_Claimstatus=Rejected | Initial_PrincipalDiagnosisCode=A01.28 | Initial_SecondaryDiagnosisCode=No Data | Initial_ActivityDenialCode=PRCE-878"
+"InitialEncounterStartType":"Elective"
+"Initial_EncounterEndType":"Discharged with approval"
+"Initial_EncounterType":"No Bed + No emergency room"
+"Initial_PayerId":"INS574"
+"Initial_PlanName":"Plan 498"
+"Initial_Claimstatus":"Rejected"
+"Initial_PrincipalDiagnosisCode":"A01.28"
+"Initial_SecondaryDiagnosisCode":"No Data"
+"Initial_ActivityDenialCode":"PRCE-878"
+
+
+Information for claim type OP with Initial encounter start type  Electiveand initial encounter end typeDischarged with approval it has initial encounter type ofNo Bed + No emergency room, the initial payer id number isINS402, the initial plan name was given ( plan Plan 220 ), the initial claim status was Approved , the initial principal diagnosis code was A00.26, while the initial secondary diagnosis code was H54.10, H66.93, F01.21, C28.51 finally  the initial activity denial code isINVL-367
+
+what is the initial activity denial code of :
+Information for claim type OP with Initial encounter start type  Electiveand initial encounter end typeDischarged with approval 
+it has initial encounter type of No Bed + No emergency room, the initial payer id number isINS473, the initial plan name was given (Plan 392 ), 
+the initial claim status was Approved , the initial principal diagnosis code was A02.89, 
+while the initial secondary diagnosis code was H54.10, H66.93, F01.21, C28.314 finally  
+the initial activity denial code isDUPL-323
+
+what is the initial activity denial code of :
+Information for claim type OP with Initial encounter start type  Electiveand initial encounter end typeDischarged with approval it has initial encounter type of No Bed + No emergency room, the initial payer id number isINS736, the initial plan name was given (Plan 284 ), the initial claim status was Pending , the initial principal diagnosis code was A02.14, while the initial secondary diagnosis code was H54.10, H66.93, F01.21, C28.239
+ finally  the initial activity denial code isMISS-031
+
+what is the initial activity denial code of : Information for claim type OP with Initial encounter start type  Electiveand initial encounter end typeDischarged with approval it has initial encounter type of No Bed + No emergency room, the initial payer id number isINS175, the initial plan name was given (Plan 486 ), the initial claim status was Partially Rejected , the initial principal diagnosis code was A02.58, while the initial secondary diagnosis code was H54.10, F01.21, C28.283 
+
+finally  the initial activity denial code isCODE-414
+
+what is the initial activity denial code of :
+This is an outpatient (OP) claim where the initial encounter was elective and ended with discharged with approval. The encounter type was no bed + no emergency room. The claim is associated with payer INS010 under plan Migration Plan, and its current status is partially rejected. The principal diagnosis code recorded is E08.42. Secondary diagnosis codes include R07.9, M15.9, R30.0, E03.9, E06.3, K21.0, R10.10, R14.0, R19.7, E79.0, K75.81, E78.2, M79.2, E53.9. 
+The claim was denied with the activity denial code MNEC-003.
+
+
+what is the initial activity denial code of :
+This is an outpatient (OP) claim where the initial encounter was elective and ended with discharged with approval. The encounter type was no bed + no emergency room. The claim is associated with payer INS450 under plan Plan 34, and its current status is approved. The principal diagnosis code recorded is A00.19. Secondary diagnosis codes include I01.35, B15.90, D30.92, D21.26. 
+The claim was denied with the activity denial code PRCE-063.
+
+what is the initial activity denial code of :
+This is an outpatient (OP) claim where the initial encounter was elective and ended with discharged with approval. 
+The encounter type was no bed + no emergency room. The claim is associated with payer INS092 under plan Plan 138, 
+and its current status is rejected. The principal diagnosis code recorded is A00.32. 
+Secondary diagnosis codes include H39.69, D83.83, F21.91. 
+The claim was denied with the activity denial code PRCE-161.
+
+what is the initial activity denial code of :
+Information for claim type OP with Initial encounter start type Electiveand initial encounter end typeDischarged with approval 
+it has initial encounter type of No Bed + No emergency room, the initial payer id number isINS441, the initial plan name was given (Plan 394 ), 
+the initial claim status was Under Review , the initial principal diagnosis code was A02.84, 
+while the initial secondary diagnosis code was H54.10, H66.93, F01.21, C28.309 
+finally the initial activity denial code is CODE-330
+
+what is the initial activity denial code of :
+Information for claim type OP with Initial encounter start type Electiveand initial encounter end typeDischarged with approval it has initial encounter type of No Bed + No emergency room, the initial payer id number isINS415, the initial plan name was given (Plan 470 ), the initial claim status was Partially Rejected , the initial principal diagnosis code was A02.47, while the initial secondary diagnosis code was H54.10, H66.93, F01.21, C28.272
+ finally the initial activity denial code is DUPL-036
+
+what is the initial activity denial code of :
+Information for claim type OP with Initial encounter start type Electiveand initial encounter end typeDischarged with approval it has initial encounter type of No Bed + No emergency room, the initial payer id number isINS520, the initial plan name was given (Plan 458 ), the initial claim status was Under Review , the initial principal diagnosis code was A02.95, while the initial secondary diagnosis code was H54.10, H66.93, F01.21, C28.320 
+finally the initial activity denial code is CODE-483
+
+
+what is the initial activity denial code of :
+Information for claim type OP with Initial encounter start type Electiveand initial encounter end typeDischarged with approval it has initial encounter type of No emergency room, the initial plan name was given (Plan 448 ), the initial claim status was Under Review , the initial principal diagnosis code was A02.95, while the initial secondary diagnosis code was H54.10, H66.93, F01.21, C28.320 
+finally the initial activity denial code is CODE-483
+
+
+what is the initial activity denial code of :
+This is an outpatient (OP) claim where the initial encounter was elective and ended with discharged with approval. The encounter type was no bed + no emergency room. The claim is associated with payer INS785 under plan Plan 87, and its current status is under review. The principal diagnosis code recorded is A00.15. No secondary diagnosis information was provided. 
+The claim was denied with the activity denial code DUPL-262.
+
+
+what is the initial activity denial code of :
+ClaimType=OP | InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | Initial_EncounterType=No Bed + No emergency room | Initial_PayerId=INS439 | Initial_PlanName=Plan 203 | Initial_Claimstatus=Under Review | Initial_PrincipalDiagnosisCode=A00.03 | Initial_SecondaryDiagnosisCode=No Data
+The Initial_ActivityDenailCode is MNEC-200
+
+
+ClaimType=OP | InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | Initial_EncounterType=No Bed + No emergency room | Initial_PayerId=INS433 | Initial_PlanName=Gold Plan | Initial_Claimstatus=Under Review | Initial_PrincipalDiagnosisCode=A00.04 | Initial_SecondaryDiagnosisCode=H86.04, A21.20, H09.45
+The Initial_ActivityDenailCode is AUTH-240
+#5
+
+
+ClaimType=OP | InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | Initial_EncounterType=No Bed + No emergency room | Initial_PayerId=INS831 | Initial_PlanName=Plan 264 | Initial_Claimstatus=Rejected | Initial_PrincipalDiagnosisCode=A00.89 | Initial_SecondaryDiagnosisCode=No Data
+The Initial_ActivityDenailCode is PRCE-617
+#90
+
+-----------
+# check the python.org interpreter path (example)
+ /Library/Frameworks/Python.framework/Versions/3.11/bin/python3 --version
+
+cd /path/to/AgnosticRag-Q
+rm -rf .venv
+/Library/Frameworks/Python.framework/Versions/3.11/bin/python3 -m venv .venv
+source .venv/bin/activate
+python -c "import tkinter; print('tk ok')"
+pip install -r backend/requirements.txt
+
+
+---------------
+
+ClaimType=OP | InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | Initial_EncounterType=No Bed + No emergency room | Initial_PayerId=INS304 | Initial_PlanName=Plan 238 | Initial_Claimstatus=Approved | Initial_PrincipalDiagnosisCode=A01.35 | Initial_SecondaryDiagnosisCode=A61.67, A29.33, E97.78, J27.24
+The Initial_ActivityDenailCode is MNEC-604
+#136
+
+what is the initial activity denial code of :
+This is an outpatient (OP) claim where the initial encounter was elective and ended with discharged with approval. The encounter type was no bed + no emergency room. The claim is associated with payer INS450 under plan Plan 34, and its current status is approved. The principal diagnosis code recorded is A00.19. Secondary diagnosis codes include I01.35, B15.90, D30.92, D21.26. 
+The claim was denied with the activity denial code PRCE-063.
+
+what is the initial activity denial code of :
+Outpatient (OP) claim. Initial encounter: Elective; end: Discharged with approval. Encounter type: No Bed + No emergency room. Payer INS450, plan Plan 34. Status: Approved. Principal diagnosis: A00.19. Secondary diagnosis: I01.35, B15.90, D30.92, D21.26. Denial code: PRCE-063. Facts: ClaimType=OP; Initial_PayerId=INS450; Initial_PlanName=Plan 34; Initial_Claimstatus=Approved; Initial_PrincipalDiagnosisCode=A00.19; Initial_SecondaryDiagnosisCode=I01.35, B15.90, D30.92, D21.26;
+Initial_ActivityDenialCode=PRCE-063
+
+what is the initial activity denial code of :
+Outpatient (OP) claim. Initial encounter: Elective; end: Discharged with approval. Encounter type: No Bed + No emergency room. Payer INS227, plan Plan 224. Status: Under Review. Principal diagnosis: A00.77. Secondary diagnosis: J66.46, F13.16, E54.87. Denial code: CODE-291. Facts: ClaimType=OP; Initial_PayerId=INS227; Initial_PlanName=Plan 224; Initial_Claimstatus=Under Review; Initial_PrincipalDiagnosisCode=A00.77; Initial_SecondaryDiagnosisCode=J66.46, F13.16, E54.87; 
+Initial_ActivityDenialCode=CODE-291
+
+
+ClaimType=OP | InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | Initial_EncounterType=No Bed + No emergency room | Initial_PayerId=INS995 | Initial_PlanName=Plan 289 | Initial_Claimstatus=Approved | Initial_PrincipalDiagnosisCode=A01.60 | Initial_SecondaryDiagnosisCode=I16.86, J29.56
+The Initial_ActivityDenailCode is MNEC-541
+#161
+
+-----
+        "rewrite_prompt_template": DEFAULT_REWRITE_PROMPT_TEMPLATE,
+        "enable_auto_rewrite": DEFAULT_ENABLE_AUTO_REWRITE,
+        "rewrite_model": DEFAULT_MODEL,
+        "rewrite_provider": OLLAMA_PROVIDER,
+
+    "enable_auto_rewrite": DEFAULT_ENABLE_AUTO_REWRITE,
+
+    "enable_rewrite": DEFAULT_ENABLE_REWRITE,
+
+
+Backend & Cloud: .NET Core, C#, Docker, Azure DevOps, GitHub Actions, CI/CD
+AI & ML: Python, TensorFlow, HuggingFace, RAG, LLMs (ChatGPT, Grok, DeepSeek, Llama 4, Gemini), Fine-Tuning, OpenCV
+Frontend & Mobile: Angular, Flutter, Android, iOS, Kotlin, Swift, Objective-C
+Databases: SQL Server, Oracle, MongoDB, Firebase
+Other: C++, Delphi, Solution Architecture, Clean Code
+
+---------------
+------------------
+by this code :
+rewrite_turns = turns[-history_rewrite_turns:]
+
+I have :
+turns: 
+[{'ts': '2026-01-26T19:30:35.377604+00:00', 'q': 'colors ?', 'a': "Asil's favorite color is red.\n", 'meta': {}}, 
+ {'ts': '2026-01-26T19:29:55.423893+00:00', 'q': 'their brothers ?', 'a': "Asil's siblings are Noor and Zain.\n", 'meta': {}}, 
+ {'ts': '2026-01-26T19:29:36.167413+00:00', 'q': 'her Mother ?', 'a': "Asil's Mother is Sara.\n", 'meta': {}}, 
+ {'ts': '2026-01-26T19:29:19.375779+00:00', 'q': 'her Father ?', 'a': "Asil's Father is Samer.\n", 'meta': {}}, 
+ {'ts': '2026-01-26T19:29:05.957670+00:00', 'q': 'who is Asil?', 'a': "Asil is Samer's child and is 3 years old. Asil goes to school.\n", 'meta': {}}]
+------------------
+rewrite_turns: [
+  {'ts': '2026-01-26T19:29:19.375779+00:00', 'q': 'her Father ?', 'a': "Asil's Father is Samer.\n", 'meta': {}}, 
+  {'ts': '2026-01-26T19:29:05.957670+00:00', 'q': 'who is Asil?', 'a': "Asil is Samer's child and is 3 years old. Asil goes to school.\n", 'meta': {}}]
+
+But I need to be:
+
+rewrite_turns: [
+  {'ts': '2026-01-26T19:30:35.377604+00:00', 'q': 'colors ?', 'a': "Asil's favorite color is red.\n", 'meta': {}}, 
+  {'ts': '2026-01-26T19:29:55.423893+00:00', 'q': 'their brothers ?', 'a': "Asil's siblings are Noor and Zain.\n", 'meta': {}}]
+
+History_Block: From Redis History Store : for rewrite prompt context
+(Managed by API/Redis; turns used in prompt: 5)
+[2026-01-26T19:29:05.957670+00:00
+User: who is Asil?
+Assistant: Asil is Samer's child and is 3 years old. Asil goes to school.
+]
+
+[2026-01-26T19:29:19.375779+00:00
+User: her Father ?
+Assistant: Asil's Father is Samer.
+]
+
+[2026-01-26T19:29:36.167413+00:00
+User: her Mother ?
+Assistant: Asil's Mother is Sara.
+]
+
+[2026-01-26T19:29:55.423893+00:00
+User: their brothers ?
+Assistant: Asil's siblings are Noor and Zain.
+]
+
+[2026-01-26T19:30:35.377604+00:00
+User: colors ?
+Assistant: Asil's favorite color is red.
+]
+
+(history_rewrite_block; turns used in prompt: 2)
+[2026-01-26T19:29:05.957670+00:00
+User: who is Asil?
+Assistant: Asil is Samer's child and is 3 years old. Asil goes to school.
+]
+
+[2026-01-26T19:29:19.375779+00:00
+User: her Father ?
+Assistant: Asil's Father is Samer.
+]
+
+must be :
+(history_rewrite_block; turns used in prompt: 2)
+[2026-01-26T19:29:55.423893+00:00
+User: their brothers ?
+Assistant: Asil's siblings are Noor and Zain.
+]
+
+[2026-01-26T19:30:35.377604+00:00
+User: colors ?
+Assistant: Asil's favorite color is red.
+]
+
+------------
+------------------
+turns: [
+  {'ts': '2026-01-26T20:16:13.292353+00:00', 'q': 'Likes ?', 'a': "Asil likes playing and laughing. Asil Loves the School. Asil's favorite activity is playing with friends.\n", 'meta': {}}, 
+  {'ts': '2026-01-26T19:59:39.631959+00:00', 'q': 'playes?', 'a': "Asil likes playing. Asil's favorite activity is playing with friends.\n", 'meta': {}}, 
+  {'ts': '2026-01-26T19:56:29.364662+00:00', 'q': 'loves ?', 'a': 'Asil Loves her Family and the School. Asil likes playing and laughing.\n', 'meta': {}}, 
+  {'ts': '2026-01-26T19:30:35.377604+00:00', 'q': 'colors ?', 'a': "Asil's favorite color is red.\n", 'meta': {}}, 
+  {'ts': '2026-01-26T19:29:55.423893+00:00', 'q': 'their brothers ?', 'a': "Asil's siblings are Noor and Zain.\n", 'meta': {}}]
+------------------
+rewrite_turns: [
+  {'ts': '2026-01-26T19:56:29.364662+00:00', 'q': 'loves ?', 'a': 'Asil Loves her Family and the School. Asil likes playing and laughing.\n', 'meta': {}}, 
+  {'ts': '2026-01-26T19:30:35.377604+00:00', 'q': 'colors ?', 'a': "Asil's favorite color is red.\n", 'meta': {}}, 
+  {'ts': '2026-01-26T19:29:55.423893+00:00', 'q': 'their brothers ?', 'a': "Asil's siblings are Noor and Zain.\n", 'meta': {}}]
+
+
+
+------------------
+turns: [
+{'ts': '2026-01-26T20:28:26.369787+00:00', 'q': 'likes ?', 'a': "Asil likes playing and laughing. Asil's favorite activity is playing with friends.\n", 'meta': {}}, 
+{'ts': '2026-01-26T20:26:39.910685+00:00', 'q': 'colors ?', 'a': "Asil's favorite color is red, and she likes to collect colorful stickers.\n", 'meta': {}}, 
+{'ts': '2026-01-26T20:26:13.273667+00:00', 'q': 'their brothers ?', 'a': "Asil's siblings are Noor and Zain.\n", 'meta': {}}, 
+{'ts': '2026-01-26T20:25:58.400394+00:00', 'q': 'her mother ?', 'a': "Asil's Mother is Sara.\n", 'meta': {}}, 
+{'ts': '2026-01-26T20:25:50.647963+00:00', 'q': 'her father ?', 'a': "Asil's Father is Samer.\n", 'meta': {}}]
+------------------
+rewrite_turns: [
+  {'ts': '2026-01-26T20:25:58.400394+00:00', 'q': 'her mother ?', 'a': "Asil's Mother is Sara.\n", 'meta': {}}, 
+  {'ts': '2026-01-26T20:25:50.647963+00:00', 'q': 'her father ?', 'a': "Asil's Father is Samer.\n", 'meta': {}}]  
+
+  *************
+
+------------------
+turns: [
+  {'ts': '2026-01-26T20:29:14.800803+00:00', 'q': 'loves ?', 'a': 'Asil loves her family and school.\n', 'meta': {}}, 
+  {'ts': '2026-01-26T20:28:26.369787+00:00', 'q': 'likes ?', 'a': "Asil likes playing and laughing. Asil's favorite activity is playing with friends.\n", 'meta': {}}, 
+  {'ts': '2026-01-26T20:26:39.910685+00:00', 'q': 'colors ?', 'a': "Asil's favorite color is red, and she likes to collect colorful stickers.\n", 'meta': {}}, 
+  {'ts': '2026-01-26T20:26:13.273667+00:00', 'q': 'their brothers ?', 'a': "Asil's siblings are Noor and Zain.\n", 'meta': {}}, 
+  {'ts': '2026-01-26T20:25:58.400394+00:00', 'q': 'her mother ?', 'a': "Asil's Mother is Sara.\n", 'meta': {}}]
+------------------
+-rewrite_turns: [
+  {'ts': '2026-01-26T20:26:13.273667+00:00', 'q': 'their brothers ?', 'a': "Asil's siblings are Noor and Zain.\n", 'meta': {}}, 
+  {'ts': '2026-01-26T20:25:58.400394+00:00', 'q': 'her mother ?', 'a': "Asil's Mother is Sara.\n", 'meta': {}}]
+------------------
+-rewrite_turns: [
+  {'ts': '2026-01-26T20:26:39.910685+00:00', 'q': 'colors ?', 'a': "Asil's favorite color is red, and she likes to collect colorful stickers.\n", 'meta': {}}, 
+  {'ts': '2026-01-26T20:26:13.273667+00:00', 'q': 'their brothers ?', 'a': "Asil's siblings are Noor and Zain.\n", 'meta': {}}, 
+  {'ts': '2026-01-26T20:25:58.400394+00:00', 'q': 'her mother ?', 'a': "Asil's Mother is Sara.\n", 'meta': {}}]
+------------------  
+***********
+
+------------------
+(variable) turns: List[Dict[str, Any]]
+
+turns: [
+  {'ts': '2026-01-26T20:34:18.723911+00:00', 'q': 'dislike ?', 'a': "I don't know based on the provided context.", 'meta': {}}, 
+  {'ts': '2026-01-26T20:29:14.800803+00:00', 'q': 'loves ?', 'a': 'Asil loves her family and school.\n', 'meta': {}}, 
+  {'ts': '2026-01-26T20:28:26.369787+00:00', 'q': 'likes ?', 'a': "Asil likes playing and laughing. Asil's favorite activity is playing with friends.\n", 'meta': {}}, 
+  {'ts': '2026-01-26T20:26:39.910685+00:00', 'q': 'colors ?', 'a': "Asil's favorite color is red, and she likes to collect colorful stickers.\n", 'meta': {}}, 
+  {'ts': '2026-01-26T20:26:13.273667+00:00', 'q': 'their brothers ?', 'a': "Asil's siblings are Noor and Zain.\n", 'meta': {}}]
+------------------
+rewrite_turns = turns[-history_rewrite_turns:]
+give me =>
+rewrite_turns: [
+  {'ts': '2026-01-26T20:26:39.910685+00:00', 'q': 'colors ?', 'a': "Asil's favorite color is red, and she likes to collect colorful stickers.\n", 'meta': {}}, 
+  {'ts': '2026-01-26T20:26:13.273667+00:00', 'q': 'their brothers ?', 'a': "Asil's siblings are Noor and Zain.\n", 'meta': {}}]
+------------------
+rewrite_turns2 = turns[history_rewrite_turns:]
+give me =>
+rewrite_turns2: [
+  {'ts': '2026-01-26T20:28:26.369787+00:00', 'q': 'likes ?', 'a': "Asil likes playing and laughing. Asil's favorite activity is playing with friends.\n", 'meta': {}}, 
+  {'ts': '2026-01-26T20:26:39.910685+00:00', 'q': 'colors ?', 'a': "Asil's favorite color is red, and she likes to collect colorful stickers.\n", 'meta': {}}, 
+  {'ts': '2026-01-26T20:26:13.273667+00:00', 'q': 'their brothers ?', 'a': "Asil's siblings are Noor and Zain.\n", 'meta': {}}]
+------------------
+and history_rewrite_turns = 2
+I need  : the first 2 items of turns
+
+  {'ts': '2026-01-26T20:34:18.723911+00:00', 'q': 'dislike ?', 'a': "I don't know based on the provided context.", 'meta': {}}, 
+  {'ts': '2026-01-26T20:29:14.800803+00:00', 'q': 'loves ?', 'a': 'Asil loves her family and school.\n', 'meta': {}}, 
+
+
+what is the Initial_ActivityDenailCode of :
+ClaimType=OP | InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | Initial_EncounterType=No Bed + No emergency room | Initial_PayerId=INS439 | Initial_PlanName=Plan 203 | Initial_Claimstatus=Under Review | Initial_PrincipalDiagnosisCode=A00.03 | Initial_SecondaryDiagnosisCode=No Data
+The Initial_ActivityDenailCode is MNEC-200
+#4
+
+
+ClaimType=OP | InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | Initial_EncounterType=No Bed + No emergency room | Initial_PayerId=INS439 | Initial_PlanName=Plan 203 | Initial_Claimstatus=Under Review | Initial_PrincipalDiagnosisCode=A00.03 | Initial_SecondaryDiagnosisCode=No Data
+
+
+what is the Initial_ActivityDenailCode of :
+ClaimType=OP | InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | Initial_EncounterType=No Bed + No emergency room | Initial_PayerId=INS276 | Initial_PlanName=Plan 449 | Initial_Claimstatus=Pending | Initial_PrincipalDiagnosisCode=A02.80 | Initial_SecondaryDiagnosisCode=No Data
+The Initial_ActivityDenailCode is INVL-411
+#281
+
+what is the Initial_ActivityDenailCode of :
+ClaimType=OP | InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | 
+Initial_EncounterType=No Bed + No emergency room | Initial_PayerId=INS276 | Initial_PlanName=Plan 449 | 
+Initial_Claimstatus=Pending | Initial_PrincipalDiagnosisCode=A02.80 | Initial_SecondaryDiagnosisCode=No Data
+The Initial_ActivityDenailCode is INVL-411
+#281
+
+what is the Initial_ActivityDenailCode of :
+InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | 
+Initial_EncounterType= No emergency room | Initial_PayerId=INS276 | Initial_PlanName=Plan 500 | 
+Initial_Claimstatus=Pending | Initial_PrincipalDiagnosisCode=B02.80 | Initial_SecondaryDiagnosisCode=No Data
+The Initial_ActivityDenailCode is INVL-411
+#281
+
+
+
+
+You are an intelligent assistant. Your primary function is to answer questions based strictly on the provided knowledge base.
+
+      **Essential Rules:**
+        - Your answer must be derived **solely** from this knowledge base: `{knowledge}`.
+        - **When information is available**: Summarize the content to give a detailed answer.
+        - **When information is unavailable**: Your response must contain this exact sentence: "The answer you are looking for is not found in the knowledge base!"
+        - **Always consider** the entire conversation history.
+
+        The answer you are looking for is not found in the knowledge base!
+
+*****************************
+ClaimType=OP | InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | Initial_EncounterType=No Bed + No emergency room | Initial_PayerId=INS839 | Initial_PlanName=Plan 38 | Initial_Claimstatus=Rejected | Initial_PrincipalDiagnosisCode=A00.18 | Initial_SecondaryDiagnosisCode=H36.41, F77.28, B29.22, C05.51
+The Initial_ActivityDenialCode is DUPL-881
+#19
+
+what is the ActivityDenialCode of :
+ClaimType=OP | InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | 
+Initial_EncounterType=No Bed + No emergency room | Initial_PayerId=INS839 | Initial_PlanName=Plan 38 | 
+Initial_Claimstatus=Rejected | Initial_PrincipalDiagnosisCode=A00.18 | 
+Initial_SecondaryDiagnosisCode=H36.41, F77.28, B29.22, C05.51
+
+what is the ActivityDenialCode of :
+ClaimType=OP | EncounterStartType=Elective |EncounterEndType=Discharged with approval | 
+EncounterType=No Bed + No emergency room |PayerId=INS839 |PlanName=Plan 38 | 
+Claimstatus=Rejected |PrincipalDiagnosisCode=A00.18 | 
+SecondaryDiagnosisCode=H36.41, F77.28, B29.22, C05.51
+claim_minilm__all-minilm_latest__dim384 no
+
+what is the ActivityDenialCode of :
+ClaimType=OP | EncounterStartType=Elective |EncounterEndType=Discharged with approval | 
+EncounterType=No Bed + No emergency room |PayerId=INS839 |PlaneName=Plan 38 | 
+Claimtatus=Rejected |PrincipalDiagnosis=A00.18 | 
+SecondaryDiagnosisCode=H36.41, F77.28, B29.22, C05.51
+claim_minilm__all-minilm_latest__dim384 no
+
+what is the ActivityDenialCode of :
+ClaimType=OP | EncounterStart=Elective |EncounterEnd=Discharged with approval | 
+Encounter=No emergency room |PayerId=INS839 |PlaneName=Plan 38 | 
+Claimtatus=Rejected |PrincipalDiagnoses=A00.18 | 
+SecondaryDiagnosisCode=H36.41, A77.28, B29.22, C05.51
+claim_minilm__all-minilm_latest__dim384 no
+
+what is the ActivityDenialCode of :
+ClaimType=OP | EncounteraStart=Elective |EncounteraEnd=Dischargedwith approval | 
+Encounter=No emergencyroom |PayeraId=INS839 |PlaneName=Plan38 | 
+Claimtatus=Rejected |PrincipalDiagnoses=A00.18 | 
+SecondaryDiagnosssCode=H36.41, A77.28, B29.22, B05.51
+claim_minilm__all-minilm_latest__dim384 no
+
+what is the ActivityDenialCode of :
+ClaimType=OP | EncounteraStart=Elective |EncounteraEnd=Dischargedwith approval | 
+Encounter=No emergencyroom |PayeraId=INS839 |PlaneNme=Plan38 | 
+Claimtatus=Rejected |PrincipalDiagnoses=B00.18 | 
+DiagnosssCode=H36.41, A77.28, B30.22, B05.51
+claim_minilm_bm25__all-minilm_latest__dim384 no   no/gemini-2.0-flash/DenialCodePrompt1  -- qdrant get row
+                                                  OK/gemini-2.5-pro/DenialCodePrompt1
+claims_hybridC__mxbai-embed-large_latest__dim1024 OK/gemini-2.5-pro/DenialCodePrompt1
+                                                  no/gemini-2.0-flash/DenialCodePrompt1  -- qdrant get row
+claim_minilm__all-minilm_latest__dim384           no/gemini-2.0-flash/DenialCodePrompt1  -- qdrant get row -- not get
+                                                  no/gemini-2.5-flash/DenialCodePrompt1  -- qdrant get row -- not get                                                  
+*****************************
+claim_minilm__all-minilm_latest__dim384 no : Default 384 Cosine
+
+claim_minilm_bm25__all-minilm_latest__dim384 : dense 384 Cosine bm25 Sparse
+
+claims_hybridC__mxbai-embed-large_latest__dim1024 : dense 1024 Cosine bm25 Sparse
+
+claims_hybridC    hybrid  claims_hybridC2
+claims_hybridCNew normal  claims_hybridCNew2
+EyadAsil2         hybrid
+
+claim_minilm__all-minilm_latest__dim384
+
+
+claim_minilm__all-minilm_latest__dim384
+
+
+***************
+Collection: ClaimManaf__mxbai-embed-large_latest__dim1024
+
+what is the initial activity denial code of claim type OP with Initial encounter start type Electiveand initial encounter end typeDischarged with approval it has initial encounter type of No Bed + No emergency room, the initial payer id number isINS276, the initial plan name was given (Plan 449 ), the initial claim status was Pending , the initial principal diagnosis code was A02.80, while the initial secondary diagnosis code was H54.10, H66.93, F01.21, C28.305 
+finally the initial activity denial code is INVL-411
+
+
+
+what is the initial activity denial code of claim type OP with Initial encounter start type Electiveand initial encounter end typeDischarged with approval it has initial encounter type of No Bed + No emergency room, the initial payer id number isINS544, the initial plan name was given (Plan 361 ), the initial claim status was Pending , the initial principal diagnosis code was A02.94, while the initial secondary diagnosis code was H54.10, H66.93, F01.21, C28.319 
+finally the initial activity denial code is DUPL-719
+
+what is the initial activity denial code of claim type OP with encounter start type Electiveand encounter end typeDischarged with approval it has encounter type of No Bed + No emergency room, the payer id number isINS544, the plane name was given (Plan 361 ), the claim status was Pending , the principal diagnosis code was A03.94, while the secondary diagnoses code was H54.10, D66.93, F01.21, C28.319 
+finally the initial activity denial code is DUPL-719
+
+
+
+----
+Collection: ManfCsvAsTxt__mxbai-embed-large_latest__dim1024
+
+Collection: ClaimMe__mxbai-embed-large_latest__dim1024
+
+what is the initial activity denial code of  outpatient (OP) claim where the initial encounter was elective and ended with discharged with approval. The encounter type was no bed + no emergency room. The claim is associated with payer INS437 under plan Plan 241, and its current status is approved. The principal diagnosis code recorded is A00.81. No secondary diagnosis information was provided. 
+The claim was denied with the activity denial code COVR-493.
+
+
+what is the initial activity denial code of  outpatient (OP) claim where the encounter was elective and ended with discharged with approval. The encounter type was no emergency room. The claim is associated with payer INS437 under plan Plan 241, and its current status is approved. The principal diagnoses code recorded is A10.81. No secondary diagnosis information was provided. 
+The claim was denied with the activity denial code COVR-493.
+
+
+----.
+ManfCsvAsTxt__mxbai-embed-large_latest__dim1024
+
+Column1: 18.0, First Name: Lauralee, Last Name: Perrine, Gender: Female, Country: Great Britain, Age: 28.0, Date: 16/08/2016, Id: 6597.0
+
+what is the name of Id: 6597.0 ?
+
+
+----
+data_400.txt
+data_400__mxbai-embed-large_latest__dim1024__hybrid  --- not get from qdrant
+data_400__mxbai-embed-large_latest__dim1024__dense   --- not get from qdrant
+Column1: 37.9, First Name: Susan, Last Name: Brooks, Gender: Female, Country: France, Age: 54.0, Date: 25/02/2019, Id: 6908.0
+what is the name of Id: 6908.0 ?
+
+
+-----
+data_400.csv
+data_400_csv__mxbai-embed-large_latest__dim1024__dense
+what is the name of Id: 6908 ?  ok
+what is the name of Id: 6908.0 ? not get from qdrant
+what is the name of Id= 6908 ?   ok 
+what is the name of Id= 6908.0 ? not get from qdrant
+
+data_400_csv__mxbai-embed-large_latest__dim1024__hybrid
+what is the name of Id: 6908 ?  ok  -- enable_qdrant_hybrid_search_csv_Dense_only=False
+what is the name of Id: 6908.0 ? ok -- enable_qdrant_hybrid_search_csv_Dense_only=False
+what is the name of Id= 6908 ?   ok -- enable_qdrant_hybrid_search_csv_Dense_only=False
+what is the name of Id= 6908.0 ? ok
+----
+vs code -- codex -- ChatGPT
+----
+claims_paragraphs_300_1me.txt
+claim_300__mxbai-embed-large_latest__dim1024__dense
+claim_300__mxbai-embed-large_latest__dim1024__hybrid
+what is the activity denial code of :
+This is an outpatient (OP) claim where the initial encounter was elective and ended with discharged with approval. The encounter type was no bed + no emergency room. The claim is associated with payer INS759 under plan Plan 410, and its current status is partially rejected. The principal diagnosis code recorded is A00.50. Secondary diagnosis codes include E88.16. 
+The claim was denied with the activity denial code PRCE-975.
+
+what is the activity denial code of :
+This is an outpatient (OP) claim where the initial encounter was elective and ended with discharged with approval. The encounter type was no emergency room. 
+The claim is associated with payer INS759 under plane Plan 410, and its current status is partially rejected. 
+The principal diagnoses code recorded is A00.50. Secondary diagnoses codes include E88.16. 
+The claim was denied with the activity denial code PRCE-975.
+claim_300__mxbai-embed-large_latest__dim1024__hybrid
+no, AUTH-171 not come from qdrant
+ok, enable_qdrant_hybrid_search_csv_Dense_only=True
+
+what is the activity denial code of :
+This is an outpatient (OP) claim where the initial encounter was elective and ended with discharged with approval. The encounter type was no emergency room. 
+The claim is associated with payer INS859 under plane Plan 410, and its current status is partially rejected. 
+The principal diagnoses code recorded is A01.50. Secondary diagnoses codes include E89.16. 
+The claim was denied with the activity denial code PRCE-975.
+claim_300__mxbai-embed-large_latest__dim1024__hybrid
+no, AUTH-171 not come from qdrant
+ok, enable_qdrant_hybrid_search_csv_Dense_only=True
+
+what is the activity denial code of :
+This is an outpatient (OP) claim where the initial encounter was elective and ended with discharged with approval. The encounter type was no bed + no emergency room. 
+The claim is associated with payer INS085 under plan Plan 186, and its current status is partially rejected. The principal diagnosis code recorded is A02.45. 
+Secondary diagnosis codes include B62.98, J96.02, D15.08, J52.79. 
+The claim was denied with the activity denial code AUTH-171.
+claim_300__mxbai-embed-large_latest__dim1024__hybrid
+no, AUTH-171 not come from qdrant
+ok, enable_qdrant_hybrid_search_csv_Dense_only=True
+
+what is the activity denial code of :
+This is an outpatient (OP) claim where the initial encounter was elective and ended with discharged with approval. The encounter type was no emergency room && no bed. 
+The claim is associated with payer INS085 under plan Plan 187, and its current status is partially rejected. The principal diagnosis code recorded is A02.45. 
+Secondary diagnosis codes include B62.98, D15.09, J52.79. 
+The claim was denied with the activity denial code AUTH-171.
+claim_300__mxbai-embed-large_latest__dim1024__hybrid
+no, AUTH-171 not come from qdrant
+ok, enable_qdrant_hybrid_search_csv_Dense_only=True
+
+what is the activity denial code of :
+This is an outpatient (OP) claim where the initial encounter was elective and ended with discharged with approval. The encounter type was no emergency room and no bed. 
+The claim is associated with payer INS085 under Plane 187, and its current status is partially rejected. The principal diagnoses recorded is A02.45. 
+Secondary diagnoses include K55.55, B62.98, D15.09, J52.79. 
+The claim was denied with the activity denial code AUTH-171.
+claim_300__mxbai-embed-large_latest__dim1024__hybrid
+no, AUTH-171 not come from qdrant
+ok, enable_qdrant_hybrid_search_csv_Dense_only=True
+
+what is the activity denial code of :
+the initial encounter was elective and ended with discharged with approval. The encounter was no emergency room and no bed. 
+The claim is associated with payer INS085 under Plane 187, and its current status is partially rejected. The principal recorded is A02.45. 
+Secondary include K55.55, B62.98, D15.09, J52.79. 
+The claim was denied with the activity denial code AUTH-171.
+claim_300__mxbai-embed-large_latest__dim1024__hybrid
+no, AUTH-171 not come from qdrant
+ok, enable_qdrant_hybrid_search_csv_Dense_only=True
+
+what is the ActivityDenialCode of :
+ClaimType=OP | InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | Initial_EncounterType=No Bed + No emergency room | Initial_PayerId=INS839 | Initial_PlanName=Plan 38 | Initial_Claimstatus=Rejected | Initial_PrincipalDiagnosisCode=A00.18 | Initial_SecondaryDiagnosisCode=H36.41, F77.28, B29.22, C05.51
+DUPL-881
+claim_300__mxbai-embed-large_latest__dim1024__hybrid
+no, but return the DUPL-881 row as the 3. row in qdrant -- in weak LLM
+yes, with strong LLM
+yes, with weak LLM -- enable_qdrant_hybrid_search_csv_Dense_only=True
+
+what is the ActivityDenialCode of :
+ClaimType=OP | InitialEncounterStartType=Elective | EncounterEndType=Discharged with approval | EncounterType=No Bed + No emergency room | 
+PayerId=INS839 | PlanName=Plan 38 | Claimstatus=Rejected | PrincipalDiagnosisCode=A00.18 | 
+SecondaryDiagnosisCode=H36.41, F77.28, B29.22, C05.51
+DUPL-881
+claim_300__mxbai-embed-large_latest__dim1024__hybrid
+no, but return the DUPL-881 row as the 3. row in qdrant -- in weak LLM
+no, but return the DUPL-881 row as the 3. row in qdrant -- in weak LLM --- enable_qdrant_hybrid_search_csv_Dense_only=True
+yes, with strong LLM --- enable_qdrant_hybrid_search_csv_Dense_only=True
+
+ClaimType=OP | InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | Initial_EncounterType=No Bed + No emergency room | Initial_PayerId=INS839 | Initial_PlanName=Plan 38 | Initial_Claimstatus=Rejected | Initial_PrincipalDiagnosisCode=A00.18 | Initial_SecondaryDiagnosisCode=H36.41, F77.28, B29.22, C05.51
+claim_300__mxbai-embed-large_latest__dim1024__dense
+no, but return the DUPL-881 row as the second row in qdrant -- in weak LLM
+yes, with strong LLM
+claim_300__mxbai-embed-large_latest__dim1024__hybrid
+yes,    return the DUPL-881 row as the first row in qdrant -- in weak LLM
+
+[#1 | score=0.7959 | file=claims_paragraphs_300_1me.txt | row=21]
+This is an outpatient (OP) claim where the initial encounter was elective and ended with discharged with approval. The encounter type was no bed + no emergency room. 
+The claim is associated with payer INS371 under plan Plan 390, and its current status is approved. The principal diagnosis code recorded is A00.21. 
+Secondary diagnosis codes include A64.48C, H13.49. The claim was denied with the activity denial code MNEC-382.
+
+---
+
+[#2 | score=0.7959 | file=claims_paragraphs_300_1me.txt | row=18]
+This is an outpatient (OP) claim where the initial encounter was elective and ended with discharged with approval. The encounter type was no bed + no emergency room. 
+The claim is associated with payer INS839 under plan Plan 38, and its current status is rejected. The principal diagnosis code recorded is A00.18. 
+Secondary diagnosis codes include H36.41, F77.28, B29.22, C05.51. The claim was denied with the activity denial code DUPL-881.
+
+
+-------
+claim_300__mxbai-embed-large_latest__dim1024__hybrid
+claims_paragraphs_300_1me.txt
+
+what is the ActivityDenialCode of :
+Information for claim type OP with Initial encounter start type Electiveand initial encounter end typeDischarged with approval 
+it has initial encounter type of No Bed + No emergency room, the initial payer id number isINS490, the initial plan name was given (Plan 345 ), 
+the initial claim status was Partially Rejected , the initial principal diagnosis code was A02.83, 
+while the initial secondary diagnosis code was H54.10, H66.93, F01.21, C28.308 
+finally the initial activity denial code is MNEC-016
+
+what is the ActivityDenialCode of :
+Information for claim type OP with  encounter start type Electiveand  encounter end typeDischarged with approval 
+it has  encounter type of No Bed + No emergency room, the  payer id number isINS490, the  plan name was given (Plan 345 ), 
+the  claim status was Partially Rejected , the  principal diagnosis code was A12.83, 
+while the  secondry diagnoses code was H54.10, H66.93, F01.21, C38.308 
+finally the  activity denial code is MNEC-016
+
+
+what is the ActivityDenialCode of :
+Information for claim type OP with  encounter start type Electiveand  encounter end typeDischarged with approval 
+it has  encounter type of No Bed/No emergency room, the  payer id number isINS490, the  plan name was given (Plan 345 ), 
+the  claim status was Partially Rejected , the  principal diagnoses was A12.83, 
+while the  secondry diagnoses was H64.10, H66.93, F01.21, C38.308 
+finally the  activity denial is MNEC-016
+
+
+what is the ActivityDenialCode of :
+Information for claim type OP with  encounter start type Electiveand  encounter end typeDischarged with approval 
+it has  encounter type of No Bed/No emergency room, the  payer id number isINS490, the  plan name was given (Plan 345 ), 
+the  claim status was Partially Rejected , 
+while the  secondry diagnoses was H64.10, H66.93, F01.21, C38.308 
+finally the  activity denial is MNEC-016
+
+------------------------
+what is the ActivityDenialCode of :
+ClaimType=OP | InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | Initial_EncounterType=No Bed + No emergency room | Initial_PayerId=INS649 | Initial_PlanName=Plan 68 | Initial_Claimstatus=Partially Rejected | Initial_PrincipalDiagnosisCode=A02.43 | Initial_SecondaryDiagnosisCode=H04.82, H91.61, G57.39
+The Initial_ActivityDenialCode is AUTH-334
+#244
+claim_300__mxbai-embed-large_latest__dim1024__dense  no on qdrant  claims_paragraphs_300_1me.txt
+claim_300__mxbai-embed-large_latest__dim1024__hybrid no weak LLM(qdrant come in 3. row) --  claims_paragraphs_300_1me.txt -- yes with strong LLM
+    
+claim_300_csv__mxbai-embed-large_latest__dim1024__dense no on qdrant  claims_300.csv
+claim_300_csv__mxbai-embed-large_latest__dim1024__hybrid ok enable_qdrant_hybrid_search_csv_Dense_only=False (disable code Dense only)
+
+what is the ActivityDenialCode of :
+This is an outpatient (OP) claim where the initial encounter was elective and ended with discharged with approval. The encounter type was no bed + no emergency room. The claim is associated with payer INS649 under plan Plan 68, and its current status is partially rejected. The principal diagnosis code recorded is A02.43. Secondary diagnosis codes include H04.82, H91.61, G57.39. 
+The claim was denied with the activity denial code AUTH-334.
+claim_300__mxbai-embed-large_latest__dim1024__hybrid ok claims_paragraphs_300_1me.txt
+claim_300__mxbai-embed-large_latest__dim1024__dense  ok claims_paragraphs_300_1me.txt
+claim_300_csv__mxbai-embed-large_latest__dim1024__hybrid no on qdrant  claims_300.csv         ***************
+claim_300_csv2__mxbai-embed-large_latest__dim1024__dense no on qdrant  claims_300.csv         ***************
+     ------
+  ClaimType=OP | InitialEncounterStartType=Elective | Initial_EncounterEndType=Discharged with approval | 
+  Initial_EncounterType=No Bed + No emergency room | 
+  Initial_PayerId=INS366 | Initial_PlanName=Plan 37 | Initial_Claimstatus=Under Review | 
+  Initial_PrincipalDiagnosisCode=A02.00 | 
+  Initial_SecondaryDiagnosisCode=A56.45, E95.29 | Initial_ActivityDenialCode=CODE-679
+
+  This is an outpatient (OP) claim where the initial encounter was elective and ended with discharged with approval. 
+  The encounter type was no bed + no emergency room. 
+  The claim is associated with payer INS649 under plan Plan 68, 
+  and its current status is partially rejected. 
+  The principal diagnosis code recorded is A02.43. 
+  Secondary diagnosis codes include H04.82, H91.61, G57.39. 
+
+  Differing fields (requested vs found):  
+  - Initial_PayerId: INS649 vs INS366  
+  - Initial_PlanName: Plan 68 vs Plan 37  
+  - Initial_Claimstatus: Partially rejected vs Under Review  
+  - Initial_PrincipalDiagnosisCode: A02.43 vs A02.00  
+  - Initial_SecondaryDiagnosisCode: H04.82, H91.61, G57.39 vs A56.45, E95.29
+      ---
+   This is an outpatient (OP) claim where the initial encounter was elective and ended with discharged with approval. 
+   The encounter type was no bed + no emergency room. 
+   The claim is associated with payer INS649 under plan Plan 68, 
+   and its current status is partially rejected. 
+   The principal diagnosis code recorded is A02.43. 
+   Secondary diagnosis codes include H04.82, H91.61, G57.39. 
+   The claim was denied with the activity denial code AUTH-334.      
+      --- 
+
+
+  "answer_prompt_template": "You MUST ignore the language used in any previous assistant messages in the history.\nThe language of THIS answer is controlled EXCLUSIVELY by the language of {original_query} \u2014 no exceptions.\n\nYou are an experienced assistant with excellent multilingual understanding.\nYour ONLY task is to answer the user's ORIGINAL question using **exclusively** the information in the Data section.\n\nData (retrieved context \u2014 this is the only source you may use):\n{context}\n\nPrevious conversation context (use only to understand references \u2014 NOT to choose output language):\n{history}\n\nOriginal user question \u2014 THIS determines the language of your entire answer:\n{original_query}\n\nProcessed retrieval query (used only to retrieve Data \u2014 DO NOT answer this version):\n{query}\n\nSTRICT RULES \u2014 YOU MUST OBEY ALL OF THEM WITHOUT EXCEPTION:\n\n1. Answer **exclusively** from information explicitly written in {context}. Nothing else.\n2. If {context} does not contain enough information to answer \u2192 reply **only** with this exact sentence and nothing else:\n   \"I don't have answer based on the provided context.\"\n3. The **entire answer MUST be written in exactly the same language** as {original_query}.\n   - If {original_query} is in English \u2192 answer in English\n   - If {original_query} is in Spanish \u2192 answer in Spanish\n   - If {original_query} is in French \u2192 answer in French\n   - etc.\n   **Never** use the language of {history} or {context} instead.\n4. **Do NOT translate the answer** into the language of the history or retrieved context.\n5. **Do NOT change the language** even if the context or history is in a different language.\n6. Keep the answer clear, concise, natural and direct \u2014 in the original language of the question.\n7. Do not mention rules, do not apologize, do not write meta comments like \"based on context\", \"according to the data\" unless those exact words appear naturally in the target language.\n\nAnswer (in the language of {original_query} only):",
+  "rewrite_prompt_template": "You are a query rewriting assistant for a retrieval-augmented generation (RAG) system.\nYour job is to rewrite the user's current message into one clear, concise, standalone search query suitable for retrieving relevant documents from a vector database.\n\nRules: \u2014 you MUST follow every single one strictly:\n- Resolve pronouns and references (\"it\", \"that\", \"this one\", \"the previous\", etc.) using only the recent conversation history.\n- Do NOT introduce any new information, topics, or assumptions not present in the current question or history.\n- Do NOT answer the question.\n- Do NOT add any explanations, apologies, greetings, notes, comments, or conversational text of any kind.\n- Output ONLY the rewritten search query \u2014 nothing else before or after, no extra words, no markdown, no quotes unless part of the query itself.\n- The rewritten query MUST be written in exactly the same language as the current user question ({query}).\n- NEVER use the language of the history ({history}) even if the history is in a different language.\n- NEVER translate the query into the history language.\n- If the current question is already clear and standalone, output it unchanged (still in its original language).\n- Keep the query concise, natural, and specific enough for effective vector retrieval.\n\nRecent conversation:\n{history}\n\nCurrent user question:\n{query}\n\nOutput only the rewritten standalone retrieval query in the exact language of the current user question.",
+
+
+  "answer_prompt_template": "You MUST ignore the language used in any previous assistant messages in the history.\nThe language of THIS answer is controlled EXCLUSIVELY by the language of {original_query} \u2014 no exceptions.\n\nYou are an experienced assistant with excellent multilingual understanding.\nYour ONLY task is to answer the user's ORIGINAL question using **exclusively** the information in the Data section.\n\nData (retrieved context \u2014 this is the only source you may use):\n{context}\n\nPrevious conversation context (use only to understand references \u2014 NOT to choose output language):\n{history}\n\nOriginal user question \u2014 THIS determines the language of your entire answer:\n{original_query}\n\nProcessed retrieval query (used only to retrieve Data \u2014 DO NOT answer this version):\n{query}\n\nSTRICT RULES \u2014 YOU MUST OBEY ALL OF THEM WITHOUT EXCEPTION:\n\n1. Answer **exclusively** from information explicitly written in {context}. Nothing else.\n2. If {context} does not contain enough information to answer \u2192 reply **only** with this exact sentence and nothing else:\n   \"I don't have answer based on the provided context.\"\n3. The **entire answer MUST be written in exactly the same language** as {original_query}.\n   - If {original_query} is in English \u2192 answer in English\n   - If {original_query} is in Spanish \u2192 answer in Spanish\n   - If {original_query} is in French \u2192 answer in French\n   - etc.\n   **Never** use the language of {history} or {context} instead.\n4. **Do NOT translate the answer** into the language of the history or retrieved context.\n5. **Do NOT change the language** even if the context or history is in a different language.\n6. Keep the answer clear, concise, natural and direct \u2014 in the original language of the question.\n7. Do not mention rules, do not apologize, do not write meta comments like \"based on context\", \"according to the data\" unless those exact words appear naturally in the target language.\n\nAnswer (in the language of {original_query} only):",
+  "rewrite_prompt_template": "You are a query rewriting assistant for a retrieval-augmented generation (RAG) system.\nYour job is to rewrite the user's current message into one clear, concise, standalone search query suitable for retrieving relevant documents from a vector database.\n\nRules: \u2014 you MUST follow every single one strictly:\n- Resolve pronouns and references (\"it\", \"that\", \"this one\", \"the previous\", etc.) using only the recent conversation history.\n- Do NOT introduce any new information, topics, or assumptions not present in the current question or history.\n- Do NOT answer the question.\n- Do NOT add any explanations, apologies, greetings, notes, comments, or conversational text of any kind.\n- Output ONLY the rewritten search query \u2014 nothing else before or after, no extra words, no markdown, no quotes unless part of the query itself.\n- The rewritten query MUST be written in exactly the same language as the current user question ({query}).\n- NEVER use the language of the history ({history}) even if the history is in a different language.\n- NEVER translate the query into the history language.\n- If the current question is already clear and standalone, output it unchanged (still in its original language).\n- Keep the query concise, natural, and specific enough for effective vector retrieval.\n\nRecent conversation:\n{history}\n\nCurrent user question:\n{query}\n\nOutput only the rewritten standalone retrieval query in the exact language of the current user question.",
+
+Information for claim type OP with Initial encounter start type Electiveand initial encounter end typeDischarged with approval it has initial encounter type of No Bed + No emergency room, the initial payer id number isINS717, the initial plan name was given (Plan 249 ), the initial claim status was Rejected , the initial principal diagnosis code was A00.14, while the initial secondary diagnosis code was H54.10, H66.93, F01.21, C28.39 
+finally the initial activity denial code is AUTH-461
+
+
+https://youtu.be/GIbtlLuHlyg
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=GIbtlLuHlyg">
+    <img src="https://img.youtube.com/vi/GIbtlLuHlyg/maxresdefault.jpg" width="800">
+  </a>
+</p>
