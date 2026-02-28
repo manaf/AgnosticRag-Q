@@ -70,12 +70,13 @@ EMBEDDING_MODELS_GEMINI = [
 
 EMBEDDING_MODELS_OPENAI = [
     "text-embedding-3-small",
-    "text-embedding-3-large",
+    "text-embedding-3-large"
 ]
 
 EMBEDDING_MODELS_OLLAMA = [
     "all-minilm:latest",
     "mxbai-embed-large:latest",
+    "oscardp96/medcpt-query"
     # EMBEDDING_MODEL_GEMINI,  # Gemini embedding model, need key, cloud access
     # EMBEDDING_MODEL_OPENAI,  # OpenAI embedding model, need key, cloud access
 ]
