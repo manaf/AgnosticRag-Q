@@ -59,7 +59,11 @@ class RAGApiClient:
         return self._request("GET", "/ping/qdrant")
 
     def qdrantWithInfo(self) -> Dict[str, Any]:
-        return self._request("GET", "/ping/qdrantWithInfo")
+        return self._request("GET", "/ping/qdrantWithInfo", 
+                             # long timeout for this endpoint which does more extensive checks and returns collection info : 
+                             # for collection that support multi-vector (e.g. ColQwen), 
+                             # it can take time to fetch the collection schema and stats
+                             timeout=(3, max(self.timeout_seconds, 3600))) # 3600 seconds = 1 hour, to be safe for very large collections with many vectors and/or slow Qdrant instances. Adjust as needed.
     
     def list_collections(self) -> Dict[str, Any]:
         return self._request("GET", "/qdrant/collections")
@@ -96,7 +100,11 @@ class RAGApiClient:
         if paragraph_end_str_var is not None:
             payload["paragraph_end_str_var"] = paragraph_end_str_var
                                    
-        return self._request("POST", "/index/build", json=payload or None, timeout=120)
+        return self._request("POST", "/index/build", json=payload or None, 
+                             # long timeout for this endpoint which does more extensive checks and returns collection info : 
+                             # for collection that support multi-vector (e.g. ColQwen), 
+                             # it can take time to fetch the collection schema and stats
+                             timeout=(3, max(self.timeout_seconds, 3600))) # 3600 seconds = 1 hour, to be safe for very large collections with many vectors and/or slow Qdrant instances. Adjust as needed.
 
     def query(self, *, query: str, topk_retrieve: Optional[int] = None, topk_use: Optional[int] = None,
               enable_rerank: Optional[bool] = None, 
@@ -120,7 +128,11 @@ class RAGApiClient:
         }.items():
             if v is not None:
                 payload[k] = v
-        return self._request("POST", "/query", json=payload, timeout=120)
+        return self._request("POST", "/query", json=payload, 
+                             # long timeout for this endpoint which does more extensive checks and returns collection info : 
+                             # for collection that support multi-vector (e.g. ColQwen), 
+                             # it can take time to fetch the collection schema and stats
+                             timeout=(3, max(self.timeout_seconds, 3600))) # 3600 seconds = 1 hour, to be safe for very large collections with many vectors and/or slow Qdrant instances. Adjust as needed.
 
     def query_stream(
         self,
@@ -163,7 +175,7 @@ class RAGApiClient:
             url,
             json=payload,
             stream=True,
-            timeout=(3, self.timeout_seconds),
+            timeout=(3, max(self.timeout_seconds, 3600)), #timeout=(3, self.timeout_seconds),
             headers={"Accept": "text/event-stream"},
         ) as resp:
             if resp.status_code >= 400:

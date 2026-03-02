@@ -32,7 +32,7 @@ from models_config import (  # type: ignore
 
 # ------------------ App Defaults ------------------
 
-APP_TITLE = "AgnosticRag-Q : RAG GUI (CSV/TXT) : Qdrant Local + Ollama (Embeddings + Chat)"
+APP_TITLE = "AgnosticRag-Q"
 
 def safe_int(value: Any, default: int) -> int:
     try:

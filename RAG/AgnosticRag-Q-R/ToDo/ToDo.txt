@@ -967,4 +967,206 @@ viewBox="0 0 541.9375 2475.4375" role="graphics-document document"
 
 **************
 No timeout / circuit-breaker on Qdrant calls ? what did you mean, how to do your recomanded?
+*******************
+System Environments Variables
+OLLAMA_MODELS
+E:\ollama\models
+C:\Users\Mohammed>echo %OLLAMA_MODELS%
+E:\ollama\models
+*******************
+* the file 'colqwen_muvera.py' has a demo (multi-vector-image in qdrant) 
+  for indexing images then save in qdrant 
+  then send the text query to qdrant to return the results, 
+  by colqwen with 'USE_MUVERA true/false' Configure
+* ColQwen use:
+  from colpali_engine.models import ColQwen2, ColQwen2Processor
+  have models : "vidore/colqwen2-v1.0" and "vidore/colqwen2.5-v0.2"
+* ColPali use:
+  from colpali_engine.models import ColQwen2_5, ColQwen2_5_Processor
+  have models : "vidore/colpali-v1.3" and "vidore/colpali-v1.2" 
+* The Zip file 'AgnosticRag-Q-R.zip' Contains My RAG app : 'backend' folder for Core RAG and 'gui' for use the RAG EndPoints in 'backend'  
+* The 'backend' folder is the core of RAG app 
+* I need to add a new providers (colpali and colqwen) for multi-vector-image in qdrant 
+  (of course for embedding Images)
+  COLPALI_PROVIDER = "colpali" and COLQWEN_PROVIDER = "colqwen" like OPENAI_PROVIDER
+  'AgnosticRag-Q-R\backend\core\providers\colpali.py'  class ColPaliEmbedding(EmbeddingProvider):
+  'AgnosticRag-Q-R\backend\core\providers\colqwen.py'  class ColQwenEmbedding(EmbeddingProvider):
+* In the 'AgnosticRag-Q-R\backend\core\engine_qdrant.py' : 
+    - in 'def get_collection_name' : set the name of collection 
+      add case : case 'multi-vector-image in qdrant' 
+          with enable_muvera_for_multi_vector_image: True/False
+    - need to add index_images in the 'def build_index_from_folder' for (all images extension '*.png, *.jpg', ..)
+      Case the 'docs_dir' has images extension => index_images (embedding_provider = ColQwen or ColPali) 
+        with enable_muvera_for_multi_vector_image: True/False
+    - in 'def search_qdrant' :
+      Case (embedding_provider = ColQwen or ColPali) : 
+        search in qdrant for Image : with enable_muvera_for_multi_vector_image: True/False     
+* apply the new providers from 'colqwen_muvera.py' in the 'backend' 
+* add a new Configure ENABLE_MUVERA_FOR_MULTI_VECTOR_IMAGE default_config.py
+  and enable_muvera_for_multi_vector_image in rag_settings.json
+  to use it in 'backend' during apply Multi Vector Images in Qdrant
+* in 'gui' folder add in settings checkbox for 'enable_muvera_for_multi_vector_image'
+  For load/save with the settings of course with rag_settings.json   
+*******************
+D:\LLM\LLM_Tests\LLMs_Tests\RAG\AgnosticRag-Q-R\.venv\Scripts>activate
 
+(.venv) D:\LLM\LLM_Tests\LLMs_Tests\RAG\AgnosticRag-Q-R\.venv\Scripts>pip freeze > D:\LLM\LLM_Tests\LLMs_Tests\RAG\AgnosticRag-Q-R\requirements.txt
+
+(.venv) D:\LLM\LLM_Tests\LLMs_Tests\RAG\AgnosticRag-Q-R\.venv\Scripts>
+   --------
+D:\LLM\LLM_Tests\env_list>python -m venv venv_agnostic_rag
+D:\LLM\LLM_Tests\env_list>venv_agnostic_rag\Scripts\activate.bat
+(venv_agnostic_rag) D:\LLM\LLM_Tests\env_list>pip install -r D:\LLM\LLM_Tests\LLMs_Tests\RAG\AgnosticRag-Q-R\requirements.txt
+(venv_agnostic_rag) D:\LLM\LLM_Tests\env_list> 
+pip install -r requirements.txt
+*********************
+* ColPali max score - Slow in Index and Search
+* ColQwen less score than ColPali - fatser in Index and Search
+* ColPali + muvera (Index image by ColPali then Index by muvera) 
+    => Fast Search than ColPali(alone) and less score than colpali (alone) 
+* ColQwen + muvera (Index image by ColQwen then Index by muvera) 
+    => Fast Search than ColQwen(alone) and less score than ColQwen (alone)   
+*********************    
+ColPali-v1.3 (PaliGemma-3B backbone, latest incremental improvement in the original ColPali line)
+ColPali-v1.2 (previous stable version in the same line)
+ColQwen2.5-v0.2 (newer architecture using Qwen2.5-VL backbone, often just called "ColQwen2.5")
+
+All three follow the same core idea: treat PDF/document pages as images → 
+run a vision-language model (VLM) → produce multi-vector patch embeddings → 
+score with late interaction (MaxSim). No OCR needed, great at layout/tables/charts/figures.
+
+Accuracy ranking (ViDoRe v2 leaderboard signals): ColQwen2.5-v0.2 > ColPali-v1.3 > ColPali-v1.2
+ColQwen2.5 often hits ~5–8 points higher nDCG@5 than the PaliGemma-based ColPali versions.
+
+Why the jump? Qwen2.5-VL has stronger vision understanding (better at complex layouts, 
+multilingual text, dense figures) and dynamic input resolution → fewer but higher-quality tokens.
+
+--------------------------------
+Collection 'colpali_asil_eyad_docs'
+model 'vidore/colpali-v1.2'
+Search Results for: 'who is Asil?'
+ >> Score: 14.2284 | Path: Asil.png
+ >> Score: 6.8305 | Path: Eyad.png
+-------------------------------- 
+Collection 'colpali_asil_eyad_docs'
+model 'vidore/colpali-v1.2'
+Search Results for: 'who is Eyad?'
+ >> Score: 14.3851 | Path: Eyad.png
+ >> Score: 6.7510 | Path: Asil.png
+ -------------------------------- 
+Collection 'colpali_asil_eyad_docs_v1_3'
+model 'vidore/colpali-v1.3'
+ Search Results for: 'who is Asil?'
+ >> Score: 15.2770 | Path: Asil.png
+ >> Score: 8.3008 | Path: Eyad.png
+  --------------------------------
+Collection 'colpali_asil_eyad_docs_v1_3'
+model 'vidore/colpali-v1.3'  
+Search Results for: 'who is Eyad?'
+ >> Score: 15.6719 | Path: Eyad.png
+ >> Score: 7.7278 | Path: Asil.png  
+  --------------------------------
+model 'vidore/colqwen2.5-v0.2'  
+Collection 'colqwen_asil_eyad_docs_v2_5'  
+Search Results for: 'who is Eyad?'
+ >> Score: 12.5867 | Path: Eyad.png
+ >> Score: 6.9665 | Path: Asil.png
+ Faster
+  -------------------------------- 
+model 'vidore/colpali-v1.2'  
+Collection 'colpali_docs'   
+
+Search Results for: 'a cat on a sofa'
+ >> Score: 12.8520 | Path: cat.jpg
+ >> Score: 8.7368 | Path: dog.jpg 
+ >> Score: 8.2213 | Path: car.jpg
+
+Search Results for: 'an animal on a sofa'
+ >> Score: 12.4336 | Path: cat.jpg
+ >> Score: 8.8045 | Path: dog.jpg
+ >> Score: 8.2393 | Path: car.jpg  
+
+Search Results for: 'an animal under a sofa'
+ >> Score: 11.4281 | Path: cat.jpg
+ >> Score: 8.1914 | Path: dog.jpg
+ >> Score: 7.9587 | Path: car.jpg 
+
+Search Results for: 'an animal under a chair'
+ >> Score: 9.1532 | Path: cat.jpg
+ >> Score: 8.0760 | Path: dog.jpg
+ >> Score: 7.2855 | Path: car.jpg 
+  --------------------------------
+model 'vidore/colqwen2.5-v0.2' 
+Collection 'colqwen_docs'  
+Search Results for: 'a cat on a sofa'
+ >> Score: 14.8487 | Path: cat.jpg
+ >> Score: 9.1044 | Path: dog.jpg
+ >> Score: 7.1291 | Path: car.jpg    
+  -------------------------------- 
+model 'vidore/colqwen2-v1.0' 
+Collection 'colqwen_docs_v1_0'   
+Search Results for: 'a cat on a sofa'
+ >> Score: 13.0264 | Path: cat.jpg
+ >> Score: 7.3106 | Path: dog.jpg
+ >> Score: 6.3395 | Path: car.jpg  
+ Faster than colqwen2.5-v0.2 
+
+Search Results for: ''an animal under a chair''
+ >> Score: 10.0363 | Path: cat.jpg
+ >> Score: 7.5665 | Path: dog.jpg
+ >> Score: 7.4608 | Path: car.jpg
+  --------------------------------
+model 'vidore/colqwen2-v1.0' 
+Collection 'colqwen_docs_v1_0_muvera' 
+Search Results for: 'a cat on a sofa' (using: original)
+ >> Score: 13.0264 | Path: cat.jpg
+ >> Score: 7.3106 | Path: dog.jpg
+ >> Score: 6.3395 | Path: car.jpg 
+Search Results for: 'a cat on a sofa' (using: muvera_fde)
+ >> Score: 0.1330 | Path: cat.jpg
+ >> Score: 0.0856 | Path: dog.jpg
+ >> Score: 0.0603 | Path: car.jpg     
+  --------------------------------
+model 'vidore/colqwen2-v1.0' 
+Collection 'colqwen_docs_v1_0_muvera_improve'   
+Search Results for: 'a cat on a sofa' (using: original)
+ >> Score: 13.2643 | Path: cat.jpg
+ >> Score: 7.9043 | Path: dog.jpg
+ >> Score: 6.7433 | Path: car.jpg  
+Search Results for: 'a cat on a sofa' (using: muvera_fde)
+ >> Score: 141.4884 | Path: cat.jpg
+ >> Score: 75.7487 | Path: dog.jpg
+ >> Score: 63.0220 | Path: car.jpg  
+  --------------------------------
+model 'vidore/colqwen2-v1.0'       
+Collection 'colqwen_docs_v1_0_asil_eyad_muvera_improve'  USE_MUVERA = True
+Search Results for: 'who is Eyad' (using: original)
+ >> Score: 13.6508 | Path: Eyad.png
+ >> Score: 6.2749 | Path: Asil.png
+Search Results for: 'who is Eyad' (using: muvera_fde)
+ >> Score: 142.5546 | Path: Eyad.png
+ >> Score: 46.0406 | Path: Asil.png 
+  -------------------------------- 
+model 'vidore/colqwen2-v1.0'    
+Collection 'colqwen_docs_v1_0_asil_eyad'  USE_MUVERA = False
+Model: vidore/colqwen2-v1.0
+Search Results for: 'who is Eyad' (using: None)
+ >> Score: 13.6508 | Path: Eyad.png
+ >> Score: 6.2749 | Path: Asil.png  
+  --------------------------------  
+* GPU (CUDA 11.8) : For My PC : # for my pc with 1050Ti, flash attention is not supported, so we use eager attention and float16 for better performance on GPU, and float32 on CPU for compatibility
+pip uninstall torch torchvision torchaudio -y
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118  
+(colpali-env2) D:\LLM\LLM_Tests\qdrant\colpali>python -c "import torch; print(torch.__version__); print(torch.version.cuda); print(torch.cuda.is_available())"
+
+* CPU
+pip uninstall torch torchvision torchaudio -y
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
+python -c "import torch; print(torch.__version__); print(torch.version.cuda); print(torch.cuda.is_available())"
+*******************************
+from colpali_engine.models import ColPali, ColPaliProcessor
+  "vidore/colpali-v1.2"  "vidore/colpali-v1.3"
+from colpali_engine.models import ColQwen2_5, ColQwen2_5_Processor
+  "vidore/colqwen2.5-v0.2"
+from colpali_engine.models import ColQwen2, ColQwen2Processor
+  "vidore/colqwen2-v1.0"  

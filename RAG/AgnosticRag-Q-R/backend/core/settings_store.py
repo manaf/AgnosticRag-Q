@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from default_config import SETTINGS_FILE_NAME, default_settings
 
 
-APP_TITLE = "AgnosticRag-Q : RAG History API (Qdrant + Redis)"
+APP_TITLE = "AgnosticRag-Q"
 
 def settings_path(project_root: Path) -> Path:
     return project_root / SETTINGS_FILE_NAME
