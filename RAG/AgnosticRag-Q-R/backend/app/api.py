@@ -249,7 +249,7 @@ async def ping_qdrantWithInfo(request: Request):
             f"Current Collection: {current_collection}\n"
             f"Points (Vectors): {points_count}\n"
             f"hybrid_enabled_in_engine: {eng.enable_qdrant_hybrid_search_csv}\n"
-            f"is_multivector_image_enabled_in_engine: {eng.enable_muvera_for_multi_vector_image}\n"
+            f"is_multivector_image_provider: {eng.is_multivector_image_provider}\n"
             f"enable_muvera_for_multi_vector_image: {eng.enable_muvera_for_multi_vector_image}\n"
             f"collection_is_hybrid: {eng._collection_is_hybrid(current_collection) if current_collection else None}\n"
             f"mismatch: {eng.enable_qdrant_hybrid_search_csv != eng._collection_is_hybrid(current_collection) if current_collection else None}\n"            
@@ -497,6 +497,7 @@ def _build_payload(
         "enable_exact_filter_first": params.enable_exact_filter_first,
         "enable_qdrant_hybrid_search_csv": params.enable_qdrant_hybrid_search_csv,
         "enable_muvera_for_multi_vector_image": params.enable_muvera_for_multi_vector_image,
+        "is_multivector_image_provider": params.eng.is_multivector_image_provider,
     }
 
 def get_answer_query_params(ctx: dict[str, Any], body: QueryIn) -> AnswerQueryParams:

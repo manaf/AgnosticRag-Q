@@ -1170,3 +1170,33 @@ from colpali_engine.models import ColQwen2_5, ColQwen2_5_Processor
   "vidore/colqwen2.5-v0.2"
 from colpali_engine.models import ColQwen2, ColQwen2Processor
   "vidore/colqwen2-v1.0"  
+
+*****************
+audio_rag_clap_whisper_qdrant.py
+
+                AUDIO FILE
+                     │
+        ┌────────────┴────────────┐
+        │                         │
+   CLAP Encoder            Whisper STT
+(sound semantics)        (speech content)
+        │                         │
+        ▼                         ▼
+  audio_embedding          transcript text
+        │                         │
+        │                  text_embedding
+        │                         │
+        └────────────┬────────────┘
+                     ▼
+                  Qdrant  
+
+from transformers import ClapModel, ClapProcessor
+multimodal embedding model (text and audio)
+laion/clap-htsat-unfused                  
+  ----
+from faster_whisper import WhisperModel
+WHISPER_SIZE = "small"
+whisper = WhisperModel(WHISPER_SIZE, device=("cuda" if DEVICE == "cuda" else "cpu"), compute_type="int8")
+whisper = WhisperModel("small")
+openai/whisper-small
+*****************

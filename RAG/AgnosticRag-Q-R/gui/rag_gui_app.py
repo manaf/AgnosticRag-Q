@@ -1830,6 +1830,7 @@ class RAGAppGUI:
             f"enable_qdrant_hybrid_search_csv={fields.get('enable_qdrant_hybrid_search_csv', False)}, "
             f"enable_qdrant_hybrid_search_csv_Dense_only={self._get_nested(fields, 'result.enable_qdrant_hybrid_search_csv_Dense_only', False)}"
         ) # get_nested(fields, 'result.enable_qdrant_hybrid_search_csv_Dense_only', False)
+        lines.append(f"is_multivector_image_provider: {fields.get('is_multivector_image_provider', False)}")
         lines.append(f"Enable_Muvera_for_Multi_Vector_Image: {fields.get('enable_muvera_for_multi_vector_image', False)}")
         lines.append(f"Enable_Rewrite_Query: {fields['enable_rewrite']}")
         lines.append(f"Rewrite_Query: {fields['rewrite_query']}")
