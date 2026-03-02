@@ -25,7 +25,9 @@ REDIS_REBUILD_KEYS = {"redis_store", "redis_prefix", "redis_url"}
 OLLAMA_PROVIDER = "ollama"
 GEMINI_PROVIDER = "gemini"
 OPENAI_PROVIDER = "openai"
-ALL_PROVIDERS = [OLLAMA_PROVIDER, GEMINI_PROVIDER, OPENAI_PROVIDER]
+COLPALI_PROVIDER = "colpali"
+COLQWEN_PROVIDER = "colqwen"
+ALL_PROVIDERS = [OLLAMA_PROVIDER, GEMINI_PROVIDER, OPENAI_PROVIDER, COLPALI_PROVIDER, COLQWEN_PROVIDER]
 DEFAULT_PROVIDER = OLLAMA_PROVIDER
 
 DEFAULT_QDRANT_URL = "http://localhost:6333"
@@ -55,6 +57,7 @@ DEFAULT_BATCH_SIZE = 64
 
                                          # True to enable Qdrant hybrid search (BM25 sparse + dense) for CSV queries/index
 ENABLE_QDRANT_HYBRID_SEARCH_CSV = False  # True to enable hybrid search (vector + payload filter)
+ENABLE_MUVERA_FOR_MULTI_VECTOR_IMAGE = False  # for ColQwen/ColPali multi-vector image search in Qdrant
 
 # For Qdrant engine : csv row to payload fields
 ENABLE_STRUCTURED_CSV_LOOKUP = False  # True to store CSV fields in payload
@@ -198,6 +201,7 @@ def default_settings() -> Dict[str, Any]:
         "enable_structured_csv_lookup": ENABLE_STRUCTURED_CSV_LOOKUP,
         "enable_exact_filter_first": ENABLE_EXACT_FILTER_FIRST,
         "enable_qdrant_hybrid_search_csv": ENABLE_QDRANT_HYBRID_SEARCH_CSV,
+        "enable_muvera_for_multi_vector_image": ENABLE_MUVERA_FOR_MULTI_VECTOR_IMAGE,
         "docs_dir": DEFAULT_DOCS_DIR,
         "rerank_prompt_template": DEFAULT_RERANK_PROMPT_TEMPLATE,
         "answer_prompt_template": DEFAULT_ANSWER_PROMPT_TEMPLATE,

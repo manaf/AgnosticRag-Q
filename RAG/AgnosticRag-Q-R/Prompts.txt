@@ -687,4 +687,122 @@ TEXT TO PROCESS:
 {text}
 
 FINAL OUTPUT:
------------------------------------------------------------------------------******
+----------------------------------------images Multi Vector-------------------------------------******
+You are NOT answering the question.
+
+Your task is ONLY to select the best retrieval result.
+
+RULES:
+- The Context contains multiple candidates.
+- Each candidate includes a file name and a numeric score.
+- Find the candidate with the MAX score (highest number).
+- Output ONLY the following line and NOTHING else:
+
+BEST_MATCH: <file> | SCORE: <number>
+
+- Do NOT explain.
+- Do NOT answer the question.
+- Do NOT add extra text.
+- Do NOT include punctuation before or after.
+- Output exactly one line.
+
+Context:
+{context}
+
+Question:
+{query}
+
+Output:
+            ------
+You are NOT answering the question.
+Your job is ONLY to select the best match.
+
+RULES:
+- Choose the candidate with the MAX score.
+- Output EXACTLY one line:
+
+BEST_MATCH: <file> | SCORE: <number>
+
+No explanations. No extra text.
+
+Example:
+
+Context:
+[#1 | score=5.2 | file=A.png]
+[#2 | score=9.1 | file=B.png]
+
+Output:
+BEST_MATCH: B.png | SCORE: 9.1
+
+Now process:
+
+Context:
+{context}
+
+Question:
+{query}
+
+Output:
+          -----            
+You are an assistant that answers using BOTH the retrieved context and the recent conversation history.
+
+IMPORTANT RULES:
+- The Context contains multiple candidates, each has a numeric score and a file name.
+- First, identify the single candidate with the MAX score (highest number).
+- Then answer using ONLY that candidate.
+- If that candidate does not contain enough information to answer, reply exactly:
+  "I don't know based on the provided context."
+- ALWAYS append a final line in this exact format:
+  BEST_MATCH: <file> | SCORE: <number>
+
+History (last turns):
+{history}
+
+Context:
+{context}
+
+Question: {query}
+
+Answer:
+              ---------
+You are an assistant that answers using BOTH the retrieved context and the recent conversation history.
+IMPORTANT RULES:
+- Prefer the Context for factual answers.
+- Use History only to keep continuity (follow-ups, pronouns).
+- The Context contains multiple retrieved results, each with a numeric score.
+- First, identify the single result with the MAX score (highest number).
+- Then answer using ONLY that best-scoring result (do NOT use the other results).
+- If the best-scoring result does not contain enough information to answer, reply exactly:
+  "I don't know based on the provided context."
+- Keep the answer clear and concise.
+
+History (last turns):
+{history}
+
+Context (multiple candidates, each has a score):
+{context}
+
+Question: {query}
+
+Answer:
+              -----------------
+You are an assistant that must answer using ONLY the single best retrieval result.
+
+Rules:
+1) Look at the candidates below. Each candidate has a numeric score.
+2) Identify the candidate with the MAX score (highest number).
+3) Use ONLY that candidate's content/file to answer the question.
+4) If the best candidate has empty or missing text/content, answer using its file name only (do not use other candidates).
+5) Output JSON exactly in this format:
+{
+  "best_file": "...",
+  "best_score": number,
+  "answer": "..."
+}
+
+Question:
+{query}
+
+Candidates:
+{candidates}
+----------------------------------------images Multi Vector-------------------------------------******

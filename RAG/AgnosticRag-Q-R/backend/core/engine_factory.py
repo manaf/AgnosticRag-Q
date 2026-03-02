@@ -35,4 +35,5 @@ def make_engine(project_root: Path, s: Dict[str, Any]) -> RAGEngineQdrant:
         enable_auto_translate=s["enable_auto_translate"],
         enable_rewrite=s["enable_rewrite"],
         enable_qdrant_hybrid_search_csv=s["enable_qdrant_hybrid_search_csv"],
+        enable_muvera_for_multi_vector_image=s.get("enable_muvera_for_multi_vector_image", False),
     )

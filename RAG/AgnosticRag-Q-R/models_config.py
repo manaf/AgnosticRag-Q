@@ -81,6 +81,16 @@ EMBEDDING_MODELS_OLLAMA = [
     # EMBEDDING_MODEL_OPENAI,  # OpenAI embedding model, need key, cloud access
 ]
 
+EMBEDDING_MODELS_COLPALI = [
+    "vidore/colpali-v1.3",
+    "vidore/colpali-v1.2"
+]
+
+EMBEDDING_MODELS_COLQWEN = [
+    "vidore/colqwen2.5-v0.2",
+    "vidore/colqwen2-v1.0"
+]
+
 EMBEDDING_MODELS = [
     # "all-minilm:latest",
     # "mxbai-embed-large:latest",
@@ -91,3 +101,5 @@ EMBEDDING_MODELS = [
 EMBEDDING_MODELS.extend(EMBEDDING_MODELS_OLLAMA) # Add local models
 EMBEDDING_MODELS.extend(EMBEDDING_MODELS_GEMINI) # Add cloud models
 EMBEDDING_MODELS.extend(EMBEDDING_MODELS_OPENAI) # Add cloud models
+EMBEDDING_MODELS.extend(EMBEDDING_MODELS_COLPALI) # Add colpali models
+EMBEDDING_MODELS.extend(EMBEDDING_MODELS_COLQWEN) # Add colqwen models

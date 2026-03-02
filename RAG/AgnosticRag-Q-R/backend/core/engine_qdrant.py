@@ -13,7 +13,7 @@ import pandas as pd
 from qdrant_client import QdrantClient, models as qmodels
 
 from core.providers.base import EmbeddingProvider, ChatProvider
-from default_config import ENABLE_EXACT_FILTER_FIRST, ENABLE_QDRANT_HYBRID_SEARCH_CSV, ENABLE_STRUCTURED_CSV_LOOKUP
+from default_config import ENABLE_EXACT_FILTER_FIRST, ENABLE_QDRANT_HYBRID_SEARCH_CSV, ENABLE_STRUCTURED_CSV_LOOKUP, ENABLE_MUVERA_FOR_MULTI_VECTOR_IMAGE
 
 
 @dataclass(frozen=True)
@@ -51,6 +51,7 @@ class build_index_from_folder_Params:
     marker_contains: bool=False
     enable_structured_csv_lookup: bool=ENABLE_STRUCTURED_CSV_LOOKUP
     enable_qdrant_hybrid_search_csv: bool=ENABLE_QDRANT_HYBRID_SEARCH_CSV
+    enable_muvera_for_multi_vector_image: bool=ENABLE_MUVERA_FOR_MULTI_VECTOR_IMAGE
 
 class RAGEngineQdrant:
     def __init__(
@@ -73,6 +74,7 @@ class RAGEngineQdrant:
         enable_auto_translate: bool,
         enable_rewrite: bool,
         enable_qdrant_hybrid_search_csv: bool = ENABLE_QDRANT_HYBRID_SEARCH_CSV,
+        enable_muvera_for_multi_vector_image: bool = ENABLE_MUVERA_FOR_MULTI_VECTOR_IMAGE,
     ):
         self.qdrant_url = qdrant_url
         self.qdrant_api_key = qdrant_api_key or None
@@ -103,6 +105,9 @@ class RAGEngineQdrant:
 
         self.enable_qdrant_hybrid_search_csv = enable_qdrant_hybrid_search_csv
         self.enable_qdrant_hybrid_search_csv_Dense_only = False
+
+        self.enable_muvera_for_multi_vector_image = enable_muvera_for_multi_vector_image
+        self.is_multivector_image_provider = bool(getattr(self.embedding_client, "is_multivector_image", False))
 
     # Normalize string values for payload fields : for csv columns
     @staticmethod
@@ -137,13 +142,29 @@ class RAGEngineQdrant:
         if self.collection_name:
             return self.collection_name
 
-        dim = int(self._embed("dimension probe").shape[0])
-        # return f"{self.collection_prefix}__{self._slug(self.embedding_model)}__dim{dim}"
+        dim = self._embedding_dim() #int(self._embed("dimension probe").shape[0])
         return self.get_collection_name(dim)
+    
     @staticmethod
     def _slug(s: str) -> str:
         return s.replace(":", "_").replace("/", "_").replace("\\", "_").replace(" ", "_")
 
+    def _is_multivector_image_provider(self) -> bool:
+        return bool(getattr(self.embedding_client, "is_multivector_image", False))
+
+    def _embedding_dim(self) -> int:
+        """
+        Returns the base embedding dimension:
+        - dense text embeddings: [dim]
+        - ColQwen/ColPali: [tokens/patches, dim] -> return dim (axis=-1)
+        """
+        probe = self._embed("dimension probe")
+        if self._is_multivector_image_provider():
+            if probe.ndim != 2:
+                raise RuntimeError(f"Expected 2D embedding for multi-vector provider, got shape={probe.shape}")
+            return int(probe.shape[1])
+        return int(probe.shape[0])
+    
     def _embed(self, text: str) -> np.ndarray:
         return self.embedding_client.embed(text)
     
@@ -163,6 +184,11 @@ class RAGEngineQdrant:
         return self.rewrite_chat_client.chat(prompt)
 
     def get_collection_name(self, dim: int) -> str:
+        # Multi-vector image collections (ColQwen / ColPali) use a different schema.
+        if self._is_multivector_image_provider():
+            muvera = "muvera" if bool(self.enable_muvera_for_multi_vector_image) else "nomuvera"
+            return f"{self.collection_prefix}__{self._slug(self.embedding_model_name)}__multivector_image__dim{dim}__{muvera}"
+
         mode = "hybrid" if self.enable_qdrant_hybrid_search_csv else "dense"
         return f"{self.collection_prefix}__{self._slug(self.embedding_model_name)}__dim{dim}__{mode}"
        
@@ -202,14 +228,61 @@ class RAGEngineQdrant:
             return False        
 
     def _ensure_collection(self, dim: int, recreate_if_needed: bool = False) -> str:
-        """Ensure collection exists with the right schema.
+        """Ensure collection exists with the right schema."""
+        collection = self.get_collection_name(dim)
 
+        # --- Multi-vector image schema (ColQwen / ColPali) ---
+        if self._is_multivector_image_provider():
+            # Lazy import: only needed when using Muvera
+            muvera_enabled = bool(self.enable_muvera_for_multi_vector_image)
+
+            # Create / recreate collection if needed
+            if not self.client.collection_exists(collection_name=collection) or recreate_if_needed:
+                vectors_config: Dict[str, qmodels.VectorParams] = {
+                    "original": qmodels.VectorParams(
+                        size=dim,
+                        distance=qmodels.Distance.DOT,
+                        multivector_config=qmodels.MultiVectorConfig(
+                            comparator=qmodels.MultiVectorComparator.MAX_SIM
+                        ),
+                    )
+                }
+
+                if muvera_enabled:
+                    from fastembed.postprocess.muvera import Muvera  # type: ignore
+
+                    # Default parameters from your demo (FDE size = 2^k_sim * dim_proj * r_reps)
+                    muvera = Muvera(
+                        dim=dim,
+                        k_sim=6,
+                        dim_proj=16,
+                        r_reps=20,
+                        random_seed=42,
+                    )
+                    muvera_fde_size = (2 ** muvera.k_sim) * muvera.dim_proj * muvera.r_reps
+
+                    vectors_config["muvera_fde"] = qmodels.VectorParams(
+                        size=muvera_fde_size,
+                        distance=qmodels.Distance.DOT,
+                    )
+
+                # Recreate if it exists and user asked us to
+                if self.client.collection_exists(collection_name=collection):
+                    if recreate_if_needed:
+                        self.client.recreate_collection(collection_name=collection, vectors_config=vectors_config)
+                else:
+                    self.client.create_collection(collection_name=collection, vectors_config=vectors_config)
+
+            self.collection_name = collection
+            self.vector_dim = dim
+            return collection
+
+        """
         If hybrid=True:
           - dense named vector: 'dense'
           - sparse vector: 'bm25' (BM25)
         """
-        collection = self.get_collection_name(dim)
-
+        # --- Text / dense / hybrid schema ---
         if self.client.collection_exists(collection_name=collection):
             if self.enable_qdrant_hybrid_search_csv and (not self._collection_is_hybrid(collection)):
                 # Existing collection is not hybrid (or incompatible) -> recreate as hybrid.
@@ -432,6 +505,61 @@ class RAGEngineQdrant:
                 split_long_block(b)
 
         return chunks
+    
+    def _index_images_from_folder(self, docs_dir: Path) -> int:
+        """
+        Index all images under docs_dir (recursive).
+        Requires embedding_client to implement embed_image().
+        """
+        if not self._is_multivector_image_provider():
+            raise RuntimeError("Image indexing requested but embedding provider is not a multi-vector image provider.")
+
+        exts = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tiff", ".tif"}
+        image_paths = [p for p in docs_dir.rglob("*") if p.is_file() and p.suffix.lower() in exts]
+        if not image_paths:
+            return 0
+
+        # Create image collection
+        dim = int(self._embedding_dim())
+        self._ensure_collection(dim, recreate_if_needed=True)
+
+        # Muvera instance only if enabled (kept in-memory during indexing)
+        muvera = None
+        muvera_enabled = bool(self.enable_muvera_for_multi_vector_image)
+        if muvera_enabled:
+            from fastembed.postprocess.muvera import Muvera  # type: ignore
+            muvera = Muvera(dim=dim, k_sim=6, dim_proj=16, r_reps=20, random_seed=42)
+
+        total = 0
+        for p in image_paths:
+            print(f"Indexing image: {p}")
+            emb = self.embedding_client.embed_image(str(p))
+            # emb: [patches, dim]
+            if emb.ndim != 2 or emb.shape[1] != dim:
+                raise RuntimeError(f"Image embedding dim mismatch for '{p}': expected (*,{dim}), got {emb.shape}")
+
+            vector_data: Dict[str, Any] = {"original": emb.tolist()}
+            if muvera_enabled and muvera is not None:
+                muvera_fde = muvera.process_document(emb)  # fixed dim
+                vector_data["muvera_fde"] = muvera_fde.tolist()
+
+            point_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"image:{p.as_posix()}"))
+            payload = {
+                "path": str(p),
+                "filename": p.name,
+                "source_file": p.name,
+                "row_index": 0,
+                "embedding_model": self.embedding_model_name,
+                "type": "image",
+            }
+            self.client.upsert(
+                collection_name=self.collection_name,
+                points=[
+                    qmodels.PointStruct(id=point_id, vector=vector_data, payload=payload)
+                ],
+            )
+            total += 1
+        return total
 
     def build_index_from_folder(
         self,
@@ -442,6 +570,16 @@ class RAGEngineQdrant:
         params.docs_dir = Path(params.docs_dir)
         if not params.docs_dir.exists():
             raise FileNotFoundError(f"Docs folder not found: {params.docs_dir}")
+
+        # If the folder contains images and the embedding provider is ColQwen/ColPali,
+        # build a multi-vector image index instead of text chunks.
+        if self._is_multivector_image_provider():
+            exts = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tiff", ".tif"}
+            has_images = any(p.is_file() and p.suffix.lower() in exts for p in params.docs_dir.rglob("*"))
+            if has_images:
+                # NOTE: image collections are schema-incompatible with dense/hybrid text collections.
+                # If you need both, use separate collection_prefix values.
+                return self._index_images_from_folder(params.docs_dir)
 
         records: List[ChunkRecord] = []
 
@@ -472,7 +610,7 @@ class RAGEngineQdrant:
         if not records:
             return 0
 
-        dim = int(self._embed("dimension probe").shape[0])
+        dim = self._embedding_dim() #int(self._embed("dimension probe").shape[0])
 
         self._ensure_collection(dim, recreate_if_needed=True)
 
@@ -518,7 +656,7 @@ class RAGEngineQdrant:
     def _ensure_ready_for_query(self):
         if self.collection_name and self.vector_dim:
             return
-        dim = int(self._embed("dimension probe").shape[0])
+        dim = self._embedding_dim() #int(self._embed("dimension probe").shape[0])
 
         self._ensure_collection(dim, recreate_if_needed=False)
 
@@ -609,6 +747,42 @@ class RAGEngineQdrant:
         if not query:
             return []
         self._ensure_ready_for_query()
+
+        # Multi-vector image search (ColQwen / ColPali)
+        if self._is_multivector_image_provider():
+            muvera_enabled = bool(self.enable_muvera_for_multi_vector_image)
+            q_emb = self._embed(query)  # [T, dim]
+            if q_emb.ndim != 2:
+                raise RuntimeError(f"Expected 2D query embedding for multi-vector provider, got shape={q_emb.shape}")
+
+            using_vector: Optional[str] = "original"
+            query_payload: Any = q_emb.tolist()
+
+            if muvera_enabled:
+                from fastembed.postprocess.muvera import Muvera  # type: ignore
+                muvera = Muvera(dim=int(self.vector_dim or q_emb.shape[1]), k_sim=6, dim_proj=16, r_reps=20, random_seed=42)
+                query_payload = muvera.process_query(q_emb).tolist()
+                using_vector = "muvera_fde"
+
+            res = self.client.query_points(
+                collection_name=self.collection_name,
+                query=query_payload,
+                using=using_vector,
+                limit=int(top_k),
+                with_payload=True,
+                with_vectors=False,
+            )
+            hits = res.points or []
+            out: List[Dict[str, Any]] = []
+            for h in hits:
+                payload = h.payload or {}
+                out.append({
+                    "score": float(h.score),
+                    "text": str(payload.get("text", "")),
+                    "source_file": str(payload.get("source_file", payload.get("filename", ""))),
+                    "row_index": int(payload.get("row_index", -1)),
+                })
+            return out
 
         query_kv_only = query
      
@@ -918,9 +1092,9 @@ class RAGEngineQdrant:
             )
 
         print("******************")
-        print(original_query)
-        print(params.query) # translate
-        print(rewrite_query)
+        print(f"original_query: {original_query}")
+        print(f"translate_query: {params.query}") # translate
+        print(f"rewrite_query: {rewrite_query}") # rewrite
         print("******************")
         hits = self.search_qdrant(
             rewrite_query,

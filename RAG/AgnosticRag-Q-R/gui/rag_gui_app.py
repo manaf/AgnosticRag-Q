@@ -53,10 +53,12 @@ from default_config import (
     GEMINI_PROVIDER,
     OLLAMA_PROVIDER,
     OPENAI_PROVIDER,
+    COLPALI_PROVIDER,
+    COLQWEN_PROVIDER,    
     SETTINGS_FILE_NAME,
     default_settings,
 )
-from models_config import CHAT_MODELS, CHAT_MODELS_GEMINI, CHAT_MODELS_OPENAI, DEFAULT_MODEL, EMBEDDING_MODEL, EMBEDDING_MODELS, EMBEDDING_MODELS_GEMINI, EMBEDDING_MODELS_OPENAI
+from models_config import CHAT_MODELS, CHAT_MODELS_GEMINI, CHAT_MODELS_OPENAI, DEFAULT_MODEL, EMBEDDING_MODEL, EMBEDDING_MODELS, EMBEDDING_MODELS_COLPALI, EMBEDDING_MODELS_COLQWEN, EMBEDDING_MODELS_GEMINI, EMBEDDING_MODELS_OPENAI
 from rag_api_client import RAGApiClient
 from redis_store_gui import RedisStore, RedisStoreConfig
 
@@ -177,6 +179,9 @@ class RAGAppGUI:
         self._set_or_create_var("enable_structured_csv_lookup_var", tk.BooleanVar, safe_bool(loaded.get("enable_structured_csv_lookup", True), True),)
         self._set_or_create_var("enable_exact_filter_first_var", tk.BooleanVar, safe_bool(loaded.get("enable_exact_filter_first", False), False),)
         self._set_or_create_var("enable_qdrant_hybrid_search_csv_var", tk.BooleanVar, safe_bool(loaded.get("enable_qdrant_hybrid_search_csv", False), False),)
+
+        # multi-vector image embedding
+        self._set_or_create_var("enable_muvera_for_multi_vector_image_var", tk.BooleanVar, safe_bool(loaded.get("enable_muvera_for_multi_vector_image", False), False),)
 
         # Chunking: paragraph mode
         self._set_or_create_var("is_paragraph_enable", tk.BooleanVar, safe_bool(loaded.get("is_paragraph_enable", DEFAULT_IS_PARAGRAPH_ENABLE), DEFAULT_IS_PARAGRAPH_ENABLE))
@@ -854,6 +859,17 @@ class RAGAppGUI:
             ).grid(row=0, column=2, sticky="w", padx=6, pady=6)
             row += 1
 
+            # Multi-vector images (Muvera): store multiple vectors per image (e.g. ColPali/ColQwen) and enable at query time for better search relevance (especially for complex queries that can benefit from different vector perspectives)
+            tk.Label(frm, text="Multi-vector Images (Muvera):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
+            muvera_multi_vector_images_fields_row = tk.Frame(frm)
+            muvera_multi_vector_images_fields_row.grid(row=row, column=1, sticky="w", padx=6, pady=6)            
+            tk.Checkbutton(
+                muvera_multi_vector_images_fields_row,
+                text="Enable Muvera for multi-vector images :\n(ColQwen / ColPali)\n(faster search with extra vector)",
+                variable=self.enable_muvera_for_multi_vector_image_var, justify="left", anchor="w",
+            ).grid(row=0, column=0, sticky="w", padx=6, pady=6)
+            row += 1
+
             # Docs folder (Entry + Browse + Open)
             tk.Label(frm, text="Docs Folder (CSV/TXT for indexing):").grid(row=row, column=0, sticky="w", padx=6, pady=6)
             docs_row = tk.Frame(frm)
@@ -1339,6 +1355,10 @@ class RAGAppGUI:
             "enable_exact_filter_first": bool(self.enable_exact_filter_first_var.get()),
             "enable_qdrant_hybrid_search_csv": bool(self.enable_qdrant_hybrid_search_csv_var.get()),
             
+            # Multi-vector images (Muvera): store multiple vectors per image (e.g. ColPali/ColQwen) 
+            # and enable at query time for better search relevance (especially for complex queries that can benefit from different vector perspectives)
+            "enable_muvera_for_multi_vector_image": bool(self.enable_muvera_for_multi_vector_image_var.get()),
+
             "docs_dir": self.docs_dir_var.get(),
 
             "rerank_prompt_template": self.rerank_prompt_var.get(),
@@ -1491,18 +1511,54 @@ class RAGAppGUI:
         return payload
 
     # ---------- Model selection handlers ----------
-    def _on_embedding_changed(self, _event):
-        self.embedding_model = self.embedding_combo.get()
-        self._append_log(f"[Models] Embedding model set to: {self.embedding_model}")
+    # def _on_embedding_changed(self, _event):
+    #     self.embedding_model = self.embedding_combo.get()
+    #     self._append_log(f"[Models] Embedding model set to: {self.embedding_model}")
 
-        self.embedding_provider_var.set(OLLAMA_PROVIDER)
-        if(self.embedding_model in EMBEDDING_MODELS_GEMINI):
-            self.embedding_provider_var.set(GEMINI_PROVIDER)
-        if(self.embedding_model in EMBEDDING_MODELS_OPENAI):
-            self.embedding_provider_var.set(OPENAI_PROVIDER)            
+    #     self.embedding_provider_var.set(OLLAMA_PROVIDER)
+    #     if(self.embedding_model in EMBEDDING_MODELS_GEMINI):
+    #         self.embedding_provider_var.set(GEMINI_PROVIDER)
+    #     if(self.embedding_model in EMBEDDING_MODELS_OPENAI):
+    #         self.embedding_provider_var.set(OPENAI_PROVIDER)
+    #     if(self.embedding_model in EMBEDDING_MODELS_COLPALI):
+    #         self.embedding_provider_var.set(COLPALI_PROVIDER)
+    #     if(self.embedding_model in EMBEDDING_MODELS_COLQWEN):
+    #         self.embedding_provider_var.set(COLQWEN_PROVIDER)           
+    #     self._append_log_for_provider()
+
+    #     self._run_settings_job_async(action_name="Apply (Embedding model changed)")
+
+    def _on_embedding_changed(self, _event):
+        raw = self.embedding_combo.get()
+
+        # sanitize accidental quotes/spaces
+        self.embedding_model = (raw or "").strip().strip('"').strip("'")
+
+        self._append_log(
+            f"[Models] Embedding model set to: {self.embedding_model}"
+        )
+
+        m = self.embedding_model.lower()
+
+        # ---- provider selection (EXCLUSIVE) ----
+        if self.embedding_model in EMBEDDING_MODELS_GEMINI:
+            provider = GEMINI_PROVIDER
+        elif self.embedding_model in EMBEDDING_MODELS_OPENAI:
+            provider = OPENAI_PROVIDER
+        elif self.embedding_model in EMBEDDING_MODELS_COLPALI or m.startswith("vidore/colpali"):
+            provider = COLPALI_PROVIDER
+        elif self.embedding_model in EMBEDDING_MODELS_COLQWEN or m.startswith("vidore/colqwen"):
+            provider = COLQWEN_PROVIDER
+        else:
+            provider = OLLAMA_PROVIDER
+
+        self.embedding_provider_var.set(provider)
+
         self._append_log_for_provider()
 
-        self._run_settings_job_async(action_name="Apply (Embedding model changed)")
+        self._run_settings_job_async(
+            action_name="Apply (Embedding model changed)"
+        )    
     
     def _on_main_changed(self, _event):
         self.main_model = self.main_combo.get()
@@ -1726,6 +1782,7 @@ class RAGAppGUI:
             "enable_structured_csv_lookup": payload.get("enable_structured_csv_lookup", False),
             "enable_exact_filter_first": payload.get("enable_exact_filter_first", False),
             "enable_qdrant_hybrid_search_csv": payload.get("enable_qdrant_hybrid_search_csv", False),
+            "enable_muvera_for_multi_vector_image": payload.get("enable_muvera_for_multi_vector_image", False),
             "enable_rewrite": payload.get("enable_rewrite", False),
             "rewrite_query": payload.get("rewrite_query", ""),
         }
@@ -1773,6 +1830,7 @@ class RAGAppGUI:
             f"enable_qdrant_hybrid_search_csv={fields.get('enable_qdrant_hybrid_search_csv', False)}, "
             f"enable_qdrant_hybrid_search_csv_Dense_only={self._get_nested(fields, 'result.enable_qdrant_hybrid_search_csv_Dense_only', False)}"
         ) # get_nested(fields, 'result.enable_qdrant_hybrid_search_csv_Dense_only', False)
+        lines.append(f"Enable_Muvera_for_Multi_Vector_Image: {fields.get('enable_muvera_for_multi_vector_image', False)}")
         lines.append(f"Enable_Rewrite_Query: {fields['enable_rewrite']}")
         lines.append(f"Rewrite_Query: {fields['rewrite_query']}")
         lines.append(f"Retrieve top_k={topk_retrieve} | Use top_k={topk_use} | Rerank={enable_rerank}")

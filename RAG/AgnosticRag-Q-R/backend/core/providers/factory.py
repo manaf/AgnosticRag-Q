@@ -1,13 +1,16 @@
 from __future__ import annotations
 from typing import Any, Dict
 
-from default_config import GEMINI_PROVIDER, OLLAMA_PROVIDER, OPENAI_PROVIDER
+from backend.core.providers.multi_vector_image_provider import MultiVectorImageEmbedding
+from default_config import GEMINI_PROVIDER, OLLAMA_PROVIDER, OPENAI_PROVIDER, COLPALI_PROVIDER, COLQWEN_PROVIDER
 
 # from core.settings_store import OLLAMA, OPENAI, GEMINI
 from .base import EmbeddingProvider, ChatProvider
 from .ollama import OllamaEmbedding, OllamaChat
 from .openai import OpenAIEmbedding, OpenAIChat
 from .gemini import GeminiEmbedding, GeminiChat
+# from .colpali import ColPaliEmbedding
+# from .colqwen import ColQwenEmbedding
 
 def make_embedding_provider(s: Dict[str, Any]) -> EmbeddingProvider:
     p = (s.get("embedding_provider") or OLLAMA_PROVIDER).strip().lower()
@@ -18,6 +21,13 @@ def make_embedding_provider(s: Dict[str, Any]) -> EmbeddingProvider:
         return OpenAIEmbedding(model=model, api_key=(s.get("openai_api_key") or None))
     if p == GEMINI_PROVIDER:
         return GeminiEmbedding(model=model, api_key=(s.get("gemini_api_key") or None))
+    
+    #multi-vector image embedding providers
+    if p == COLQWEN_PROVIDER:
+        return MultiVectorImageEmbedding(model=model)
+    if p == COLPALI_PROVIDER:
+        return MultiVectorImageEmbedding(model=model)
+
     raise ValueError(f"Invalid embedding_provider: {p}")
 
 def make_chat_provider(s: Dict[str, Any]) -> ChatProvider:

@@ -63,3 +63,32 @@ uritemplate==4.2.0
 urllib3==2.6.3
 uvicorn==0.40.0
 websockets==15.0.1
+
+# ================= MULTI VECTOR IMAGE (ColQwen / ColPali - CPU) =================
+
+# PyTorch (CPU version works on Windows)
+torch>=2.2.0
+torchvision>=0.17.0
+
+# HuggingFace ecosystem
+transformers>=4.41.0
+accelerate>=0.30.0
+safetensors>=0.4.3
+huggingface_hub>=0.23.0
+
+# ColQwen / ColPali models
+colpali-engine>=0.1.0
+
+# Muvera acceleration (Qdrant multi-vector)
+fastembed>=0.3.0
+onnxruntime>=1.17.0   # IMPORTANT for Windows CPU
+
+# Image processing
+Pillow>=10.0.0
+
+# Numerical backend
+# numpy>=1.24.0
+
+# Recommended helpers
+einops>=0.7.0
+# tqdm>=4.66.0
