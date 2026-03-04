@@ -104,11 +104,12 @@ class MultiVectorImageEmbedding(EmbeddingProvider):
 
         import torch # add those lines for CPU speed tuning (Windows), import torch here to set num threads before loading the model
         # NEW: CPU speed tuning (Windows)
-        import os
+        # import os
         # torch.set_num_threads(max(1, (os.cpu_count() or 4) - 1))  # leave 1 core free
         # torch.set_num_interop_threads(1)  # prevents thread oversubscription
         # torch.set_float32_matmul_precision("high")  # faster matmul on CPU in many cases        
-        torch.set_num_threads(max(1, (os.cpu_count() or 4) - 1))
+        
+        # torch.set_num_threads(max(1, (os.cpu_count() or 4) - 1)) # error on Mac
         
         # from colpali_engine.models import ColQwen2_5, ColQwen2_5_Processor
         # from colpali_engine.models import ColQwen2_5, ColQwen2_5_Processor

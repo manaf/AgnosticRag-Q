@@ -16,6 +16,7 @@
   "enable_exact_filter_first": false,
   "enable_qdrant_hybrid_search_csv": false,
   "enable_muvera_for_multi_vector_image": true,
+  "use_muvera_for_multi_vector_image": false,
   "docs_dir": "D:\\LLM\\LLM_Tests\\LLMs_Tests\\RAG\\AgnosticRag-Q-R\\rag_data\\my_csvs\\docs",
   "rerank_prompt_template": "You are a retrieval re-ranker.\nGiven a user question and a list of candidate contexts, select the most relevant items.\nRules:\n- Choose exactly {choose_k} distinct indices.\n- Prefer contexts that directly contain facts needed to answer.\n- Avoid redundant/duplicate contexts.\n- Output ONLY valid JSON, no extra text.\n\nReturn JSON format:\n{{\n  \"selected_indices\": [0, 2, 5],\n  \"reasons\": [\"short reason 1\", \"short reason 2\", \"short reason 3\"]\n}}\n\nQuestion:\n{query}\n\nCandidates:\n{candidates}",
   "answer_prompt_template": "You are NOT answering the question.\n\nYour task is ONLY to select the best retrieval result.\n\nRULES:\n- The Context contains multiple candidates.\n- Each candidate includes a file name and a numeric score.\n- Find the candidate with the MAX score (highest number).\n- Output ONLY the following line and NOTHING else:\n\nBEST_MATCH: <file> | SCORE: <number>\n\n- Do NOT explain.\n- Do NOT answer the question.\n- Do NOT add extra text.\n- Do NOT include punctuation before or after.\n- Output exactly one line.\n\nContext:\n{context}\n\nQuestion:\n{query}\n\nOutput:",

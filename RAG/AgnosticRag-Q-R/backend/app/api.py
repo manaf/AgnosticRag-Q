@@ -66,6 +66,7 @@ class SettingsIn(BaseModel):
     enable_exact_filter_first:Optional[bool] = None
     enable_qdrant_hybrid_search_csv:Optional[bool] = None
     enable_muvera_for_multi_vector_image: Optional[bool] = None
+    use_muvera_for_multi_vector_image: Optional[bool] = None
     docs_dir: Optional[str] = None
     txt_chunk_chars: Optional[int] = None
     txt_overlap: Optional[int] = None
@@ -124,6 +125,7 @@ class QueryIn(BaseModel):
     enable_exact_filter_first: Optional[bool] = None
     enable_qdrant_hybrid_search_csv: Optional[bool] = None
     enable_muvera_for_multi_vector_image: Optional[bool] = None
+    use_muvera_for_multi_vector_image: Optional[bool] = None
     collection_prefix: Optional[str] = None
     answer_prompt_template: Optional[str] = None
     enable_rewrite: Optional[bool] = None
@@ -142,6 +144,7 @@ class BuildIndexIn(BaseModel):
     enable_exact_filter_first: Optional[bool] = None
     enable_qdrant_hybrid_search_csv: Optional[bool] = None
     enable_muvera_for_multi_vector_image: Optional[bool] = None
+    # use_muvera_for_multi_vector_image: Optional[bool] = None
     collection_prefix: Optional[str] = None
 
 @router.get("/health")
@@ -364,6 +367,7 @@ async def _prepare_query_context(body: QueryIn, request: Request):
     enable_exact_filter_first = body.enable_exact_filter_first or _safe_bool(s.get("enable_exact_filter_first", False), False)
     enable_qdrant_hybrid_search_csv = body.enable_qdrant_hybrid_search_csv or _safe_bool(s.get("enable_qdrant_hybrid_search_csv", False), False)
     enable_muvera_for_multi_vector_image = body.enable_muvera_for_multi_vector_image or _safe_bool(s.get("enable_muvera_for_multi_vector_image", False), False)
+    use_muvera_for_multi_vector_image = body.use_muvera_for_multi_vector_image or _safe_bool(s.get("use_muvera_for_multi_vector_image", False), False)
     collection_prefix = body.collection_prefix or s.get("collection_prefix")
     answer_prompt_template = body.answer_prompt_template or s.get("answer_prompt_template")
     enable_rewrite = body.enable_rewrite or _safe_bool(s.get("enable_rewrite", False), False)
@@ -421,6 +425,7 @@ async def _prepare_query_context(body: QueryIn, request: Request):
         "enable_exact_filter_first": enable_exact_filter_first,
         "enable_qdrant_hybrid_search_csv": enable_qdrant_hybrid_search_csv,
         "enable_muvera_for_multi_vector_image": enable_muvera_for_multi_vector_image,
+        "use_muvera_for_multi_vector_image": use_muvera_for_multi_vector_image,
         "collection_prefix": collection_prefix,
         "answer_prompt_template": answer_prompt_template,
         "enable_rewrite": enable_rewrite,
@@ -451,6 +456,7 @@ class BuildPayloadParams:
     enable_exact_filter_first: bool
     enable_qdrant_hybrid_search_csv: bool
     enable_muvera_for_multi_vector_image: bool
+    use_muvera_for_multi_vector_image: bool
 
 def _build_payload(
     params: BuildPayloadParams
@@ -497,6 +503,7 @@ def _build_payload(
         "enable_exact_filter_first": params.enable_exact_filter_first,
         "enable_qdrant_hybrid_search_csv": params.enable_qdrant_hybrid_search_csv,
         "enable_muvera_for_multi_vector_image": params.enable_muvera_for_multi_vector_image,
+        "use_muvera_for_multi_vector_image": params.use_muvera_for_multi_vector_image,
         "is_multivector_image_provider": params.eng.is_multivector_image_provider,
     }
 
@@ -539,6 +546,7 @@ def get_build_payload_params(ctx: dict[str, Any], result: dict[str, Any], query_
         enable_exact_filter_first=ctx["enable_exact_filter_first"],
         enable_qdrant_hybrid_search_csv=ctx["enable_qdrant_hybrid_search_csv"],
         enable_muvera_for_multi_vector_image=ctx["enable_muvera_for_multi_vector_image"],
+        use_muvera_for_multi_vector_image=ctx["use_muvera_for_multi_vector_image"],
     )
 # ---- endpoints (FULL) ----
 

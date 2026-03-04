@@ -13,7 +13,7 @@ import pandas as pd
 from qdrant_client import QdrantClient, models as qmodels
 
 from core.providers.base import EmbeddingProvider, ChatProvider
-from default_config import ENABLE_EXACT_FILTER_FIRST, ENABLE_QDRANT_HYBRID_SEARCH_CSV, ENABLE_STRUCTURED_CSV_LOOKUP, ENABLE_MUVERA_FOR_MULTI_VECTOR_IMAGE
+from default_config import ENABLE_EXACT_FILTER_FIRST, ENABLE_QDRANT_HYBRID_SEARCH_CSV, ENABLE_STRUCTURED_CSV_LOOKUP, ENABLE_MUVERA_FOR_MULTI_VECTOR_IMAGE, USE_MUVERA_FOR_MULTI_VECTOR_IMAGE
 
 
 @dataclass(frozen=True)
@@ -52,6 +52,7 @@ class build_index_from_folder_Params:
     enable_structured_csv_lookup: bool=ENABLE_STRUCTURED_CSV_LOOKUP
     enable_qdrant_hybrid_search_csv: bool=ENABLE_QDRANT_HYBRID_SEARCH_CSV
     enable_muvera_for_multi_vector_image: bool=ENABLE_MUVERA_FOR_MULTI_VECTOR_IMAGE
+    # use_muvera_for_multi_vector_image: bool=USE_MUVERA_FOR_MULTI_VECTOR_IMAGE
 
 class RAGEngineQdrant:
     def __init__(
@@ -75,6 +76,7 @@ class RAGEngineQdrant:
         enable_rewrite: bool,
         enable_qdrant_hybrid_search_csv: bool = ENABLE_QDRANT_HYBRID_SEARCH_CSV,
         enable_muvera_for_multi_vector_image: bool = ENABLE_MUVERA_FOR_MULTI_VECTOR_IMAGE,
+        use_muvera_for_multi_vector_image: bool = USE_MUVERA_FOR_MULTI_VECTOR_IMAGE,
     ):
         self.qdrant_url = qdrant_url
         self.qdrant_api_key = qdrant_api_key or None
@@ -107,6 +109,7 @@ class RAGEngineQdrant:
         self.enable_qdrant_hybrid_search_csv_Dense_only = False
 
         self.enable_muvera_for_multi_vector_image = enable_muvera_for_multi_vector_image
+        self.use_muvera_for_multi_vector_image = use_muvera_for_multi_vector_image
         self.is_multivector_image_provider = bool(getattr(self.embedding_client, "is_multivector_image", False))
 
     # Normalize string values for payload fields : for csv columns
@@ -238,10 +241,11 @@ class RAGEngineQdrant:
 
             # Create / recreate collection if needed
             if not self.client.collection_exists(collection_name=collection) or recreate_if_needed:
+                dist = qmodels.Distance.DOT if muvera_enabled else qmodels.Distance.COSINE
                 vectors_config: Dict[str, qmodels.VectorParams] = {
                     "original": qmodels.VectorParams(
                         size=dim,
-                        distance=qmodels.Distance.DOT,
+                        distance=dist,
                         multivector_config=qmodels.MultiVectorConfig(
                             comparator=qmodels.MultiVectorComparator.MAX_SIM
                         ),
@@ -751,6 +755,7 @@ class RAGEngineQdrant:
         # Multi-vector image search (ColQwen / ColPali)
         if self._is_multivector_image_provider():
             muvera_enabled = bool(self.enable_muvera_for_multi_vector_image)
+            use_muvera = bool(self.use_muvera_for_multi_vector_image)
             q_emb = self._embed(query)  # [T, dim]
             if q_emb.ndim != 2:
                 raise RuntimeError(f"Expected 2D query embedding for multi-vector provider, got shape={q_emb.shape}")
@@ -758,7 +763,7 @@ class RAGEngineQdrant:
             using_vector: Optional[str] = "original"
             query_payload: Any = q_emb.tolist()
 
-            if muvera_enabled:
+            if muvera_enabled and use_muvera:
                 from fastembed.postprocess.muvera import Muvera  # type: ignore
                 muvera = Muvera(dim=int(self.vector_dim or q_emb.shape[1]), k_sim=6, dim_proj=16, r_reps=20, random_seed=42)
                 query_payload = muvera.process_query(q_emb).tolist()
