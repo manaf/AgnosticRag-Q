@@ -3,7 +3,18 @@
   <div class="chat-header">
     <div class="header-title">
       <h2 class="gradient-text">AI Chat Assistant</h2>
-      <p class="header-subtitle">Ask questions about your indexed documents</p>
+      <div class="header-subtitle-row">
+        <p class="header-subtitle">Ask questions about your indexed documents</p>
+        @if (isImageMode) {
+          <span class="image-mode-badge" [title]="'Multi-vector image search active. MUVERA: ' + (settings?.enable_muvera_for_multi_vector_image ? 'on' : 'off')">
+            <svg class="badge-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            Image Mode
+            <span class="muvera-pill">MUVERA {{ settings?.enable_muvera_for_multi_vector_image ? 'on' : 'off' }}</span>
+          </span>
+        }
+      </div>
     </div>
     <div class="header-actions">
       <button (click)="buildIndex()" [disabled]="buildingIndex" class="btn-action btn-action-warning">
@@ -72,6 +83,9 @@
           </div>
           <div class="message-content">
             <div class="message-role">{{ msg.role === 'user' ? 'You' : 'AI Assistant' }}</div>
+            @if (msg.imageAttachment) {
+              <img [src]="msg.imageAttachment" class="message-attached-image" alt="Attached image" />
+            }
             @if (loading && msg.role === 'assistant' && !msg.content) {
               <div class="typing-indicator">
                 <span></span>
@@ -84,17 +98,65 @@
             }
           </div>
         </div>
+
+        <!-- Image results panel: persists per assistant message -->
+        @if (msg.role === 'assistant' && msg.imageResults && msg.imageResults.length > 0) {
+          <div class="image-results-panel">
+            <div class="image-results-title">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="image-results-icon">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              Retrieved Images ({{ msg.imageResults.length }})
+            </div>
+            <div class="image-results-grid">
+              @for (hit of msg.imageResults; track $index) {
+                <div class="image-result-card" [title]="hit.source_file"
+                     (click)="openImage(hit.source_file)" role="button" tabindex="0">
+                  <div class="image-result-thumb">
+                    <img [src]="api.getImageUrl(hit.source_file)"
+                         [alt]="getFileName(hit.source_file)"
+                         (error)="onImgError($event)" />
+                  </div>
+                  <div class="image-result-info">
+                    <span class="image-result-name">{{ getFileName(hit.source_file) }}</span>
+                    <span class="image-result-score">score: {{ hit.score?.toFixed(3) }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
       </div>
     }
   </div>
 
   <!-- Input Area -->
   <div class="chat-input-container">
+    <!-- Attached image preview strip -->
+    @if (attachedImagePreview) {
+      <div class="attachment-preview-strip">
+        <img [src]="attachedImagePreview" class="attachment-thumb" alt="Attached image" />
+        <button class="attachment-remove" (click)="clearAttachment()" title="Remove image">
+          <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    }
     <div class="chat-input-wrapper">
+      <!-- Image attach button (visible only in image mode) -->
+      @if (isImageMode) {
+        <label class="chat-attach-btn" title="Attach image for visual search">
+          <input #fileInput type="file" accept="image/*" (change)="onFileSelected($event)" style="display:none" />
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </label>
+      }
       <textarea
         [(ngModel)]="queryText"
         (keydown)="onKeydown($event)"
-        placeholder="Type your message here... (Enter to send, Shift+Enter for new line)"
+        [placeholder]="isImageMode ? 'Type a query or attach an image… (Enter to send)' : 'Type your message here… (Enter to send, Shift+Enter for new line)'"
         rows="1"
         class="chat-textarea"
         dir="auto"
@@ -112,9 +174,9 @@
       } @else {
         <button
           (click)="sendQuery()"
-          [disabled]="!queryText.trim()"
+          [disabled]="!queryText.trim() && !attachedImage"
           class="chat-send-btn"
-          [class.disabled]="!queryText.trim()"
+          [class.disabled]="!queryText.trim() && !attachedImage"
         >
           <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
