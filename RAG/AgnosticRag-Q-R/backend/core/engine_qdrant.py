@@ -112,6 +112,35 @@ class RAGEngineQdrant:
         self.use_muvera_for_multi_vector_image = use_muvera_for_multi_vector_image
         self.is_multivector_image_provider = bool(getattr(self.embedding_client, "is_multivector_image", False))
 
+        self._muvera = None
+
+        if self.enable_muvera_for_multi_vector_image:
+            from fastembed.postprocess.muvera import Muvera
+
+            self.vector_dim = self._detect_vector_dim()
+
+            dim = int(self.vector_dim)
+
+            self._muvera = Muvera(
+                dim=dim,
+                k_sim=6,
+                dim_proj=16,
+                r_reps=20,
+                random_seed=42,
+            )
+
+    def _detect_vector_dim(self) -> int:
+        # generate a small test embedding to detect dimension
+        q_emb = self._embed("test")  # shape [T, dim]
+
+        if hasattr(q_emb, "detach"):  # torch tensor
+            q_emb = q_emb.detach().cpu().numpy()
+
+        if q_emb.ndim != 2:
+            raise RuntimeError(f"Expected 2D embedding, got {q_emb.shape}")
+
+        return int(q_emb.shape[1])
+
     # Normalize string values for payload fields : for csv columns
     @staticmethod
     def _norm_value(v: str) -> str:
@@ -253,17 +282,17 @@ class RAGEngineQdrant:
                 }
 
                 if muvera_enabled:
-                    from fastembed.postprocess.muvera import Muvera  # type: ignore
+                    # from fastembed.postprocess.muvera import Muvera  # type: ignore
 
                     # Default parameters from your demo (FDE size = 2^k_sim * dim_proj * r_reps)
-                    muvera = Muvera(
-                        dim=dim,
-                        k_sim=6,
-                        dim_proj=16,
-                        r_reps=20,
-                        random_seed=42,
-                    )
-                    muvera_fde_size = (2 ** muvera.k_sim) * muvera.dim_proj * muvera.r_reps
+                    # muvera = Muvera(
+                    #     dim=dim,
+                    #     k_sim=6,
+                    #     dim_proj=16,
+                    #     r_reps=20,
+                    #     random_seed=42,
+                    # )
+                    muvera_fde_size = (2 ** self._muvera.k_sim) * self._muvera.dim_proj * self._muvera.r_reps
 
                     vectors_config["muvera_fde"] = qmodels.VectorParams(
                         size=muvera_fde_size,
@@ -528,11 +557,11 @@ class RAGEngineQdrant:
         self._ensure_collection(dim, recreate_if_needed=True)
 
         # Muvera instance only if enabled (kept in-memory during indexing)
-        muvera = None
+        # muvera = None
         muvera_enabled = bool(self.enable_muvera_for_multi_vector_image)
-        if muvera_enabled:
-            from fastembed.postprocess.muvera import Muvera  # type: ignore
-            muvera = Muvera(dim=dim, k_sim=6, dim_proj=16, r_reps=20, random_seed=42)
+        # if muvera_enabled:
+            # from fastembed.postprocess.muvera import Muvera  # type: ignore
+            # muvera = Muvera(dim=dim, k_sim=6, dim_proj=16, r_reps=20, random_seed=42)
 
         total = 0
         for p in image_paths:
@@ -543,8 +572,8 @@ class RAGEngineQdrant:
                 raise RuntimeError(f"Image embedding dim mismatch for '{p}': expected (*,{dim}), got {emb.shape}")
 
             vector_data: Dict[str, Any] = {"original": emb.tolist()}
-            if muvera_enabled and muvera is not None:
-                muvera_fde = muvera.process_document(emb)  # fixed dim
+            if muvera_enabled and self._muvera is not None:
+                muvera_fde = self._muvera.process_document(emb)  # fixed dim
                 vector_data["muvera_fde"] = muvera_fde.tolist()
 
             point_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"image:{p.as_posix()}"))
@@ -764,9 +793,9 @@ class RAGEngineQdrant:
             query_payload: Any = q_emb.tolist()
 
             if muvera_enabled and use_muvera:
-                from fastembed.postprocess.muvera import Muvera  # type: ignore
-                muvera = Muvera(dim=int(self.vector_dim or q_emb.shape[1]), k_sim=6, dim_proj=16, r_reps=20, random_seed=42)
-                query_payload = muvera.process_query(q_emb).tolist()
+                # from fastembed.postprocess.muvera import Muvera  # type: ignore
+                # muvera = Muvera(dim=int(self.vector_dim or q_emb.shape[1]), k_sim=6, dim_proj=16, r_reps=20, random_seed=42)
+                query_payload = self._muvera.process_query(q_emb).tolist()
                 using_vector = "muvera_fde"
 
             res = self.client.query_points(

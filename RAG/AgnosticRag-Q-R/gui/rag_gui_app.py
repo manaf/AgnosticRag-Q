@@ -1792,6 +1792,7 @@ class RAGAppGUI:
             "enable_exact_filter_first": payload.get("enable_exact_filter_first", False),
             "enable_qdrant_hybrid_search_csv": payload.get("enable_qdrant_hybrid_search_csv", False),
             "enable_muvera_for_multi_vector_image": payload.get("enable_muvera_for_multi_vector_image", False),
+            "is_multivector_image_provider": payload.get("is_multivector_image_provider", False),
             "use_muvera_for_multi_vector_image": payload.get("use_muvera_for_multi_vector_image", False),
             "enable_rewrite": payload.get("enable_rewrite", False),
             "rewrite_query": payload.get("rewrite_query", ""),
