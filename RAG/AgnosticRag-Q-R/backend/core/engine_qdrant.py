@@ -241,11 +241,11 @@ class RAGEngineQdrant:
 
             # Create / recreate collection if needed
             if not self.client.collection_exists(collection_name=collection) or recreate_if_needed:
-                dist = qmodels.Distance.DOT if muvera_enabled else qmodels.Distance.COSINE
+                # dist = qmodels.Distance.DOT if muvera_enabled else qmodels.Distance.COSINE
                 vectors_config: Dict[str, qmodels.VectorParams] = {
                     "original": qmodels.VectorParams(
                         size=dim,
-                        distance=dist,
+                        distance=qmodels.Distance.DOT,  # dot product works better for multi-vector (token/patch) matching than cosine
                         multivector_config=qmodels.MultiVectorConfig(
                             comparator=qmodels.MultiVectorComparator.MAX_SIM
                         ),
