@@ -41,6 +41,7 @@ export interface Settings {
   history_rewrite_turns: number;
   history_max_turns: number;
   history_ttl_seconds: number;
+  enable_muvera_for_multi_vector_image: boolean;
 }
 
 export interface QueryParams {
@@ -65,6 +66,7 @@ export interface QueryParams {
   collection_prefix?: string;
   answer_prompt_template?: string;
   enable_rewrite?: boolean;
+  enable_muvera_for_multi_vector_image?: boolean;
 }
 
 export interface QueryResponse {
@@ -93,6 +95,7 @@ export interface QueryResponse {
   enable_structured_csv_lookup: boolean;
   enable_exact_filter_first: boolean;
   enable_qdrant_hybrid_search_csv: boolean;
+  enable_muvera_for_multi_vector_image?: boolean;
 }
 
 export interface BuildIndexParams {
@@ -109,12 +112,15 @@ export interface BuildIndexParams {
   enable_exact_filter_first?: boolean;
   enable_qdrant_hybrid_search_csv?: boolean;
   collection_prefix?: string;
+  enable_muvera_for_multi_vector_image?: boolean;
 }
 
 export interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
   timestamp: string;
+  imageResults?: any[];
+  imageAttachment?: string; // data URL of image attached by the user
 }
 
 export interface HistoryTurn {

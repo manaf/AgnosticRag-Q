@@ -14,6 +14,7 @@ import { ChatMessage, Settings } from '../../models/api.models';
 })
 export class ChatComponent {
   @ViewChild('chatContainer') chatContainer!: ElementRef;
+  @ViewChild('fileInput') fileInputRef!: ElementRef<HTMLInputElement>;
 
   get messages(): ChatMessage[] {
     return this.api.chatMessages;
@@ -25,26 +26,85 @@ export class ChatComponent {
   statusMessage = '';
   settings: Settings | null = null;
 
+  imageResults: any[] = [];
+
+  /** File chosen for image-based search (colpali/colqwen only). */
+  attachedImage: File | null = null;
+  /** Data-URL preview of the attached image, shown in the input area and user bubble. */
+  attachedImagePreview: string | null = null;
+
   private abortController: AbortController | null = null;
 
+  private static readonly IMAGE_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.bmp', '.tiff', '.tif']);
+
+  get isImageMode(): boolean {
+    return this.api.isImageProvider(this.settings?.embedding_provider ?? '');
+  }
+
+  isImageFile(filename: string): boolean {
+    const ext = filename?.toLowerCase().slice(filename.lastIndexOf('.'));
+    return ChatComponent.IMAGE_EXTS.has(ext);
+  }
+
+  getFileName(path: string): string {
+    return path?.split(/[\\/]/).pop() ?? path;
+  }
+
+  openImage(filename: string): void {
+    window.open(this.api.getImageUrl(filename), '_blank');
+  }
+
+  onImgError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    img.style.display = 'none';
+    const thumb = img.parentElement;
+    if (thumb) thumb.classList.add('img-fallback');
+  }
+
   constructor(
-    private api: RagApiService,
+    public api: RagApiService,
     private zone: NgZone,
     private cdr: ChangeDetectorRef,
   ) {
     this.api.settings$.subscribe((s) => (this.settings = s));
   }
 
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    this.attachedImage = file;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      this.zone.run(() => {
+        this.attachedImagePreview = e.target?.result as string;
+        this.cdr.detectChanges();
+      });
+    };
+    reader.readAsDataURL(file);
+    // reset input so the same file can be re-selected
+    input.value = '';
+  }
+
+  clearAttachment(): void {
+    this.attachedImage = null;
+    this.attachedImagePreview = null;
+  }
+
   sendQuery(): void {
     const q = this.queryText.trim();
-    if (!q || this.loading) return;
+    const imageFile = this.attachedImage;
+    if ((!q && !imageFile) || this.loading) return;
 
+    const imagePreview = this.attachedImagePreview;
     this.messages.push({
       role: 'user',
-      content: q,
+      content: q || '[Image search]',
       timestamp: new Date().toLocaleTimeString(),
+      imageAttachment: imagePreview ?? undefined,
     });
     this.queryText = '';
+    this.clearAttachment();
     this.loading = true;
     this.scrollToBottom();
 
@@ -53,6 +113,9 @@ export class ChatComponent {
       params.app_id = this.settings.app_id;
       params.session_id = this.settings.session_id;
       params.user_id = this.settings.user_id;
+      if (this.settings.enable_muvera_for_multi_vector_image) {
+        params.enable_muvera_for_multi_vector_image = true;
+      }
     }
 
     // Create a placeholder assistant message for streaming tokens
@@ -66,17 +129,19 @@ export class ChatComponent {
 
     this.abortController = new AbortController();
 
-    this.api.queryStream(
-      params,
-      (token: string) => {
-        this.zone.run(() => {
-          assistantMsg.content += token;
-          this.cdr.detectChanges();
-          this.scrollToBottom();
-        });
-      },
-      this.abortController.signal,
-    ).then((res) => {
+    const onToken = (token: string) => {
+      this.zone.run(() => {
+        assistantMsg.content += token;
+        this.cdr.detectChanges();
+        this.scrollToBottom();
+      });
+    };
+
+    const streamPromise = imageFile
+      ? this.api.queryImageStream(params, imageFile, onToken, this.abortController.signal)
+      : this.api.queryStream(params, onToken, this.abortController.signal);
+
+    streamPromise.then((res) => {
       this.zone.run(() => {
         // Ensure final answer is complete
         const finalAnswer = res.result?.answer || res.answer || assistantMsg.content;
@@ -85,6 +150,11 @@ export class ChatComponent {
         }
         assistantMsg.timestamp = new Date().toLocaleTimeString();
         this.api.setLastQueryResult(res);
+        // Extract image hits — only keep those within 80% of the top score, store on the message
+        const hits: any[] = res.result?.hits ?? res.result?.selected ?? [];
+        const imageHits = hits.filter((h: any) => this.isImageFile(h.source_file ?? ''));
+        const topScore: number = imageHits.reduce((m: number, h: any) => Math.max(m, h.score ?? 0), 0);
+        assistantMsg.imageResults = imageHits.filter((h: any) => (h.score ?? 0) >= topScore * 0.8);
         this.loading = false;
         this.abortController = null;
         this.cdr.detectChanges();
@@ -123,13 +193,18 @@ export class ChatComponent {
     this.buildingIndex = true;
     this.statusMessage = 'Building index...';
     this.api.buildIndex()
-      .pipe(finalize(() => this.buildingIndex = false))
+      .pipe(finalize(() => {
+        this.buildingIndex = false;
+        this.cdr.detectChanges();
+      }))
       .subscribe({
         next: (res) => {
           this.statusMessage = `Index built: ${res.upserted} vectors in "${res.collection}"`;
+          this.cdr.detectChanges();
         },
         error: (err) => {
           this.statusMessage = `Index error: ${err.error?.detail || err.message}`;
+          this.cdr.detectChanges();
         },
       });
   }

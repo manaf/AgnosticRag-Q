@@ -269,7 +269,8 @@ class RAGEngineQdrant:
                 # Recreate if it exists and user asked us to
                 if self.client.collection_exists(collection_name=collection):
                     if recreate_if_needed:
-                        self.client.recreate_collection(collection_name=collection, vectors_config=vectors_config)
+                        self.client.delete_collection(collection_name=collection)
+                        self.client.create_collection(collection_name=collection, vectors_config=vectors_config)
                 else:
                     self.client.create_collection(collection_name=collection, vectors_config=vectors_config)
 
@@ -287,7 +288,8 @@ class RAGEngineQdrant:
             if self.enable_qdrant_hybrid_search_csv and (not self._collection_is_hybrid(collection)):
                 # Existing collection is not hybrid (or incompatible) -> recreate as hybrid.
                 if recreate_if_needed:
-                    self.client.recreate_collection(
+                    self.client.delete_collection(collection_name=collection)
+                    self.client.create_collection(
                         collection_name=collection,
                         vectors_config={
                             "dense": qmodels.VectorParams(size=dim, distance=qmodels.Distance.COSINE)
@@ -896,6 +898,60 @@ class RAGEngineQdrant:
                 "score": float(h.score),
                 "text": str(payload.get("text", "")),
                 "source_file": str(payload.get("source_file", "")),
+                "row_index": int(payload.get("row_index", -1)),
+            })
+        return out
+
+    def search_by_image(
+        self,
+        image,  # str path or PIL.Image
+        top_k: int,
+        collection_prefix: Optional[str] = None,
+    ) -> List[Dict[str, Any]]:
+        """Search for similar images using an image as the query embedding."""
+        if not self._is_multivector_image_provider():
+            raise RuntimeError(
+                "search_by_image requires colpali or colqwen embedding provider."
+            )
+        if collection_prefix:
+            self.collection_prefix = collection_prefix
+        self._ensure_ready_for_query()
+
+        q_emb = self.embedding_client.embed_image(image)  # [P, dim]
+        if q_emb.ndim != 2:
+            raise RuntimeError(
+                f"Expected 2D image embedding, got shape={q_emb.shape}"
+            )
+
+        muvera_enabled = bool(self.enable_muvera_for_multi_vector_image)
+        using_vector: Optional[str] = "original"
+        query_payload: Any = q_emb.tolist()
+
+        if muvera_enabled:
+            from fastembed.postprocess.muvera import Muvera  # type: ignore
+            muvera = Muvera(
+                dim=int(self.vector_dim or q_emb.shape[1]),
+                k_sim=6, dim_proj=16, r_reps=20, random_seed=42,
+            )
+            query_payload = muvera.process_query(q_emb).tolist()
+            using_vector = "muvera_fde"
+
+        res = self.client.query_points(
+            collection_name=self.collection_name,
+            query=query_payload,
+            using=using_vector,
+            limit=int(top_k),
+            with_payload=True,
+            with_vectors=False,
+        )
+        hits = res.points or []
+        out: List[Dict[str, Any]] = []
+        for h in hits:
+            payload = h.payload or {}
+            out.append({
+                "score": float(h.score),
+                "text": str(payload.get("text", "")),
+                "source_file": str(payload.get("source_file", payload.get("filename", ""))),
                 "row_index": int(payload.get("row_index", -1)),
             })
         return out
