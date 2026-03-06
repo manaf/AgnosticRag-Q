@@ -4,6 +4,7 @@ import asyncio
 from dataclasses import dataclass
 import json
 from pathlib import Path
+import re
 import sys
 import time
 from typing import Any, Dict, Optional
@@ -74,6 +75,8 @@ class SettingsIn(BaseModel):
     batch_size: Optional[int] = None
     rerank_prompt_template: Optional[str] = None
     answer_prompt_template: Optional[str] = None
+    answer_prompt_template_text: Optional[str] = None
+    answer_prompt_template_image: Optional[str] = None
     translate_prompt_template: Optional[str] = None
     rewrite_prompt_template: Optional[str] = None
     enable_auto_translate: Optional[bool] = None
@@ -151,26 +154,39 @@ def health():
     return {"status": "healthy"}
 
 
+_ALLOWED_IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tiff", ".tif", ".gif"}
+
 @router.get("/files/image")
 def serve_image(filename: str = Query(...), request: Request = None):
+    candidate = Path(filename)
+
+    # If the stored value is an absolute path (new image collections store full path),
+    # serve it directly — independent of current docs_dir setting.
+    if candidate.is_absolute():
+        file_path = candidate.resolve()
+        if file_path.suffix.lower() not in _ALLOWED_IMAGE_EXTS:
+            raise HTTPException(status_code=400, detail="Not an allowed image type.")
+        if not file_path.exists() or not file_path.is_file():
+            raise HTTPException(status_code=404, detail=f"Image not found: {file_path.name}")
+        mime_type, _ = mimetypes.guess_type(str(file_path))
+        return FileResponse(str(file_path), media_type=mime_type or "application/octet-stream")
+
+    # Fallback: resolve relative filename against docs_dir (text search source files).
     s = _get_state_settings(request)
     docs_dir = (s.get("docs_dir") or "").strip()
     if not docs_dir:
         raise HTTPException(status_code=400, detail="docs_dir not configured in settings.")
 
-    # Strip any path separators from filename to prevent directory traversal
-    safe_name = Path(filename).name
+    safe_name = candidate.name
     if not safe_name:
         raise HTTPException(status_code=400, detail="Invalid filename.")
 
     docs_path = Path(docs_dir)
     if not docs_path.is_absolute():
-        # docs_dir is relative to project root (parent of backend/), not backend/ itself
         docs_path = (PROJECT_ROOT_API.parent / docs_path).resolve()
 
     file_path = (docs_path / safe_name).resolve()
 
-    # Security: ensure resolved path stays inside docs_dir
     try:
         file_path.relative_to(docs_path)
     except ValueError:
@@ -195,9 +211,12 @@ async def update_settings(body: SettingsIn, request: Request):
     upd = {k: v for k, v in body.model_dump().items() if v is not None}
     merged = save_settings(PROJECT_ROOT_API, {**current, **upd})
     request.app.state.settings = merged
-    _rebuild_engine(request, merged)    
+    try:
+        _rebuild_engine(request, merged)
+    except Exception as _eng_err:
+        await redis_store.add_log(f"[WARN] Engine rebuild skipped: {_eng_err}")
     if any(k in upd for k in REDIS_REBUILD_KEYS):
-        await rebuild_and_bind_redis_store(request.app, merged)    
+        await rebuild_and_bind_redis_store(request.app, merged)
     await redis_store.add_log("Settings saved.")
     return merged
 
@@ -233,6 +252,68 @@ def list_collections():
         eng = make_engine(PROJECT_ROOT_API, s)
         cols = eng.client.get_collections()
         return {"collections": [c.name for c in cols.collections]}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+def _detect_provider_from_model(model: str) -> str:
+    """Detect embedding provider from a model name using the known model lists."""
+    if not model:
+        return ''
+    if model in EMBEDDING_MODELS_COLPALI or 'colpali' in model.lower():
+        return 'colpali'
+    if model in EMBEDDING_MODELS_COLQWEN or 'colqwen' in model.lower():
+        return 'colqwen'
+    if model in EMBEDDING_MODELS_OPENAI:
+        return 'openai'
+    if model in EMBEDDING_MODELS_OLLAMA:
+        return 'ollama'
+    if model in EMBEDDING_MODELS_GEMINI:
+        return 'gemini'
+    return ''
+
+
+@router.get("/qdrant/collections/info")
+def get_collections_info(request: Request):
+    """List all Qdrant collections with parsed type, provider and model info."""
+    def _parse(name: str) -> dict:
+        # Image: prefix__slug__multivector_image__dim{N}__{muvera|nomuvera}
+        m = re.match(r'^(.+)__(.+)__multivector_image__dim(\d+)__(muvera|nomuvera)$', name)
+        if m:
+            prefix, slug, dim, muvera = m.groups()
+            return {'name': name, 'prefix': prefix, 'model_slug': slug, 'type': 'image',
+                    'provider': '', 'muvera': muvera == 'muvera', 'dim': int(dim)}
+        # Text: prefix__slug__dim{N}__{dense|hybrid}
+        m = re.match(r'^(.+)__(.+)__dim(\d+)__(dense|hybrid)$', name)
+        if m:
+            prefix, slug, dim, mode = m.groups()
+            return {'name': name, 'prefix': prefix, 'model_slug': slug, 'type': 'text',
+                    'provider': '', 'dim': int(dim), 'mode': mode}
+        return {'name': name, 'prefix': name, 'model_slug': '', 'type': 'unknown', 'provider': ''}
+
+    try:
+        eng = _get_engine(request)
+        cols = eng.client.get_collections().collections
+        result = []
+        for c in cols:
+            info = _parse(c.name)
+            # Read exact model name from a sample point payload
+            try:
+                pts, _ = eng.client.scroll(collection_name=c.name, limit=1, with_payload=True)
+                embedding_model = (pts[0].payload or {}).get('embedding_model', info.get('model_slug', '')) if pts else info.get('model_slug', '')
+            except Exception:
+                embedding_model = info.get('model_slug', '')
+            info['embedding_model'] = embedding_model
+            # Detect provider from the actual model name (works for all provider types)
+            info['provider'] = _detect_provider_from_model(embedding_model)
+            # Point count
+            try:
+                ci = eng.client.get_collection(c.name)
+                info['points_count'] = int(getattr(ci, 'points_count', 0) or 0)
+            except Exception:
+                info['points_count'] = 0
+            result.append(info)
+        return {'collections': result}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -406,7 +487,20 @@ async def _prepare_query_context(body: QueryIn, request: Request):
     enable_qdrant_hybrid_search_csv = body.enable_qdrant_hybrid_search_csv or _safe_bool(s.get("enable_qdrant_hybrid_search_csv", False), False)
     enable_muvera_for_multi_vector_image = body.enable_muvera_for_multi_vector_image or _safe_bool(s.get("enable_muvera_for_multi_vector_image", False), False)
     collection_prefix = body.collection_prefix or s.get("collection_prefix")
-    answer_prompt_template = body.answer_prompt_template or s.get("answer_prompt_template")
+    # Use image prompt for image providers, text prompt otherwise
+    _embedding_provider = s.get("embedding_provider", "")
+    _is_image_provider = _embedding_provider in ("colpali", "colqwen")
+    if _is_image_provider:
+        answer_prompt_template = (
+            body.answer_prompt_template
+            or s.get("answer_prompt_template_image")
+            or s.get("answer_prompt_template")
+        )
+    else:
+        answer_prompt_template = (
+            body.answer_prompt_template
+            or s.get("answer_prompt_template")
+        )
     enable_rewrite = body.enable_rewrite or _safe_bool(s.get("enable_rewrite", False), False)
 
     eng = _get_engine(request)
@@ -682,10 +776,11 @@ async def run_query_stream(body: QueryIn, request: Request):
             params=get_answer_query_params(ctx=ctx, body=body)
         )
     except Exception as _plan_err:
+        _err_msg = str(_plan_err)
         if redis_store is not None:
-            await redis_store.add_log(f"[ERROR] query_stream: {_plan_err}")
+            await redis_store.add_log(f"[ERROR] query_stream: {_err_msg}")
         async def _err_gen():
-            yield f"event: error\ndata: {json.dumps({'message': str(_plan_err)})}\n\n"
+            yield f"event: error\ndata: {json.dumps({'message': _err_msg})}\n\n"
         return StreamingResponse(_err_gen(), media_type="text/event-stream")
 
     async def event_gen():

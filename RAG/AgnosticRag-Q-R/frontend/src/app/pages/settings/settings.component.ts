@@ -15,7 +15,17 @@ export class SettingsComponent implements OnInit {
   settings: Settings | null = null;
   saving = false;
   statusMessage = '';
+  loadError = '';
   providers = ['ollama', 'openai', 'gemini'];
+  embeddingProviders = ['ollama', 'openai', 'gemini', 'colpali', 'colqwen'];
+
+  /** Active tab in the Answer Prompt section: 'text' | 'image' */
+  activePromptTab: 'text' | 'image' = 'text';
+
+  get isImageMode(): boolean {
+    const p = this.settings?.embedding_provider ?? '';
+    return p === 'colpali' || p === 'colqwen';
+  }
 
   // Track which sections are collapsed
   sections: Record<string, boolean> = {
@@ -24,6 +34,7 @@ export class SettingsComponent implements OnInit {
     csv: true,
     prompts: false,
     llm: true,
+    image: false,
     environment: true,
     ids: true,
     history: true,
@@ -42,13 +53,14 @@ export class SettingsComponent implements OnInit {
   }
 
   loadSettings(): void {
+    this.loadError = '';
     this.api.getSettings().subscribe({
       next: (s) => {
         this.settings = { ...s };
         this.api.updateSettingsCache(s);
       },
       error: (err) => {
-        this.statusMessage = `Failed to load settings: ${err.message}`;
+        this.loadError = `Cannot reach backend: ${err.message || 'Connection refused'}. Make sure the API is running on ${window.location.protocol}//localhost:8000`;
       },
     });
   }

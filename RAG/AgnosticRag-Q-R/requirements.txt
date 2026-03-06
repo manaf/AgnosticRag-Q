@@ -67,17 +67,20 @@ websockets==15.0.1
 # ================= MULTI VECTOR IMAGE (ColQwen / ColPali - CPU) =================
 
 # PyTorch (CPU version works on Windows)
-torch>=2.2.0
+# NOTE: macOS Intel (x86_64) only has torch<=2.2.x on PyPI
+torch>=2.2.0,<2.7.0
 torchvision>=0.17.0
+numpy<2  # torch 2.2.x was compiled against numpy 1.x
 
 # HuggingFace ecosystem
-transformers>=4.41.0
+# NOTE: colpali-engine 0.3.9 requires transformers 4.50.x; 0.3.10+ requires transformers>=5.0 (needs torch>=2.4, not on macOS Intel)
+transformers>=4.50.0,<4.51.0
 accelerate>=0.30.0
 safetensors>=0.4.3
 huggingface_hub>=0.23.0
 
 # ColQwen / ColPali models
-colpali-engine>=0.1.0
+colpali-engine==0.3.9
 
 # Muvera acceleration (Qdrant multi-vector)
 fastembed>=0.3.0

@@ -108,3 +108,90 @@
   color: var(--text);
   max-height: 384px;
 }
+
+/* MUVERA flag highlight */
+.flag-image-on {
+  color: #0d9488;
+  font-weight: 600;
+}
+
+/* Image hits section */
+.image-hits-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.image-hits-icon {
+  width: 18px;
+  height: 18px;
+  color: #0d9488;
+}
+
+.image-hits-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+}
+
+.image-hit-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.image-hit-card:hover {
+  border-color: #0d9488;
+  box-shadow: 0 2px 8px color-mix(in srgb, #0d9488 15%, transparent);
+}
+
+.image-hit-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: color-mix(in srgb, #0d9488 12%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #0d9488;
+}
+
+.image-hit-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.image-hit-details {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.image-hit-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.image-hit-score {
+  align-self: flex-start;
+  font-size: 0.75rem;
+}
+
+.image-hit-path {
+  font-size: 0.72rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

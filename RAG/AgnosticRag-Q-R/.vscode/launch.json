@@ -5,18 +5,20 @@
             "name": "Debug Backend",
             "type": "debugpy",
             "request": "launch",
+            "python": "${workspaceFolder}/.venv/bin/python",
             "module": "uvicorn",
             "cwd": "${workspaceFolder}/backend",
             "args": [
                 "app.main:app",
-                "--reload"
+                "--reload",
+                "--host", "0.0.0.0",
+                "--port", "8000"
             ],
             "jinja": true,
             "justMyCode": false,
             "env": {
                 "PYTHONPATH": "${workspaceFolder}/backend"
-            },
-            "preLaunchTask": "Compile Backend + GUI"
+            }
         },
         {
             "name": "Debug GUI",
@@ -65,14 +67,19 @@
             "name": "Run Backend",
             "type": "debugpy",
             "request": "launch",
+            "python": "${workspaceFolder}/.venv/bin/python",
             "module": "uvicorn",
             "cwd": "${workspaceFolder}/backend",
             "args": [
                 "app.main:app",
-                "--reload"
+                "--reload",
+                "--host", "0.0.0.0",
+                "--port", "8000"
             ],
-            "noDebug": true,
-            "preLaunchTask": "Compile Backend + GUI"
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}/backend"
+            },
+            "noDebug": true
         },
         {
             "name": "Run GUI",

@@ -237,11 +237,13 @@ class RAGEngineQdrant:
             muvera_enabled = bool(self.enable_muvera_for_multi_vector_image)
 
             # Create / recreate collection if needed
+ 
             if not self.client.collection_exists(collection_name=collection) or recreate_if_needed:
+                dist = qmodels.Distance.DOT if muvera_enabled else qmodels.Distance.COSINE
                 vectors_config: Dict[str, qmodels.VectorParams] = {
                     "original": qmodels.VectorParams(
                         size=dim,
-                        distance=qmodels.Distance.DOT,
+                        distance=dist,
                         multivector_config=qmodels.MultiVectorConfig(
                             comparator=qmodels.MultiVectorComparator.MAX_SIM
                         ),
@@ -547,9 +549,9 @@ class RAGEngineQdrant:
 
             point_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"image:{p.as_posix()}"))
             payload = {
-                "path": str(p),
+                "path": str(p.resolve()),
                 "filename": p.name,
-                "source_file": p.name,
+                "source_file": str(p.resolve()),  # full absolute path for reliable serving
                 "row_index": 0,
                 "embedding_model": self.embedding_model_name,
                 "type": "image",
@@ -1115,6 +1117,10 @@ class RAGEngineQdrant:
         self,
         params: AnswerQueryParams
     ) -> Dict[str, Any]:
+        # If collection_prefix changed, invalidate the cached collection name so it gets recomputed
+        if self.collection_prefix != params.collection_prefix:
+            self.collection_name = None
+            self.vector_dim = None
         self.collection_prefix = params.collection_prefix
         self.answer_prompt_template = params.answer_prompt_template
         self.needs_history = "{history}" in self.answer_prompt_template
@@ -1160,7 +1166,7 @@ class RAGEngineQdrant:
 
         if not hits:
             return {
-                "answer": "No retrieved data. Build the index first.", 
+                "answer": "No retrieved data. Build the index first.",
                 "query": params.query,
                 "rewrite_query": rewrite_query,
                 "prompt": "",
@@ -1177,14 +1183,14 @@ class RAGEngineQdrant:
         else:
             selected = list(range(min(int(params.top_k_use), len(hits))))
 
-        context = self.build_context(hits, selected)       
+        context = self.build_context(hits, selected)
 
         prompt = self.answer_prompt_template.format(
             context=context,
             query=params.query,
             history=params.history_block or "",
             original_query= original_query # for set the answer as the Language of original_query : if enable_auto_translate
-        )            
+        )
 
         import time
         start = time.time()

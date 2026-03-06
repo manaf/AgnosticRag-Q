@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs/operators';
 import { RagApiService } from '../../services/rag-api.service';
-import { ChatMessage, Settings } from '../../models/api.models';
+import { ChatMessage, CollectionInfo, Settings } from '../../models/api.models';
 
 @Component({
   selector: 'app-chat',
@@ -28,6 +28,11 @@ export class ChatComponent {
 
   imageResults: any[] = [];
 
+  /** Available Qdrant collections with type/model metadata. */
+  collections: CollectionInfo[] = [];
+  selectedCollection: CollectionInfo | null = null;
+  collectionsLoading = false;
+
   /** File chosen for image-based search (colpali/colqwen only). */
   attachedImage: File | null = null;
   /** Data-URL preview of the attached image, shown in the input area and user bubble. */
@@ -38,6 +43,9 @@ export class ChatComponent {
   private static readonly IMAGE_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.bmp', '.tiff', '.tif']);
 
   get isImageMode(): boolean {
+    if (this.selectedCollection) {
+      return this.selectedCollection.type === 'image';
+    }
     return this.api.isImageProvider(this.settings?.embedding_provider ?? '');
   }
 
@@ -66,7 +74,118 @@ export class ChatComponent {
     private zone: NgZone,
     private cdr: ChangeDetectorRef,
   ) {
-    this.api.settings$.subscribe((s) => (this.settings = s));
+    this.api.settings$.subscribe((s) => {
+      this.settings = s;
+      // Pre-select the collection that matches the current collection_prefix setting
+      if (s && this.collections.length > 0) {
+        this._syncSelectedCollection(s.collection_prefix);
+      }
+    });
+    this.loadCollections();
+  }
+
+  loadCollections(): void {
+    this.collectionsLoading = true;
+    const previousName = this.selectedCollection?.name;
+    this.api.getCollectionsInfo().subscribe({
+      next: (res) => {
+        this.collections = res.collections;
+        // After refresh: keep the same collection if it still exists,
+        // otherwise fall back to matching on settings collection_prefix.
+        if (previousName) {
+          const same = this.collections.find(c => c.name === previousName);
+          if (same) {
+            this.selectedCollection = same;
+          } else {
+            this._syncSelectedCollection(this.settings?.collection_prefix ?? '', true);
+          }
+        } else {
+          // Initial load: silently sync settings to match the collection's provider/model
+          this._syncSelectedCollection(this.settings?.collection_prefix ?? '', true);
+        }
+        this.collectionsLoading = false;
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.collectionsLoading = false;
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  private _syncSelectedCollection(prefix: string, silentSync = false): void {
+    if (!prefix) return;
+    const match = this.collections.find((c) => c.prefix === prefix || c.name === prefix);
+    if (!match) return;
+    this.selectedCollection = match;
+
+    if (!silentSync) return;
+    // On page load: silently patch settings if the collection's provider/model differ
+    const needsSync =
+      (match.embedding_model && this.settings?.embedding_model !== match.embedding_model) ||
+      (match.provider && this.settings?.embedding_provider !== match.provider);
+    if (!needsSync) return;
+
+    const patch: Partial<any> = { collection_prefix: match.prefix };
+    if (match.embedding_model) patch['embedding_model'] = match.embedding_model;
+    if (match.provider) patch['embedding_provider'] = match.provider;
+    if (match.type === 'image' && match.muvera !== undefined) {
+      patch['enable_muvera_for_multi_vector_image'] = match.muvera;
+    }
+    this.api.updateSettings(patch).subscribe({
+      next: (updated) => this.api.updateSettingsCache(updated),
+    });
+  }
+
+  /** Called by the select (change) event — looks up the collection by name and delegates. */
+  onCollectionChange(event: Event): void {
+    const name = (event.target as HTMLSelectElement).value;
+    const col = this.collections.find(c => c.name === name);
+    if (col) this.selectCollection(col);
+  }
+
+  selectCollection(col: CollectionInfo): void {
+    this.selectedCollection = col;
+    // Clear any attached image when switching to a non-image collection
+    if (col.type !== 'image') {
+      this.attachedImage = null;
+      this.attachedImagePreview = null;
+    }
+
+    // Always update collection_prefix.
+    // Update embedding_model + provider for every collection type (backend detects provider for all).
+    // For image collections also sync the muvera flag.
+    const patch: Partial<any> = { collection_prefix: col.prefix };
+    if (col.embedding_model) {
+      patch['embedding_model'] = col.embedding_model;
+    }
+    if (col.provider) {
+      patch['embedding_provider'] = col.provider;
+    }
+    if (col.type === 'image' && col.muvera !== undefined) {
+      patch['enable_muvera_for_multi_vector_image'] = col.muvera;
+    }
+
+    this.statusMessage = `Switching to "${col.name}"…`;
+    this.api.updateSettings(patch).subscribe({
+      next: (updated) => {
+        this.api.updateSettingsCache(updated);
+        const modelLabel = col.embedding_model || col.model_slug || col.provider || '?';
+        const muvLabel = col.type === 'image' ? `  |  muvera: ${col.muvera ? 'on' : 'off'}` : '';
+        this.statusMessage = `Collection: ${col.name}  |  model: ${modelLabel} auto-selected${muvLabel}`;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.statusMessage = `Failed to switch collection: ${err.error?.detail || err.message}`;
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  collectionLabel(col: CollectionInfo): string {
+    const icon = col.type === 'image' ? '🖼 ' : col.type === 'text' ? '📄 ' : '';
+    const pts = col.points_count != null ? ` (${col.points_count})` : '';
+    return `${icon}${col.name}${pts}`;
   }
 
   onFileSelected(event: Event): void {

@@ -21,13 +21,18 @@ export class TopBarComponent implements OnInit {
   rewriteModels: string[] = [];
 
   providers = ['ollama', 'openai', 'gemini'];
+  embeddingProviders = ['ollama', 'openai', 'gemini', 'colpali', 'colqwen'];
+
+  get isImageMode(): boolean {
+    return this.api.isImageProvider(this.settings?.embedding_provider ?? '');
+  }
 
   constructor(private api: RagApiService, public theme: ThemeService) {}
 
   ngOnInit(): void {
     // Use cached settings immediately if available
     this.api.settings$.subscribe((s) => {
-      if (s && !this.settings) {
+      if (s) {
         this.settings = s;
         this.loadModels('embedding', s.embedding_provider);
         this.loadModels('main', s.main_provider);
@@ -46,7 +51,19 @@ export class TopBarComponent implements OnInit {
     });
   }
 
+  /** Hardcoded model lists for image providers (no server-side listing needed). */
+  private static readonly IMAGE_MODELS: Record<string, string[]> = {
+    colpali: ['vidore/colpali-v1.3', 'vidore/colpali-v1.2'],
+    colqwen: ['vidore/colqwen2.5-v0.2', 'vidore/colqwen2-v1.0'],
+  };
+
   loadModels(role: string, provider: string): void {
+    // For image embedding providers, use hardcoded model lists
+    if (role === 'embedding' && TopBarComponent.IMAGE_MODELS[provider]) {
+      this.embeddingModels = TopBarComponent.IMAGE_MODELS[provider];
+      return;
+    }
+
     const isEmbedding = role === 'embedding';
     const call = isEmbedding
       ? this.api.getEmbeddingModels(provider)
@@ -81,6 +98,16 @@ export class TopBarComponent implements OnInit {
     if (!this.settings) return;
     const key = `${role}_model` as keyof Settings;
     (this.settings as any)[key] = model;
+
+    // Auto-detect provider for image embedding models (ColPali / ColQwen)
+    if (role === 'embedding') {
+      const detected = this.api.detectEmbeddingProvider(model);
+      if (detected && detected !== this.settings.embedding_provider) {
+        this.onProviderChange('embedding', detected);
+        return; // onProviderChange already calls updateSettings
+      }
+    }
+
     this.api.updateSettings({ [key]: model } as any).subscribe((s) => {
       this.settings = s;
       this.api.updateSettingsCache(s);

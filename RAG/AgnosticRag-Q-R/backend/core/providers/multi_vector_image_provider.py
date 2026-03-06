@@ -102,13 +102,20 @@ class MultiVectorImageEmbedding(EmbeddingProvider):
         if self._initialized:
             return
 
-        import torch # add those lines for CPU speed tuning (Windows), import torch here to set num threads before loading the model
-        # NEW: CPU speed tuning (Windows)
+        import torch
         import os
-        # torch.set_num_threads(max(1, (os.cpu_count() or 4) - 1))  # leave 1 core free
-        # torch.set_num_interop_threads(1)  # prevents thread oversubscription
-        # torch.set_float32_matmul_precision("high")  # faster matmul on CPU in many cases        
-        torch.set_num_threads(max(1, (os.cpu_count() or 4) - 1))
+        try:
+            torch.set_num_threads(max(1, (os.cpu_count() or 4) - 1))
+        except Exception:
+            pass
+        try:
+            torch.set_num_interop_threads(1)
+        except Exception:
+            pass
+        try:
+            torch.set_float32_matmul_precision("high")
+        except Exception:
+            pass
         
         # from colpali_engine.models import ColQwen2_5, ColQwen2_5_Processor
         # from colpali_engine.models import ColQwen2_5, ColQwen2_5_Processor
@@ -122,7 +129,7 @@ class MultiVectorImageEmbedding(EmbeddingProvider):
 
         print(f"Loading device: {device}, dtype: {dtype}, attn_impl: {attn_impl}")
 
-        self._processor = ColProcessor.from_pretrained(self.cfg.model_name)
+        self._processor = ColProcessor.from_pretrained(self.cfg.model_name, use_fast=True)
 
         print(f"Processor loaded. Loading model {self.cfg.model_name}...")
         
