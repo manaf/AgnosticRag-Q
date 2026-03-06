@@ -167,3 +167,22 @@
     flex: 1;
   }
 }
+
+/* Image mode badge */
+.image-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: linear-gradient(135deg, #0d9488, #0891b2);
+  color: #fff;
+  letter-spacing: 0.02em;
+}
+
+.image-mode-badge .badge-icon {
+  width: 11px;
+  height: 11px;
+}

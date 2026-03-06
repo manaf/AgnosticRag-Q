@@ -9,6 +9,7 @@ import {
   BuildIndexParams,
   ModelsResponse,
   ChatMessage,
+  CollectionInfo,
 } from '../models/api.models';
 
 @Injectable({ providedIn: 'root' })
@@ -82,6 +83,10 @@ export class RagApiService {
 
   listCollections(): Observable<any> {
     return this.http.get(`${this.baseUrl}/qdrant/collections`);
+  }
+
+  getCollectionsInfo(): Observable<{ collections: CollectionInfo[] }> {
+    return this.http.get<{ collections: CollectionInfo[] }>(`${this.baseUrl}/qdrant/collections/info`);
   }
 
   // ── Index ─────────────────────────────────────────

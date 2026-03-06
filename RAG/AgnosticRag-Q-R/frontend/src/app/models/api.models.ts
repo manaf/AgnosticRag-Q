@@ -18,6 +18,8 @@ export interface Settings {
   docs_dir: string;
   rerank_prompt_template: string;
   answer_prompt_template: string;
+  answer_prompt_template_text: string;
+  answer_prompt_template_image: string;
   translate_prompt_template: string;
   enable_auto_translate: boolean;
   rewrite_prompt_template: string;
@@ -132,4 +134,17 @@ export interface HistoryTurn {
 export interface ModelsResponse {
   provider: string;
   models: string[];
+}
+
+export interface CollectionInfo {
+  name: string;
+  prefix: string;
+  model_slug: string;
+  type: 'image' | 'text' | 'unknown';
+  provider: string;         // 'colpali' | 'colqwen' | '' for text
+  muvera?: boolean;
+  dim?: number;
+  mode?: string;            // 'dense' | 'hybrid' for text collections
+  embedding_model?: string; // exact model name read from a sample point payload
+  points_count?: number;
 }

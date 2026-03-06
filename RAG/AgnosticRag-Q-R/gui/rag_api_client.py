@@ -14,7 +14,7 @@ class RAGApiClient:
     The GUI is Tkinter-based (sync), so we keep this sync and call it from worker threads.
     """
 
-    base_url: str = "http://localhost:8000"
+    base_url: str = "http://127.0.0.1:8000"
     timeout_seconds: int = 30 #2000 # seconds # timeout=(3, 300) For long queries only:
 
     def _url(self, path: str) -> str:

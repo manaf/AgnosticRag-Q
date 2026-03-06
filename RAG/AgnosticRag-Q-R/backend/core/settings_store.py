@@ -68,4 +68,9 @@ def load_env_from_settings(project_root: Path, s: Dict[str, Any]) -> None:
         p = (project_root / p).resolve()
 
     if p.exists():
-        load_dotenv(p)
+        load_dotenv(p, override=True)
+        import os as _os
+        loaded_key = _os.getenv("OPENAI_API_KEY", "")
+        print(f"[ENV] Loaded {p} — OPENAI_API_KEY {'SET (len={})'.format(len(loaded_key)) if loaded_key else 'MISSING'}", flush=True)
+    else:
+        print(f"[ENV] keys file not found: {p}", flush=True)
