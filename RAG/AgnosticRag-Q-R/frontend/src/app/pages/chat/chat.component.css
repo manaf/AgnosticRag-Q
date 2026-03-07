@@ -730,6 +730,15 @@
   box-shadow: 0 2px 8px rgba(13, 148, 136, 0.2);
 }
 
+.image-result-card.top-score {
+  border-color: #10b981;
+  box-shadow: 0 0 0 2px #10b981, 0 0 12px rgba(16, 185, 129, 0.45);
+}
+
+.image-result-card.top-score:hover {
+  box-shadow: 0 0 0 2px #10b981, 0 0 18px rgba(16, 185, 129, 0.6);
+}
+
 .image-result-thumb {
   width: 100%;
   aspect-ratio: 1;

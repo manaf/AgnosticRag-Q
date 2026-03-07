@@ -136,7 +136,7 @@
                 <span></span>
               </div>
             } @else {
-              <div class="message-text" dir="auto">{{ msg.content }}</div>
+              <div class="message-text" dir="auto">{{ cleanContent(msg.content) }}</div>
               <div class="message-time">{{ msg.timestamp }}</div>
             }
           </div>
@@ -154,6 +154,7 @@
             <div class="image-results-grid">
               @for (hit of msg.imageResults; track $index) {
                 <div class="image-result-card" [title]="hit.source_file"
+                     [class.top-score]="$index === 0"
                      (click)="openImage(hit.source_file)" role="button" tabindex="0">
                   <div class="image-result-thumb">
                     <img [src]="api.getImageUrl(hit.source_file)"

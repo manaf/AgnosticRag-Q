@@ -58,6 +58,14 @@ export class ChatComponent {
     return path?.split(/[\\/]/).pop() ?? path;
   }
 
+  /** Replace absolute file paths in AI answer text with just the filename. */
+  cleanContent(text: string): string {
+    if (!text) return text;
+    return text.replace(/(?:[A-Za-z]:[\\/]|\/)[^\s|"']+/g, (match) => {
+      return match.split(/[\\/]/).pop() ?? match;
+    });
+  }
+
   openImage(filename: string): void {
     window.open(this.api.getImageUrl(filename), '_blank');
   }
