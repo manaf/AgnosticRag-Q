@@ -16,3 +16,6 @@ redisinsight_data/
 # Env
 *.env
 !keys.env.example
+Screenshot*.png
+*.code-workspace
+rag_data/*.jpg

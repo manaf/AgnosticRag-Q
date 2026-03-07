@@ -129,12 +129,22 @@ class MultiVectorImageEmbedding(EmbeddingProvider):
 
         print(f"Loading device: {device}, dtype: {dtype}, attn_impl: {attn_impl}")
 
-        self._processor = ColProcessor.from_pretrained(self.cfg.model_name, use_fast=True)
+        # Download model to local cache with resume support so interrupted
+        # downloads can continue rather than restarting from scratch.
+        from huggingface_hub import snapshot_download
+        print(f"Ensuring model {self.cfg.model_name!r} is fully downloaded (resume-safe)…")
+        local_model_path = snapshot_download(
+            repo_id=self.cfg.model_name,
+            resume_download=True,
+        )
+        print(f"Model files ready at: {local_model_path}")
+
+        self._processor = ColProcessor.from_pretrained(local_model_path, use_fast=True)
 
         print(f"Processor loaded. Loading model {self.cfg.model_name}...")
-        
+
         self._model = ColModel.from_pretrained(
-            self.cfg.model_name,
+            local_model_path,
             torch_dtype=dtype,
             device_map=device,
             attn_implementation=attn_impl,
