@@ -1149,10 +1149,30 @@ Search Results for: 'who is Eyad' (using: muvera_fde)
   -------------------------------- 
 model 'vidore/colqwen2-v1.0'    
 Collection 'colqwen_docs_v1_0_asil_eyad'  USE_MUVERA = False
-Model: vidore/colqwen2-v1.0
 Search Results for: 'who is Eyad' (using: None)
  >> Score: 13.6508 | Path: Eyad.png
  >> Score: 6.2749 | Path: Asil.png  
+  --------------------------------
+model 'vidore/colqwen2-v1.0'    
+Collection 'colqwen_docs_v1_0_asil_eyad'  USE_MUVERA = True  
+Search Results for: 'Where is the Cat ?' (using: original)
+ >> Score: 8.1201 | Path: Eyad.png
+ >> Score: 8.0250 | Path: Asil.png  
+Search Results for: 'Where is the Cat ?' (using: muvera_fde)
+ >> Score: 68.8570 | Path: Eyad.png
+ >> Score: 67.8477 | Path: Asil.png    
+  --------------------------------
+model 'vidore/colpali-v1.2'    
+Collection 'colpali_docs  
+Search Results for: 'no tree'
+ >> Score: 8.1468 | Path: dog.jpg
+ >> Score: 7.9004 | Path: car.jpg
+ >> Score: 6.3023 | Path: cat.jpg  
+
+Search Results for: 'without trees, I do not need to see the tree'
+ >> Score: 13.2891 | Path: dog.jpg
+ >> Score: 12.1190 | Path: car.jpg
+ >> Score: 9.7093 | Path: cat.jpg 
   --------------------------------  
 * GPU (CUDA 11.8) : For My PC : # for my pc with 1050Ti, flash attention is not supported, so we use eager attention and float16 for better performance on GPU, and float32 on CPU for compatibility
 pip uninstall torch torchvision torchaudio -y
@@ -1170,3 +1190,33 @@ from colpali_engine.models import ColQwen2_5, ColQwen2_5_Processor
   "vidore/colqwen2.5-v0.2"
 from colpali_engine.models import ColQwen2, ColQwen2Processor
   "vidore/colqwen2-v1.0"  
+
+*****************
+audio_rag_clap_whisper_qdrant.py
+
+                AUDIO FILE
+                     │
+        ┌────────────┴────────────┐
+        │                         │
+   CLAP Encoder            Whisper STT
+(sound semantics)        (speech content)
+        │                         │
+        ▼                         ▼
+  audio_embedding          transcript text
+        │                         │
+        │                  text_embedding
+        │                         │
+        └────────────┬────────────┘
+                     ▼
+                  Qdrant  
+
+from transformers import ClapModel, ClapProcessor
+multimodal embedding model (text and audio)
+laion/clap-htsat-unfused                  
+  ----
+from faster_whisper import WhisperModel
+WHISPER_SIZE = "small"
+whisper = WhisperModel(WHISPER_SIZE, device=("cuda" if DEVICE == "cuda" else "cpu"), compute_type="int8")
+whisper = WhisperModel("small")
+openai/whisper-small
+*****************

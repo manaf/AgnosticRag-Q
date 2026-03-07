@@ -25,7 +25,7 @@ from core.prompt_history import format_history_for_prompt
 
 # Optional model lists (if you keep models_config.py)
 from models_config import (
-    CHAT_MODELS_OLLAMA, CHAT_MODELS_OPENAI, CHAT_MODELS_GEMINI,
+    CHAT_MODELS_OLLAMA, CHAT_MODELS_OPENAI, CHAT_MODELS_GEMINI, EMBEDDING_MODELS_COLPALI, EMBEDDING_MODELS_COLQWEN,
     EMBEDDING_MODELS_OLLAMA, EMBEDDING_MODELS_OPENAI, EMBEDDING_MODELS_GEMINI,
     EMBEDDING_MODELS_COLPALI, EMBEDDING_MODELS_COLQWEN,
 )
@@ -69,6 +69,7 @@ class SettingsIn(BaseModel):
     enable_exact_filter_first:Optional[bool] = None
     enable_qdrant_hybrid_search_csv:Optional[bool] = None
     enable_muvera_for_multi_vector_image: Optional[bool] = None
+    use_muvera_for_multi_vector_image: Optional[bool] = None
     docs_dir: Optional[str] = None
     txt_chunk_chars: Optional[int] = None
     txt_overlap: Optional[int] = None
@@ -129,6 +130,7 @@ class QueryIn(BaseModel):
     enable_exact_filter_first: Optional[bool] = None
     enable_qdrant_hybrid_search_csv: Optional[bool] = None
     enable_muvera_for_multi_vector_image: Optional[bool] = None
+    use_muvera_for_multi_vector_image: Optional[bool] = None
     collection_prefix: Optional[str] = None
     answer_prompt_template: Optional[str] = None
     enable_rewrite: Optional[bool] = None
@@ -147,12 +149,43 @@ class BuildIndexIn(BaseModel):
     enable_exact_filter_first: Optional[bool] = None
     enable_qdrant_hybrid_search_csv: Optional[bool] = None
     enable_muvera_for_multi_vector_image: Optional[bool] = None
+    # use_muvera_for_multi_vector_image: Optional[bool] = None
     collection_prefix: Optional[str] = None
 
 @router.get("/health")
 def health():
     return {"status": "healthy"}
 
+@router.get("/files/image")
+def serve_image(filename: str = Query(...), request: Request = None):
+    s = _get_state_settings(request)
+    docs_dir = (s.get("docs_dir") or "").strip()
+    if not docs_dir:
+        raise HTTPException(status_code=400, detail="docs_dir not configured in settings.")
+
+    # Strip any path separators from filename to prevent directory traversal
+    safe_name = Path(filename).name
+    if not safe_name:
+        raise HTTPException(status_code=400, detail="Invalid filename.")
+
+    docs_path = Path(docs_dir)
+    if not docs_path.is_absolute():
+        # docs_dir is relative to project root (parent of backend/), not backend/ itself
+        docs_path = (PROJECT_ROOT_API.parent / docs_path).resolve()
+
+    file_path = (docs_path / safe_name).resolve()
+
+    # Security: ensure resolved path stays inside docs_dir
+    try:
+        file_path.relative_to(docs_path)
+    except ValueError:
+        raise HTTPException(status_code=403, detail="Access denied.")
+
+    if not file_path.exists() or not file_path.is_file():
+        raise HTTPException(status_code=404, detail=f"Image not found: {safe_name}")
+
+    mime_type, _ = mimetypes.guess_type(str(file_path))
+    return FileResponse(str(file_path), media_type=mime_type or "application/octet-stream")
 
 _ALLOWED_IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tiff", ".tif", ".gif"}
 
@@ -364,7 +397,7 @@ async def ping_qdrantWithInfo(request: Request):
             f"Current Collection: {current_collection}\n"
             f"Points (Vectors): {points_count}\n"
             f"hybrid_enabled_in_engine: {eng.enable_qdrant_hybrid_search_csv}\n"
-            f"is_multivector_image_enabled_in_engine: {eng.enable_muvera_for_multi_vector_image}\n"
+            f"is_multivector_image_provider: {eng.is_multivector_image_provider}\n"
             f"enable_muvera_for_multi_vector_image: {eng.enable_muvera_for_multi_vector_image}\n"
             f"collection_is_hybrid: {eng._collection_is_hybrid(current_collection) if current_collection else None}\n"
             f"mismatch: {eng.enable_qdrant_hybrid_search_csv != eng._collection_is_hybrid(current_collection) if current_collection else None}\n"            
@@ -418,7 +451,7 @@ def get_build_index_from_folder_params(s: Dict[str, Any], body: BuildIndexIn | N
     collection_prefix   = (body.collection_prefix   if body.collection_prefix   is not None else str(s.get('collection_prefix', '') or ''))
 
     return build_index_from_folder_Params(
-        docs_dir=docs_path,
+        docs_dir=docs_path, #Path(docs_dir),
         collection_prefix=collection_prefix,
         batch_size=batch_size,
         txt_chunk_chars=txt_chunk_chars,
@@ -486,6 +519,7 @@ async def _prepare_query_context(body: QueryIn, request: Request):
     enable_exact_filter_first = body.enable_exact_filter_first or _safe_bool(s.get("enable_exact_filter_first", False), False)
     enable_qdrant_hybrid_search_csv = body.enable_qdrant_hybrid_search_csv or _safe_bool(s.get("enable_qdrant_hybrid_search_csv", False), False)
     enable_muvera_for_multi_vector_image = body.enable_muvera_for_multi_vector_image or _safe_bool(s.get("enable_muvera_for_multi_vector_image", False), False)
+    use_muvera_for_multi_vector_image = body.use_muvera_for_multi_vector_image or _safe_bool(s.get("use_muvera_for_multi_vector_image", False), False)
     collection_prefix = body.collection_prefix or s.get("collection_prefix")
     # Use image prompt for image providers, text prompt otherwise
     _embedding_provider = s.get("embedding_provider", "")
@@ -556,6 +590,7 @@ async def _prepare_query_context(body: QueryIn, request: Request):
         "enable_exact_filter_first": enable_exact_filter_first,
         "enable_qdrant_hybrid_search_csv": enable_qdrant_hybrid_search_csv,
         "enable_muvera_for_multi_vector_image": enable_muvera_for_multi_vector_image,
+        "use_muvera_for_multi_vector_image": use_muvera_for_multi_vector_image,
         "collection_prefix": collection_prefix,
         "answer_prompt_template": answer_prompt_template,
         "enable_rewrite": enable_rewrite,
@@ -586,6 +621,7 @@ class BuildPayloadParams:
     enable_exact_filter_first: bool
     enable_qdrant_hybrid_search_csv: bool
     enable_muvera_for_multi_vector_image: bool
+    use_muvera_for_multi_vector_image: bool
 
 def _build_payload(
     params: BuildPayloadParams
@@ -632,6 +668,8 @@ def _build_payload(
         "enable_exact_filter_first": params.enable_exact_filter_first,
         "enable_qdrant_hybrid_search_csv": params.enable_qdrant_hybrid_search_csv,
         "enable_muvera_for_multi_vector_image": params.enable_muvera_for_multi_vector_image,
+        "use_muvera_for_multi_vector_image": params.use_muvera_for_multi_vector_image,
+        "is_multivector_image_provider": params.eng.is_multivector_image_provider,
     }
 
 def get_answer_query_params(ctx: dict[str, Any], body: QueryIn) -> AnswerQueryParams:
@@ -673,6 +711,7 @@ def get_build_payload_params(ctx: dict[str, Any], result: dict[str, Any], query_
         enable_exact_filter_first=ctx["enable_exact_filter_first"],
         enable_qdrant_hybrid_search_csv=ctx["enable_qdrant_hybrid_search_csv"],
         enable_muvera_for_multi_vector_image=ctx["enable_muvera_for_multi_vector_image"],
+        use_muvera_for_multi_vector_image=ctx["use_muvera_for_multi_vector_image"],
     )
 # ---- endpoints (FULL) ----
 
@@ -943,9 +982,77 @@ async def run_query_image_stream(
                     pass
             yield f"event: error\ndata: {json.dumps({'message': str(e)})}\n\n"
 
+    top_k = topk_retrieve or _safe_int(s.get("topk_retrieve", 10), 10)
+    top_k_use = topk_use or _safe_int(s.get("topk_use", 5), 5)
+    col_prefix = collection_prefix or s.get("collection_prefix", "")
+    resolved_app_id = (app_id or s.get("app_id") or "default").strip()
+    resolved_session_id = (session_id or s.get("session_id") or "default").strip()
+    resolved_user_id = (user_id or s.get("user_id") or "anonymous").strip()
+
+    async def event_gen():
+        try:
+            if not eng._is_multivector_image_provider():
+                msg = "Image search requires colpali or colqwen embedding provider. Change embedding_provider in Settings."
+                yield f"event: error\ndata: {json.dumps({'message': msg})}\n\n"
+                return
+
+            from PIL import Image as PILImage
+            import io
+
+            pil_image = PILImage.open(io.BytesIO(image_bytes))
+
+            hits = eng.search_by_image(
+                image=pil_image,
+                top_k=top_k,
+                collection_prefix=col_prefix,
+            )
+
+            top_hits = hits[:top_k_use]
+
+            if not hits:
+                answer = "No similar images found. Make sure you have built the index first."
+            else:
+                lines = [f"Found {len(top_hits)} similar image(s):"]
+                for h in top_hits:
+                    lines.append(f"- {h['source_file']} (score: {h['score']:.3f})")
+                answer = "\n".join(lines)
+
+            result = {
+                "answer": answer,
+                "hits": hits,
+                "selected": top_hits,
+                "collection": eng.collection_name,
+                "query": query or "[image query]",
+                "rewrite_query": "",
+            }
+            payload = {
+                "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
+                "query": query or "[image query]",
+                "answer": answer,
+                "result": result,
+                "Ids": {
+                    "app_id": resolved_app_id,
+                    "user_id": resolved_user_id,
+                    "session_id": resolved_session_id,
+                },
+            }
+
+            if redis_store:
+                await redis_store.add_result(payload)
+
+            yield f"event: token\ndata: {json.dumps({'t': answer})}\n\n"
+            yield f"event: done\ndata: {json.dumps(payload)}\n\n"
+
+        except Exception as e:
+            if redis_store:
+                try:
+                    await redis_store.add_log(f"[ERROR] query_image_stream: {e}", "ERROR")
+                except Exception:
+                    pass
+            yield f"event: error\ndata: {json.dumps({'message': str(e)})}\n\n"
+
     return StreamingResponse(event_gen(), media_type="text/event-stream")
-
-
+   
 @router.post("/query_async")
 async def run_query_async(request: Request, body: QueryIn):
     ctx = await _prepare_query_context(body, request)

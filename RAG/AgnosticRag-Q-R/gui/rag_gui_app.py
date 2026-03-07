@@ -183,6 +183,9 @@ class RAGAppGUI:
         # multi-vector image embedding
         self._set_or_create_var("enable_muvera_for_multi_vector_image_var", tk.BooleanVar, safe_bool(loaded.get("enable_muvera_for_multi_vector_image", False), False),)
 
+        # This for use muver vector search (muvera_fde) or not (orginal) : during in searching
+        self._set_or_create_var("use_muvera_for_multi_vector_image_var", tk.BooleanVar, safe_bool(loaded.get("use_muvera_for_multi_vector_image", False), False),)
+        
         # Chunking: paragraph mode
         self._set_or_create_var("is_paragraph_enable", tk.BooleanVar, safe_bool(loaded.get("is_paragraph_enable", DEFAULT_IS_PARAGRAPH_ENABLE), DEFAULT_IS_PARAGRAPH_ENABLE))
         self._set_or_create_var("paragraph_end_str_var", tk.StringVar, loaded.get("paragraph_end_str", DEFAULT_PARAGRAPH_END_STR))
@@ -865,9 +868,14 @@ class RAGAppGUI:
             muvera_multi_vector_images_fields_row.grid(row=row, column=1, sticky="w", padx=6, pady=6)            
             tk.Checkbutton(
                 muvera_multi_vector_images_fields_row,
-                text="Enable Muvera for multi-vector images :\n(ColQwen / ColPali)\n(faster search with extra vector)",
+                text="Enable Muvera for multi-vector images :\n(ColQwen / ColPali)\n(faster search with extra vector)\nIn Indexing The Images",
                 variable=self.enable_muvera_for_multi_vector_image_var, justify="left", anchor="w",
             ).grid(row=0, column=0, sticky="w", padx=6, pady=6)
+            tk.Checkbutton(
+                muvera_multi_vector_images_fields_row,
+                text="Use Muvera for multi-vector images :\n(ColQwen / ColPali)\n(faster search with extra vector)\nAt Query Time (if enabled in indexing)",
+                variable=self.use_muvera_for_multi_vector_image_var, justify="left", anchor="w",
+            ).grid(row=0, column=1, sticky="w", padx=6, pady=6)            
             row += 1
 
             # Docs folder (Entry + Browse + Open)
@@ -1358,6 +1366,7 @@ class RAGAppGUI:
             # Multi-vector images (Muvera): store multiple vectors per image (e.g. ColPali/ColQwen) 
             # and enable at query time for better search relevance (especially for complex queries that can benefit from different vector perspectives)
             "enable_muvera_for_multi_vector_image": bool(self.enable_muvera_for_multi_vector_image_var.get()),
+            "use_muvera_for_multi_vector_image": bool(self.use_muvera_for_multi_vector_image_var.get()),
 
             "docs_dir": self.docs_dir_var.get(),
 
@@ -1783,6 +1792,8 @@ class RAGAppGUI:
             "enable_exact_filter_first": payload.get("enable_exact_filter_first", False),
             "enable_qdrant_hybrid_search_csv": payload.get("enable_qdrant_hybrid_search_csv", False),
             "enable_muvera_for_multi_vector_image": payload.get("enable_muvera_for_multi_vector_image", False),
+            "is_multivector_image_provider": payload.get("is_multivector_image_provider", False),
+            "use_muvera_for_multi_vector_image": payload.get("use_muvera_for_multi_vector_image", False),
             "enable_rewrite": payload.get("enable_rewrite", False),
             "rewrite_query": payload.get("rewrite_query", ""),
         }
@@ -1830,7 +1841,9 @@ class RAGAppGUI:
             f"enable_qdrant_hybrid_search_csv={fields.get('enable_qdrant_hybrid_search_csv', False)}, "
             f"enable_qdrant_hybrid_search_csv_Dense_only={self._get_nested(fields, 'result.enable_qdrant_hybrid_search_csv_Dense_only', False)}"
         ) # get_nested(fields, 'result.enable_qdrant_hybrid_search_csv_Dense_only', False)
+        lines.append(f"is_multivector_image_provider: {fields.get('is_multivector_image_provider', False)}")
         lines.append(f"Enable_Muvera_for_Multi_Vector_Image: {fields.get('enable_muvera_for_multi_vector_image', False)}")
+        lines.append(f"Use_Muvera_for_Multi_Vector_Image: {fields.get('use_muvera_for_multi_vector_image', False)}")
         lines.append(f"Enable_Rewrite_Query: {fields['enable_rewrite']}")
         lines.append(f"Rewrite_Query: {fields['rewrite_query']}")
         lines.append(f"Retrieve top_k={topk_retrieve} | Use top_k={topk_use} | Rerank={enable_rerank}")

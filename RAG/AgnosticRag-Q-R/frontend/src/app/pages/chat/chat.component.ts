@@ -218,6 +218,28 @@ export class ChatComponent {
     this.attachedImagePreview = null;
   }
 
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    this.attachedImage = file;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      this.zone.run(() => {
+        this.attachedImagePreview = e.target?.result as string;
+        this.cdr.detectChanges();
+      });
+    };
+    reader.readAsDataURL(file);
+    // reset input so the same file can be re-selected
+    input.value = '';
+  }
+
+  clearAttachment(): void {
+    this.attachedImage = null;
+    this.attachedImagePreview = null;
+  }
+
   sendQuery(): void {
     const q = this.queryText.trim();
     const imageFile = this.attachedImage;

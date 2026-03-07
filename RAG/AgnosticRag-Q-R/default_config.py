@@ -57,7 +57,9 @@ DEFAULT_BATCH_SIZE = 64
 
                                          # True to enable Qdrant hybrid search (BM25 sparse + dense) for CSV queries/index
 ENABLE_QDRANT_HYBRID_SEARCH_CSV = False  # True to enable hybrid search (vector + payload filter)
-ENABLE_MUVERA_FOR_MULTI_VECTOR_IMAGE = False  # for ColQwen/ColPali multi-vector image search in Qdrant
+ENABLE_MUVERA_FOR_MULTI_VECTOR_IMAGE = False  # for ColQwen/ColPali multi-vector image search in Qdrant / during the Indexing Images
+USE_MUVERA_FOR_MULTI_VECTOR_IMAGE = False  # Case yes in search if ENABLE_MUVERA_FOR_MULTI_VECTOR_IMAGE is True, then using_vector = "muvera_fde" else using_vector = "original" / During searching the images in Qdrant, if this is True, then using_vector = "muvera_fde" else using_vector = "original"
+                                           # if (ENABLE_MUVERA_FOR_MULTI_VECTOR_IMAGE and USE_MUVERA_FOR_MULTI_VECTOR_IMAGE): using_vector = "muvera_fde" else using_vector = "original"
 
 # For Qdrant engine : csv row to payload fields
 ENABLE_STRUCTURED_CSV_LOOKUP = False  # True to store CSV fields in payload
@@ -202,6 +204,7 @@ def default_settings() -> Dict[str, Any]:
         "enable_exact_filter_first": ENABLE_EXACT_FILTER_FIRST,
         "enable_qdrant_hybrid_search_csv": ENABLE_QDRANT_HYBRID_SEARCH_CSV,
         "enable_muvera_for_multi_vector_image": ENABLE_MUVERA_FOR_MULTI_VECTOR_IMAGE,
+        "use_muvera_for_multi_vector_image": USE_MUVERA_FOR_MULTI_VECTOR_IMAGE,
         "docs_dir": DEFAULT_DOCS_DIR,
         "rerank_prompt_template": DEFAULT_RERANK_PROMPT_TEMPLATE,
         "answer_prompt_template": DEFAULT_ANSWER_PROMPT_TEMPLATE,

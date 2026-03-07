@@ -79,3 +79,64 @@ If codes are rare or out-of-vocab, they're embedded weakly.
 Always Use Hybrid Search for Paragraph Queries: Switch to Qdrant's hybrid query mode 
 (e.g., combine dense and sparse with query=HybridQuery(...) or similar). 
 This would leverage BM25 for keyword hits on terms like "INS649" or "A02.43" extracted implicitly from the paragraph.
+
+
+*********************
+I mean I think , there is a different look for this : 
+
+For index image:
+in 'colqwen_muvera.py'
+
+with torch.no_grad():
+    batch = processor.process_images([image]).to(device)
+    embedding = model(**batch)[0]
+    embedding = embedding / (embedding.norm(dim=-1, keepdim=True) + 1e-12)
+
+multivector = embedding.cpu().tolist()
+vector_data = multivector if not USE_MUVERA else {"original": multivector}
+
+if USE_MUVERA:
+    embedding_np = embedding.cpu().numpy()           # shape: [num_patches, 128]
+    muvera_fde = muvera.process_document(embedding_np)   # shape: [20480]
+    muvera_fde_list = muvera_fde.tolist()            # ready for Qdrant
+
+    vector_data["muvera_fde"] = muvera_fde_list    
+
+but in My RAG code:
+
+with self._torch.inference_mode():
+    batch = self._processor.process_images([img])
+
+    # Avoid .to("cpu") overhead (it copies even on cpu)
+    if self._device != "cpu":
+        batch = batch.to(self._device)
+
+    emb = self._model(**batch)[0]  # [P, 128]
+    emb = emb / (emb.norm(dim=-1, keepdim=True) + 1e-12) #emb = self._normalize(emb)
+
+emb = emb.to("cpu", non_blocking=True).contiguous().numpy().astype(np.float32, copy=False)
+vector_data: Dict[str, Any] = {"original": emb.tolist()}
+
+if muvera_enabled and muvera is not None:
+    muvera_fde = muvera.process_document(emb)  # fixed dim
+    vector_data["muvera_fde"] = muvera_fde.tolist()
+
+I think those the deafferents: 
+
+multivector = embedding.cpu().tolist()  # in 'colqwen_muvera.py' 
+
+emb = emb.to("cpu", non_blocking=True).contiguous().numpy().astype(np.float32, copy=False) # in My RAG
+
+and in 'colqwen_muvera.py'
+embedding = embedding / (embedding.norm(dim=-1, keepdim=True) + 1e-12)
+multivector = embedding.cpu().tolist() # For none muvera
+embedding_np = embedding.cpu().numpy() # For muvera
+
+and in my RAG
+emb = emb / (emb.norm(dim=-1, keepdim=True) + 1e-12)
+emb = emb.to("cpu", non_blocking=True).contiguous().numpy().astype(np.float32, copy=False)
+vector_data: Dict[str, Any] = {"original": emb.tolist()}
+
+and for muvera => emb
+
+
