@@ -8,8 +8,9 @@ import sys
 import time
 from typing import Any, Dict, Optional
 
-from fastapi import APIRouter, HTTPException, Body, Request
-from fastapi.responses import StreamingResponse
+import mimetypes
+from fastapi import APIRouter, HTTPException, Body, Request, Query, File, UploadFile, Form
+from fastapi.responses import StreamingResponse, FileResponse
 from pydantic import BaseModel, Field
 
 from app.project_root import PROJECT_ROOT_API
@@ -23,7 +24,7 @@ from core.prompt_history import format_history_for_prompt
 
 # Optional model lists (if you keep models_config.py)
 from models_config import (
-    CHAT_MODELS_OLLAMA, CHAT_MODELS_OPENAI, CHAT_MODELS_GEMINI,
+    CHAT_MODELS_OLLAMA, CHAT_MODELS_OPENAI, CHAT_MODELS_GEMINI, EMBEDDING_MODELS_COLPALI, EMBEDDING_MODELS_COLQWEN,
     EMBEDDING_MODELS_OLLAMA, EMBEDDING_MODELS_OPENAI, EMBEDDING_MODELS_GEMINI,
 )
 from default_config import REDIS_REBUILD_KEYS
@@ -151,6 +152,36 @@ class BuildIndexIn(BaseModel):
 def health():
     return {"status": "healthy"}
 
+@router.get("/files/image")
+def serve_image(filename: str = Query(...), request: Request = None):
+    s = _get_state_settings(request)
+    docs_dir = (s.get("docs_dir") or "").strip()
+    if not docs_dir:
+        raise HTTPException(status_code=400, detail="docs_dir not configured in settings.")
+
+    # Strip any path separators from filename to prevent directory traversal
+    safe_name = Path(filename).name
+    if not safe_name:
+        raise HTTPException(status_code=400, detail="Invalid filename.")
+
+    docs_path = Path(docs_dir)
+    if not docs_path.is_absolute():
+        # docs_dir is relative to project root (parent of backend/), not backend/ itself
+        docs_path = (PROJECT_ROOT_API.parent / docs_path).resolve()
+
+    file_path = (docs_path / safe_name).resolve()
+
+    # Security: ensure resolved path stays inside docs_dir
+    try:
+        file_path.relative_to(docs_path)
+    except ValueError:
+        raise HTTPException(status_code=403, detail="Access denied.")
+
+    if not file_path.exists() or not file_path.is_file():
+        raise HTTPException(status_code=404, detail=f"Image not found: {safe_name}")
+
+    mime_type, _ = mimetypes.guess_type(str(file_path))
+    return FileResponse(str(file_path), media_type=mime_type or "application/octet-stream")
 
 @router.get("/settings", summary="Get settings", operation_id="Get settings")
 def get_settings():
@@ -286,6 +317,11 @@ def get_build_index_from_folder_params(s: Dict[str, Any], body: BuildIndexIn | N
     if not docs_dir:
         raise HTTPException(status_code=400, detail="docs_dir is required (in request or settings).")
 
+    # Resolve relative paths from project root (same logic as serve_image endpoint)
+    docs_path = Path(docs_dir)
+    if not docs_path.is_absolute():
+        docs_path = (PROJECT_ROOT_API.parent / docs_path).resolve()
+
     batch_size = body.batch_size or _safe_int(s.get("batch_size", 64), 64)
     txt_chunk_chars = body.txt_chunk_chars or _safe_int(s.get("txt_chunk_chars", 900), 900)
     txt_overlap = body.txt_overlap or _safe_int(s.get("txt_overlap", 120), 120)
@@ -301,7 +337,7 @@ def get_build_index_from_folder_params(s: Dict[str, Any], body: BuildIndexIn | N
     collection_prefix   = (body.collection_prefix   if body.collection_prefix   is not None else str(s.get('collection_prefix', '') or ''))
 
     return build_index_from_folder_Params(
-        docs_dir=Path(docs_dir),
+        docs_dir=docs_path, #Path(docs_dir),
         collection_prefix=collection_prefix,
         batch_size=batch_size,
         txt_chunk_chars=txt_chunk_chars,
@@ -326,10 +362,12 @@ async def build_index(request: Request, body: BuildIndexIn | None = Body(default
         total = eng.build_index_from_folder(
             params=get_build_index_from_folder_params(body=body, s=s)
         )
-        await redis_store.add_log(f"Index build done. upserted={total} collection={eng.collection_name}")
+        if redis_store is not None:
+            await redis_store.add_log(f"Index build done. upserted={total} collection={eng.collection_name}")
         return {"upserted": total, "collection": eng.collection_name}
     except Exception as e:
-        await redis_store.add_log(f"Index build failed: {e}", "ERROR")
+        if redis_store is not None:
+            await redis_store.add_log(f"Index build failed: {e}", "ERROR")
         raise HTTPException(status_code=500, detail=str(e))
 
 
@@ -645,73 +683,179 @@ async def run_query_stream(body: QueryIn, request: Request):
     Ids = ctx["Ids"]
     original_query = ctx["original_query"]
 
-    plan = eng.answer_query(
-        params=get_answer_query_params(ctx=ctx, body=body)
-    )
+    try:
+        plan = eng.answer_query(
+            params=get_answer_query_params(ctx=ctx, body=body)
+        )
+    except Exception as _plan_err:
+        if redis_store is not None:
+            await redis_store.add_log(f"[ERROR] query_stream: {_plan_err}")
+        async def _err_gen():
+            yield f"event: error\ndata: {json.dumps({'message': str(_plan_err)})}\n\n"
+        return StreamingResponse(_err_gen(), media_type="text/event-stream")
 
     async def event_gen():
-        answer_parts = []
+        try:
+            answer_parts = []
 
-        if plan.get("no_hits"):
-            answerStr = "No retrieved data. Build the index first."
-            result = {"answer": answerStr, "context": "", "hits": [], "selected": [], "latency": 0.0}
+            if plan.get("no_hits"):
+                answerStr = "No retrieved data. Build the index first."
+                result = {"answer": answerStr, "context": "", "hits": [], "selected": [], "latency": 0.0}
+
+                payload = _build_payload(
+                    params=get_build_payload_params(ctx=ctx, result=result, query_result=plan)
+                )
+
+                yield f"event: token\ndata: {json.dumps({'t': answerStr})}\n\n"
+                yield f"event: done\ndata: {json.dumps(payload)}\n\n"
+
+                if redis_store is not None:
+                    await redis_store.add_result(payload)
+                return
+
+            prompt = plan["prompt"]
+
+            for chunk in eng.chat_stream(prompt):
+                if await request.is_disconnected():
+                    break
+                answer_parts.append(chunk)
+                yield f"event: token\ndata: {json.dumps({'t': chunk})}\n\n"
+                await asyncio.sleep(0)
+
+            answerStr = "".join(answer_parts)
+
+            result = {
+                "answer": answerStr,
+                "context": plan.get("context", ""),
+                "hits": plan.get("hits", []),
+                "selected": plan.get("selected", []),
+                "latency": 0.0,
+                "collection": plan.get("collection"),
+                "rewrite_query": plan.get("rewrite_query", ""),
+                "query": plan.get("query", ""),
+            }
 
             payload = _build_payload(
                 params=get_build_payload_params(ctx=ctx, result=result, query_result=plan)
             )
 
-            yield f"event: token\ndata: {json.dumps({'t': answerStr})}\n\n"
+            if redis_store is not None:
+                try:
+                    await redis_store.append_turn(
+                        app_id=Ids["app_id"],
+                        user_id=Ids["user_id"],
+                        session_id=Ids["session_id"],
+                        question=plan.get("query", ""),
+                        answer=str(result.get("answer", "")),
+                    )
+                except Exception as e:
+                    await redis_store.add_log(f"[Redis] append_turn failed: {e}")
+
+                await redis_store.add_result(payload)
+
             yield f"event: done\ndata: {json.dumps(payload)}\n\n"
 
+        except Exception as _stream_err:
             if redis_store is not None:
-                await redis_store.add_result(payload)
-            return
-
-        prompt = plan["prompt"]
-
-        for chunk in eng.chat_stream(prompt):
-            if await request.is_disconnected():
-                break
-            answer_parts.append(chunk)
-            yield f"event: token\ndata: {json.dumps({'t': chunk})}\n\n"
-            await asyncio.sleep(0)
-
-        answerStr = "".join(answer_parts)
-
-        result = {
-            "answer": answerStr,
-            "context": plan.get("context", ""),
-            "hits": plan.get("hits", []),
-            "selected": plan.get("selected", []),
-            "latency": 0.0,
-            "collection": plan.get("collection"),
-            "rewrite_query": plan.get("rewrite_query", ""),
-            "query": plan.get("query", ""),
-        }
-
-        payload = _build_payload(
-            params=get_build_payload_params(ctx=ctx, result=result, query_result=plan)
-        )
-
-        if redis_store is not None:
-            try:
-                await redis_store.append_turn(
-                    app_id=Ids["app_id"],
-                    user_id=Ids["user_id"],
-                    session_id=Ids["session_id"],
-                    question=plan.get("query", ""),
-                    answer=str(result.get("answer", "")),
-                )
-            except Exception as e:
-                await redis_store.add_log(f"[Redis] append_turn failed: {e}")
-
-            await redis_store.add_result(payload)
-
-        yield f"event: done\ndata: {json.dumps(payload)}\n\n"
+                try:
+                    await redis_store.add_log(f"[ERROR] query_stream event_gen: {_stream_err}")
+                except Exception:
+                    pass
+            yield f"event: error\ndata: {json.dumps({'message': str(_stream_err)})}\n\n"
 
     return StreamingResponse(event_gen(), media_type="text/event-stream")
 
-    
+
+@router.post("/query_image_stream")
+async def run_query_image_stream(
+    request: Request,
+    image: UploadFile = File(...),
+    query: str = Form(""),
+    app_id: Optional[str] = Form(None),
+    session_id: Optional[str] = Form(None),
+    user_id: Optional[str] = Form(None),
+    collection_prefix: Optional[str] = Form(None),
+    topk_retrieve: Optional[int] = Form(None),
+    topk_use: Optional[int] = Form(None),
+):
+    """Search by an uploaded image using multi-vector (ColPali/ColQwen) embeddings."""
+    s = _get_state_settings(request)
+    eng = _get_engine(request)
+    redis_store = get_redis(request)
+
+    image_bytes = await image.read()
+
+    top_k = topk_retrieve or _safe_int(s.get("topk_retrieve", 10), 10)
+    top_k_use = topk_use or _safe_int(s.get("topk_use", 5), 5)
+    col_prefix = collection_prefix or s.get("collection_prefix", "")
+    resolved_app_id = (app_id or s.get("app_id") or "default").strip()
+    resolved_session_id = (session_id or s.get("session_id") or "default").strip()
+    resolved_user_id = (user_id or s.get("user_id") or "anonymous").strip()
+
+    async def event_gen():
+        try:
+            if not eng._is_multivector_image_provider():
+                msg = "Image search requires colpali or colqwen embedding provider. Change embedding_provider in Settings."
+                yield f"event: error\ndata: {json.dumps({'message': msg})}\n\n"
+                return
+
+            from PIL import Image as PILImage
+            import io
+
+            pil_image = PILImage.open(io.BytesIO(image_bytes))
+
+            hits = eng.search_by_image(
+                image=pil_image,
+                top_k=top_k,
+                collection_prefix=col_prefix,
+            )
+
+            top_hits = hits[:top_k_use]
+
+            if not hits:
+                answer = "No similar images found. Make sure you have built the index first."
+            else:
+                lines = [f"Found {len(top_hits)} similar image(s):"]
+                for h in top_hits:
+                    lines.append(f"- {h['source_file']} (score: {h['score']:.3f})")
+                answer = "\n".join(lines)
+
+            result = {
+                "answer": answer,
+                "hits": hits,
+                "selected": top_hits,
+                "collection": eng.collection_name,
+                "query": query or "[image query]",
+                "rewrite_query": "",
+            }
+            payload = {
+                "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
+                "query": query or "[image query]",
+                "answer": answer,
+                "result": result,
+                "Ids": {
+                    "app_id": resolved_app_id,
+                    "user_id": resolved_user_id,
+                    "session_id": resolved_session_id,
+                },
+            }
+
+            if redis_store:
+                await redis_store.add_result(payload)
+
+            yield f"event: token\ndata: {json.dumps({'t': answer})}\n\n"
+            yield f"event: done\ndata: {json.dumps(payload)}\n\n"
+
+        except Exception as e:
+            if redis_store:
+                try:
+                    await redis_store.add_log(f"[ERROR] query_image_stream: {e}", "ERROR")
+                except Exception:
+                    pass
+            yield f"event: error\ndata: {json.dumps({'message': str(e)})}\n\n"
+
+    return StreamingResponse(event_gen(), media_type="text/event-stream")
+   
 @router.post("/query_async")
 async def run_query_async(request: Request, body: QueryIn):
     ctx = await _prepare_query_context(body, request)
@@ -794,6 +938,10 @@ def models_embedding(provider: str):
         return {"provider": p, "models": EMBEDDING_MODELS_OPENAI}
     if p == "gemini":
         return {"provider": p, "models": EMBEDDING_MODELS_GEMINI}
+    if p == "colpali":
+        return {"provider": p, "models": EMBEDDING_MODELS_COLPALI}
+    if p == "colqwen":
+        return {"provider": p, "models": EMBEDDING_MODELS_COLQWEN}
     return {"provider": p, "models": []}
 
 def _resolve_ids_and_history(body: QueryIn, settings: Dict[str, Any]): # -> Dict[str, Any]:

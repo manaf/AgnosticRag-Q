@@ -32,6 +32,22 @@ export class RagApiService {
     this.lastQueryResult.next(result);
   }
 
+  isImageProvider(provider: string): boolean {
+    return provider === 'colpali' || provider === 'colqwen';
+  }
+
+  getImageUrl(filename: string): string {
+    return `${this.baseUrl}/files/image?filename=${encodeURIComponent(filename)}`;
+  }
+
+  /** Returns the correct provider string for known image model names, or '' if not an image model. */
+  detectEmbeddingProvider(model: string): string {
+    const m = (model || '').toLowerCase();
+    if (m.startsWith('vidore/colpali')) return 'colpali';
+    if (m.startsWith('vidore/colqwen')) return 'colqwen';
+    return '';
+  }
+
   updateSettingsCache(s: Settings): void {
     this.settingsCache.next(s);
   }
@@ -96,12 +112,51 @@ export class RagApiService {
       body: JSON.stringify(params),
       signal,
     });
-
     if (!res.ok) {
       const err = await res.text();
       throw new Error(err || `HTTP ${res.status}`);
     }
+    return this._readSseStream(res, onToken);
+  }
 
+  /**
+   * Image-based streaming search using Server-Sent Events (SSE).
+   * Sends the image as multipart form data to /query_image_stream.
+   * Works only when the embedding provider is colpali or colqwen.
+   */
+  async queryImageStream(
+    params: { query?: string; app_id?: string; session_id?: string; user_id?: string; collection_prefix?: string; topk_retrieve?: number; topk_use?: number },
+    imageFile: File,
+    onToken: (token: string) => void,
+    signal?: AbortSignal,
+  ): Promise<QueryResponse> {
+    const fd = new FormData();
+    fd.append('image', imageFile);
+    if (params.query) fd.append('query', params.query);
+    if (params.app_id) fd.append('app_id', params.app_id);
+    if (params.session_id) fd.append('session_id', params.session_id);
+    if (params.user_id) fd.append('user_id', params.user_id);
+    if (params.collection_prefix) fd.append('collection_prefix', params.collection_prefix);
+    if (params.topk_retrieve != null) fd.append('topk_retrieve', String(params.topk_retrieve));
+    if (params.topk_use != null) fd.append('topk_use', String(params.topk_use));
+
+    const res = await fetch(`${this.baseUrl}/query_image_stream`, {
+      method: 'POST',
+      body: fd,
+      signal,
+    });
+    if (!res.ok) {
+      const err = await res.text();
+      throw new Error(err || `HTTP ${res.status}`);
+    }
+    return this._readSseStream(res, onToken);
+  }
+
+  /** Shared SSE frame parser used by queryStream and queryImageStream. */
+  private async _readSseStream(
+    res: Response,
+    onToken: (token: string) => void,
+  ): Promise<QueryResponse> {
     const reader = res.body!.getReader();
     const decoder = new TextDecoder();
     let buffer = '';
@@ -137,6 +192,11 @@ export class RagApiService {
           try {
             finalPayload = JSON.parse(data) as QueryResponse;
           } catch {}
+        } else if (eventType === 'error' && data) {
+          let msg = data;
+          try { msg = JSON.parse(data).message || data; } catch {}
+          await reader.cancel();
+          throw new Error(msg);
         }
       }
     }
