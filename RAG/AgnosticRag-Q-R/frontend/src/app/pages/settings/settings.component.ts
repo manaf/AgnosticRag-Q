@@ -1,6 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { finalize } from 'rxjs/operators';
+import { Subscription } from 'rxjs';
 import { RagApiService } from '../../services/rag-api.service';
 import { Settings } from '../../models/api.models';
 
@@ -11,13 +13,15 @@ import { Settings } from '../../models/api.models';
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.css',
 })
-export class SettingsComponent implements OnInit {
+export class SettingsComponent implements OnInit, OnDestroy {
   settings: Settings | null = null;
   saving = false;
   statusMessage = '';
   loadError = '';
   providers = ['ollama', 'openai', 'gemini'];
   embeddingProviders = ['ollama', 'openai', 'gemini', 'colpali', 'colqwen'];
+
+  private _settingsSub?: Subscription;
 
   /** Active tab in the Answer Prompt section: 'text' | 'image' */
   activePromptTab: 'text' | 'image' = 'text';
@@ -40,16 +44,21 @@ export class SettingsComponent implements OnInit {
     history: true,
   };
 
-  constructor(private api: RagApiService) {}
+  constructor(private api: RagApiService, private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     // Show cached settings immediately to avoid "Loading..." flicker
-    this.api.settings$.subscribe((s) => {
+    this._settingsSub = this.api.settings$.subscribe((s) => {
       if (s && !this.settings) {
         this.settings = { ...s };
+        this.cdr.detectChanges();
       }
     });
     this.loadSettings();
+  }
+
+  ngOnDestroy(): void {
+    this._settingsSub?.unsubscribe();
   }
 
   loadSettings(): void {
@@ -69,16 +78,19 @@ export class SettingsComponent implements OnInit {
     if (!this.settings || this.saving) return;
     this.saving = true;
     this.statusMessage = 'Saving...';
-    this.api.updateSettings(this.settings).subscribe({
+    this.api.updateSettings(this.settings).pipe(
+      finalize(() => {
+        this.saving = false;
+        this.cdr.detectChanges();
+      }),
+    ).subscribe({
       next: (s) => {
         this.settings = { ...s };
         this.api.updateSettingsCache(s);
         this.statusMessage = 'Settings saved.';
-        this.saving = false;
       },
       error: (err) => {
         this.statusMessage = `Save failed: ${err.error?.detail || err.message}`;
-        this.saving = false;
       },
     });
   }
@@ -87,16 +99,19 @@ export class SettingsComponent implements OnInit {
     if (this.saving) return;
     this.saving = true;
     this.statusMessage = 'Resetting...';
-    this.api.resetSettings().subscribe({
+    this.api.resetSettings().pipe(
+      finalize(() => {
+        this.saving = false;
+        this.cdr.detectChanges();
+      }),
+    ).subscribe({
       next: (s) => {
         this.settings = { ...s };
         this.api.updateSettingsCache(s);
         this.statusMessage = 'Settings reset to defaults.';
-        this.saving = false;
       },
       error: (err) => {
         this.statusMessage = `Reset failed: ${err.error?.detail || err.message}`;
-        this.saving = false;
       },
     });
   }

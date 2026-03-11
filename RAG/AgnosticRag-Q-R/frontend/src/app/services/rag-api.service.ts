@@ -23,6 +23,10 @@ export class RagApiService {
   /** Persists chat messages across navigation. */
   chatMessages: ChatMessage[] = [];
 
+  /** Persists streaming state across navigation so the loading indicator survives route changes. */
+  chatLoading = false;
+  chatAbortController: AbortController | null = null;
+
   /** Cached settings (loaded once, updated on apply/reset). */
   private settingsCache = new BehaviorSubject<Settings | null>(null);
   settings$ = this.settingsCache.asObservable();

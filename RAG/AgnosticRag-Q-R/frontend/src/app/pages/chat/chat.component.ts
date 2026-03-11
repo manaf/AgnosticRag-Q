@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild, NgZone, ChangeDetectorRef } from '@angular/core';
+import { Component, ElementRef, ViewChild, NgZone, ChangeDetectorRef, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs/operators';
@@ -12,7 +12,7 @@ import { ChatMessage, CollectionInfo, Settings } from '../../models/api.models';
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.css',
 })
-export class ChatComponent {
+export class ChatComponent implements OnInit {
   @ViewChild('chatContainer') chatContainer!: ElementRef;
   @ViewChild('fileInput') fileInputRef!: ElementRef<HTMLInputElement>;
 
@@ -20,11 +20,14 @@ export class ChatComponent {
     return this.api.chatMessages;
   }
   queryText = '';
-  loading = false;
   buildingIndex = false;
   pingingQdrant = false;
   statusMessage = '';
   settings: Settings | null = null;
+
+  /** Proxy to service so loading state survives navigation. */
+  get loading(): boolean { return this.api.chatLoading; }
+  set loading(v: boolean) { this.api.chatLoading = v; }
 
   imageResults: any[] = [];
 
@@ -38,7 +41,8 @@ export class ChatComponent {
   /** Data-URL preview of the attached image, shown in the input area and user bubble. */
   attachedImagePreview: string | null = null;
 
-  private abortController: AbortController | null = null;
+  private get abortController(): AbortController | null { return this.api.chatAbortController; }
+  private set abortController(v: AbortController | null) { this.api.chatAbortController = v; }
 
   private static readonly IMAGE_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.bmp', '.tiff', '.tif']);
 
@@ -90,6 +94,15 @@ export class ChatComponent {
       }
     });
     this.loadCollections();
+  }
+
+  ngOnInit(): void {
+    // When navigating back to chat while a stream is running, refresh the view
+    // so the loading indicator appears immediately rather than waiting for the next token.
+    if (this.api.chatLoading) {
+      this.cdr.detectChanges();
+      this.scrollToBottom();
+    }
   }
 
   loadCollections(): void {
@@ -150,6 +163,16 @@ export class ChatComponent {
     const name = (event.target as HTMLSelectElement).value;
     const col = this.collections.find(c => c.name === name);
     if (col) this.selectCollection(col);
+  }
+
+  toggleMuvera(event: Event): void {
+    const checked = (event.target as HTMLInputElement).checked;
+    this.api.updateSettings({ enable_muvera_for_multi_vector_image: checked } as any).subscribe({
+      next: (updated) => {
+        this.api.updateSettingsCache(updated);
+        this.cdr.detectChanges();
+      },
+    });
   }
 
   selectCollection(col: CollectionInfo): void {

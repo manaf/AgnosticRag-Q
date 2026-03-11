@@ -268,8 +268,27 @@ class RAGEngineQdrant:
             # Lazy import: only needed when using Muvera
             muvera_enabled = bool(self.enable_muvera_for_multi_vector_image)
 
+            # If the requested collection does not exist and we are NOT re-indexing,
+            # fall back to the alternate muvera/nomuvera variant instead of creating
+            # an empty collection. Both variants store the "original" vector, so
+            # querying with muvera=False against a __muvera collection works fine.
+            if not recreate_if_needed and not self.client.collection_exists(collection_name=collection):
+                alt_suffix = "muvera" if not muvera_enabled else "nomuvera"
+                alt_collection = (
+                    f"{self.collection_prefix}__{self._slug(self.embedding_model_name)}"
+                    f"__multivector_image__dim{dim}__{alt_suffix}"
+                )
+                if self.client.collection_exists(collection_name=alt_collection):
+                    # Use the existing alternate collection.
+                    # Force muvera=False so search methods always use using_vector="original",
+                    # which is present in both __muvera and __nomuvera collections.
+                    self.enable_muvera_for_multi_vector_image = False
+                    self.collection_name = alt_collection
+                    self.vector_dim = dim
+                    return alt_collection
+
             # Create / recreate collection if needed
- 
+
             if not self.client.collection_exists(collection_name=collection) or recreate_if_needed:
                 # dist = qmodels.Distance.DOT if muvera_enabled else qmodels.Distance.COSINE
                 vectors_config: Dict[str, qmodels.VectorParams] = {
