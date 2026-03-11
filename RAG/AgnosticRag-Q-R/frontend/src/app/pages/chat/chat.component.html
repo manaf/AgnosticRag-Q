@@ -53,6 +53,15 @@
               </svg>
             </button>
           </div>
+          <!-- Muvera toggle: only shown for image collections built with muvera -->
+          @if (selectedCollection?.type === 'image' && selectedCollection?.muvera) {
+            <label class="muvera-toggle" title="Enable/disable Muvera fixed-dimensional encoding for this search">
+              <input type="checkbox"
+                     [checked]="settings?.enable_muvera_for_multi_vector_image"
+                     (change)="toggleMuvera($event)" />
+              <span class="muvera-toggle-label">Muvera</span>
+            </label>
+          }
         }
       </div>
 
